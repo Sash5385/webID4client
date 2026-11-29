@@ -450,3 +450,9 @@
 }
 .pf-account { display: flex; flex-direction: column; gap: 8px; margin: 18px 4px 0; }
 .pf-version { display: block; width: 100%; background: none; border: 0; text-align: center; padding: 12px 0 4px; color: var(--dim); font-size: 13px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; font-family: inherit; }
+
+/* Плитки вибору — 2 колонки, непарна остання на всю ширину (як у Juno) */
+.edit-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.edit-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.edit-tile { min-width: 0; }
+.pf-version { color: var(--text); }

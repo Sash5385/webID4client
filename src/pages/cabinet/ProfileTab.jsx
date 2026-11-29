@@ -102,7 +102,15 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
       })()}
 
       <div className="profile-section">
-        <div className="section-title">Контакти інструктора</div>
+        <div className="section-title"><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="user" size={28}/>Мій інструктор</span></div>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          <MetalIcon square size={52} color="#2563eb">ОЛ</MetalIcon>
+          <div style={{minWidth:0}}>
+            <div style={{fontSize:15,fontWeight:800,color:'var(--text)'}}>Олександр</div>
+            <div style={{fontSize:11,color:'var(--dim)',marginTop:2}}>Досвід: 20+ років</div>
+          </div>
+        </div>
+        <div className="section-title" style={{marginTop:16}}>Контакти інструктора</div>
         <div className="contact-phone-block">
           <div className="contact-btns">
             <a href="tel:+380989225442" className="contact-btn contact-btn--call" aria-label="Зателефонувати">

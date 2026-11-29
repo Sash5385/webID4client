@@ -127,7 +127,7 @@ function DirectChat({ user, profile }) {
                     )}
                   </div>
               </div>
-              {isMe && <div className="chat-msg-avatar me">{initials}</div>}
+              {isMe && <MetalIcon square size={28} color="#c2410c">{initials}</MetalIcon>}
             </div>
           )
         })}
@@ -135,6 +135,16 @@ function DirectChat({ user, profile }) {
       </div>
 
       <div className="chat-input-area">
+        {/* швидкі відповіді (як у Juno): лише підставляють текст у поле */}
+        <div style={{display:'flex',gap:5,padding:'0 0 7px',overflowX:'auto',scrollbarWidth:'none'}}>
+          {['Підтверджую ✅','Скасовую ❌','Запізнююсь ⏱','Дякую! 🙏','Коли наступний урок?'].map(q => (
+            <button key={q} onClick={() => setText(q)} style={{
+              flexShrink:0,fontSize:11,padding:'5px 11px',minHeight:32,borderRadius:20,
+              border:'1px solid var(--field-bd, rgba(255,255,255,0.1))',background:'var(--field-bg, rgba(255,255,255,0.04))',
+              color:'var(--dim)',cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap',
+            }}>{q}</button>
+          ))}
+        </div>
         {editing && (
           <div className="chat-edit-bar">
             <span>✎ Редагування повідомлення</span>

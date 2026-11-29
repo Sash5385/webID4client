@@ -16,7 +16,7 @@ html[data-fog="on"] body[data-theme="dark"] #root::before{
 html[data-fog="on"] body[data-theme="dark"] #root::after{background:none}
 
 /* картки */
-html[data-fog="on"] body[data-theme="dark"] :is(.cal-card,.svc-tile,.user-banner,.booking-card,.notif-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.bubble-in,.phone-card,.dur-pill){
+html[data-fog="on"] body[data-theme="dark"] :is(.cal-card,.svc-tile,.user-banner,.booking-card,.notif-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.dur-pill){
   background:var(--fog-glass);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   border:1px solid var(--border);
