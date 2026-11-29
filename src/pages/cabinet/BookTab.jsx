@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { MetalIcon } from '../../MetalIcon'
+import Hint from './Hint'
 import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, markSlotsUnavailable, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability } from '../../firebase/db'
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
 import { getInitials, pluralize } from '../../utils/format'
@@ -900,13 +901,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                   в черзі
                 </div>
               </div>
-              <div style={{
-                marginTop:8, padding:'8px 12px', borderRadius:10,
-                background:'rgba(247,201,72,0.06)', border:'1px solid rgba(247,201,72,0.18)',
-                fontSize:11, color:'var(--dim)', textAlign:'center', lineHeight:1.4,
-              }}>
-                <MetalIcon name="hourglass" size={16}/> Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. Як тільки він звільниться, ви зможете записатися.
-              </div>
+              <Hint style={{ marginTop: 8 }}>Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. Як тільки він звільниться, ви зможете записатися.</Hint>
             </>
           )}
         </>
@@ -1013,6 +1008,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       {successData && (
         <div className="dialog-backdrop show" onClick={e => e.target.classList.contains('dialog-backdrop') && setSuccessData(null)}>
           <div className="dialog">
+            <button type="button" className="dialog-close" aria-label="Закрити" onClick={() => setSuccessData(null)}>✕</button>
             <div className="dialog-handle"></div>
             <div className="dialog-icon" style={{
               background: successData.type === 'booking'
@@ -1085,6 +1081,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       {dialogSlot && (
         <div className="dialog-backdrop show" onClick={(e) => e.target.classList.contains('dialog-backdrop') && setDialogSlot(null)}>
           <div className="dialog">
+            <button type="button" className="dialog-close" aria-label="Закрити" onClick={() => setDialogSlot(null)}>✕</button>
             <div className="dialog-handle"></div>
             <div className="dialog-icon"><MetalIcon name={dialogSlot.vipOnly ? 'crown' : 'clock'} size={44}/></div>
             <div className="dialog-title">{dialogSlot.vipOnly ? 'VIP черга' : 'Стати в чергу?'}</div>

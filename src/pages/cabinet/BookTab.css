@@ -672,3 +672,14 @@
 /* Недоступні дні календаря — приглушено-червоні, не прозорі */
 .cal-day.day-full.day-off { opacity: 0.4; box-shadow: none; color: #fff; }
 .cal-day.day-full.day-off:hover { opacity: 0.4; }
+
+/* Вікна як у Juno: кнопка закриття, кнопки по центру, безпечні відступи */
+.dialog { position: relative; }
+.dialog-close {
+  position: absolute; top: 12px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: none; background: var(--surf-lo); color: var(--dim);
+  font-size: 14px; cursor: pointer; z-index: 1;
+}
+.dialog-btn { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; }
+.dialog-backdrop { padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }

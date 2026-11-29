@@ -118,9 +118,9 @@ button { font-family: inherit; touch-action: manipulation; }
 /* Animations */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; } /* none, а не translateY(0): інакше fixed-вікна всередині вкладки позиціонуються відносно неї й ховаються під шапку */
 }
-.fade-up { animation: fade-up .25s ease both; }
+.fade-up { animation: fade-up .25s ease backwards; } /* backwards: після анімації без transform — інакше fixed-вікна всередині вкладки позиціонуються відносно неї */
 
 /* icon3d — як в адмінці */
 .icon3d {

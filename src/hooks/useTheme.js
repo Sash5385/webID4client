@@ -50,10 +50,8 @@ export function readPalette() {
 }
 export function applyPalette(id) {
   const pal = PALETTES.find(x => x.id === id) || PALETTES[0]
-  if (pal.id === 'fog') document.documentElement.removeAttribute('data-palette')
-  else document.documentElement.setAttribute('data-palette', pal.id)
-  if (pal.id !== 'fog') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pal.bg)
-  else document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isFogOn() ? '#10141c' : '#1c1d21')
+  document.documentElement.setAttribute('data-palette', pal.id) // «Стандартная» (fog) теж задається атрибутом — стилі як у Juno
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pal.bg)
 }
 export function setPalette(id) {
   if (!PALETTES.some(x => x.id === id)) return
