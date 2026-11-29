@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { MetalIcon } from '../../MetalIcon'
 import Hint from './Hint'
+import CalLegend from './CalLegend'
 import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, markSlotsUnavailable, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability } from '../../firebase/db'
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
 import { getInitials, pluralize } from '../../utils/format'
@@ -753,13 +754,13 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             <div style={{color:'var(--text)', fontSize:12, marginTop:2}}>{nextLessonLabel}</div>
           </div>
           {nextLesson.status === 'pending' && (
-            <div style={{fontSize:10, fontWeight:700, color:'#fbbf24', background:'rgba(251,191,36,0.12)', padding:'2px 8px', borderRadius:6, flexShrink:0}}>очікує</div>
+            <div style={{fontSize:12, fontWeight:700, color:'#fbbf24', background:'rgba(251,191,36,0.12)', padding:'3px 9px', borderRadius:8, flexShrink:0}}>очікує</div>
           )}
         </div>
       )}
 
       {/* 1. ДАТА */}
-      <div className="section-title" style={{color:'#ffffff', fontSize:13, textAlign:'center'}}>1. Дата</div>
+      <div className="section-title" style={{color:'var(--text)', fontSize:13, textAlign:'center'}}>1. Дата</div>
       <div className="cal-card" onTouchStart={handleCalTouchStart} onTouchEnd={handleCalTouchEnd}>
         <div className="cal-head">
           <button className="cal-nav-btn" onClick={prevMonth}>‹</button>
@@ -804,12 +805,13 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             )
           })}
         </div>
+        <CalLegend />
       </div>
 
       {/* 3. ЧАС */}
       {selectedDate && (
         <>
-          <div ref={timeSectionRef} className="section-title" style={{color:'#ffffff', fontSize:13, textAlign:'center'}}>
+          <div ref={timeSectionRef} className="section-title" style={{color:'var(--text)', fontSize:13, textAlign:'center'}}>
             2. Час ({selectedDate.toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long' })})
           </div>
           {loading ? (

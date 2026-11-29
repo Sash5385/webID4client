@@ -683,3 +683,7 @@
 }
 .dialog-btn { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; }
 .dialog-backdrop { padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+
+/* Календар як у Juno: більші кнопки місяця й підписи днів тижня */
+.cal-nav-btn { width: 32px; height: 32px; font-size: 16px; }
+.cal-wd { font-size: 11px; }
