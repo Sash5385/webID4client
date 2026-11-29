@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { MetalIcon } from '../../MetalIcon'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
@@ -358,7 +359,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             {b.time}{endTime ? ` — ${endTime}` : ''}
           </div>
           <div className="booking-type">
-            {b.serviceType === 'school' ? '🎓' : '🚙'} {b.serviceName} · {b.durationHours || 1} год
+            <MetalIcon name={b.serviceType === 'school' ? 'school' : 'car'} size={18}/> {b.serviceName} · {b.durationHours || 1} год
             {(() => {
               // manualPrice — свідомий override адміна (кнопка "Редагувати ціну і
               // час"), замінює весь розрахунок цілком, без додавання надбавки.
@@ -370,7 +371,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               )
             })()}
           </div>
-          <div className="booking-meta">📍 Верховинна, 44</div>
+          <div className="booking-meta"><MetalIcon name="pin" size={16}/> Верховинна, 44</div>
           {(b.status === 'confirmed' || b.status === 'cancelled') && (
             <div className={`booking-status ${statusClass}`}>{statusText}</div>
           )}
@@ -422,7 +423,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 </div>
               ) : (
                 <button onClick={()=>{setNoteOpenId(b.id);setNoteDraft(b.studentNote||'');}} style={{fontSize:11,padding:'3px 10px',borderRadius:9,border:'1px dashed rgba(99,211,120,0.25)',background:'none',color:'var(--dim)',cursor:'pointer',fontFamily:'inherit'}}>
-                  {b.studentNote ? `💬 ${b.studentNote}` : '💬 Нотатка інструктору'}
+                  <MetalIcon name="chat" size={16}/> {b.studentNote ? b.studentNote : 'Нотатка інструктору'}
                 </button>
               )}
             </div>
@@ -436,7 +437,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               onClick={() => !rescheduleLocked && setRescheduleBooking(b)}
               disabled={rescheduleLocked}
               style={rescheduleLocked ? { opacity: 0.4 } : {}}
-            >📅</button>
+            ><MetalIcon name="calendar" size={22}/></button>
             {cancelConfirmId === b.id ? (
               <>
                 <button className="action-btn" style={{ color: '#e53935', fontSize: 11, padding: '2px 6px' }} onClick={() => handleCancel(b)}>Так</button>
@@ -476,7 +477,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     <div className="fade-up">
       {upcoming.length === 0 && completed.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-state-emoji">📅</div>
+          <div className="empty-state-emoji"><MetalIcon name="calendar" size={56}/></div>
           <div className="empty-state-title">Поки нема записів</div>
           <div className="empty-state-desc">Перейди на вкладку Запис і вибери час уроку</div>
         </div>

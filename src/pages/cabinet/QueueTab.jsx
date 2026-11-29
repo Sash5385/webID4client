@@ -1,3 +1,4 @@
+import { MetalIcon } from '../../MetalIcon'
 import { useState, useEffect } from 'react'
 import { subscribeUserQueue, leaveQueue } from '../../firebase/db'
 import { formatDateLabel, parseYMD } from '../../utils/date'
@@ -50,7 +51,7 @@ export default function QueueTab({ user }) {
   if (active.length === 0) {
     return (
       <div style={{ textAlign:'center', padding:'60px 20px' }}>
-        <div style={{ fontSize:40, marginBottom:14 }}>⏳</div>
+        <div style={{ marginBottom:14 }}><MetalIcon name="hourglass" size={56}/></div>
         <div style={{ fontSize:15, fontWeight:700, color:'var(--text)', marginBottom:6 }}>Черга порожня</div>
         <div style={{ fontSize:13, color:'var(--dim)', lineHeight:1.5 }}>
           Коли слот зайнятий — натисни на нього<br/>і стань у чергу. Ми повідомимо, коли місце звільниться.

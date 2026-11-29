@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { MetalIcon } from '../../MetalIcon'
 import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, markSlotsUnavailable, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability } from '../../firebase/db'
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
 import { getInitials, pluralize } from '../../utils/format'
@@ -728,7 +729,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             <div className="banner-greet">Привіт,</div>
             <div className="banner-name">{profile?.name?.split(' ')[0] || 'Учень'}</div>
             <div className="banner-tag">
-              {effectiveType === 'school' ? '🎓 Автошкола' : '🚙 Приватний'}
+              <span style={{display:'inline-flex',alignItems:'center',gap:5}}><MetalIcon name={effectiveType === 'school' ? 'school' : 'car'} size={18}/>{effectiveType === 'school' ? 'Автошкола' : 'Приватний'}</span>
             </div>
           </div>
         </div>
@@ -745,7 +746,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
           borderRadius:12, padding:'10px 14px',
           display:'flex', alignItems:'center', gap:10, marginTop:8, marginBottom:8,
         }}>
-          <span style={{fontSize:22}}>📅</span>
+          <MetalIcon name="calendar" size={30}/>
           <div style={{flex:1, minWidth:0}}>
             <div style={{color:'#93c5fd', fontWeight:700, fontSize:13}}>Найближчий урок</div>
             <div style={{color:'var(--text)', fontSize:12, marginTop:2}}>{nextLessonLabel}</div>
@@ -1085,7 +1086,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
         <div className="dialog-backdrop show" onClick={(e) => e.target.classList.contains('dialog-backdrop') && setDialogSlot(null)}>
           <div className="dialog">
             <div className="dialog-handle"></div>
-            <div className="dialog-icon">{dialogSlot.vipOnly ? '👑' : '⏰'}</div>
+            <div className="dialog-icon"><MetalIcon name={dialogSlot.vipOnly ? 'crown' : 'clock'} size={44}/></div>
             <div className="dialog-title">{dialogSlot.vipOnly ? 'VIP черга' : 'Стати в чергу?'}</div>
             <div className="dialog-sub">
               {dialogSlot.vipOnly

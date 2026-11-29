@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useTheme, UI_SCALES, readScale, setUiScale, PALETTES, readPalette, setPalette } from "../../hooks/useTheme";
+import { MetalIcon } from "../../MetalIcon";
+import { useTheme, UI_SCALES, readScale, setUiScale, PALETTES, readPalette, setPalette, isFogOn, applyFog, FOG_KEY } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
 import { getInitials, formatPhone } from "../../utils/format";
 import "./ProfileTab.css";
@@ -22,6 +23,13 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
   const { showToast, ToastEl } = useToast();
   const [uiScale, setUiScaleLocal] = useState(readScale);
   const [palette, setPaletteLocal] = useState(readPalette);
+  const [fog, setFog] = useState(isFogOn);
+  const toggleFog = () => {
+    const next = !fog;
+    setFog(next);
+    applyFog(next);
+    try { localStorage.setItem(FOG_KEY, next ? 'on' : 'off'); } catch { /* приватний режим */ }
+  };
 
   if (!profile) {
     return (
@@ -73,7 +81,7 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
         const fmtH = (n) => (Number.isInteger(n) ? n : Math.round(n * 10) / 10)
         return (
           <div className="profile-section">
-            <div className="section-title">🎓 Прогрес автошколи</div>
+            <div className="section-title"><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="school" size={28}/>Прогрес автошколи</span></div>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
               <div style={{fontSize:22,fontWeight:900,color: done ? '#34d399' : 'var(--text, inherit)'}}>
                 {fmtH(shown)} <span style={{fontSize:14,fontWeight:700,color:"var(--dim)"}}>/ 40 год</span>
@@ -116,7 +124,7 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
           rel="noopener noreferrer"
           className="contact-link"
         >
-          <div className="ico">📍</div>
+          <div className="ico"><MetalIcon name="pin" size={30}/></div>
           <div className="info">
             <div className="lbl">Адреса</div>
             <div className="val">Київ, Верховинна 44</div>
@@ -125,7 +133,7 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
       </div>
 
       <div className="profile-section">
-        <div className="section-title">🎨 Оформлення</div>
+        <div className="section-title"><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="paint" size={28}/>Оформлення</span></div>
         <div className="edit-tiles">
           {PALETTES.map(p => (
             <button key={p.id} type="button" className={`edit-tile${palette === p.id ? " selected" : ""}`} onClick={() => { setPalette(p.id); setPaletteLocal(p.id); }}>
@@ -136,7 +144,13 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
             </button>
           ))}
         </div>
-        <div className="section-title" style={{marginTop:16}}>🔎 Розмір інтерфейсу</div>
+        <div className="edit-tiles" style={{marginTop:8}}>
+          <button type="button" className={`edit-tile${fog ? " selected" : ""}`} onClick={toggleFog}>
+            <span style={{display:"block",marginBottom:4}}><MetalIcon name="sparkle" size={22}/></span>
+            Стиль «Туман»: {fog ? "увімк." : "вимк."}
+          </button>
+        </div>
+        <div className="section-title" style={{marginTop:16}}><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="zoom" size={28}/>Розмір інтерфейсу</span></div>
         <div className="edit-tiles">
           {UI_SCALES.map(sc => (
             <button key={sc.id} type="button" className={`edit-tile${uiScale === sc.id ? " selected" : ""}`} onClick={() => { setUiScale(sc.id); setUiScaleLocal(sc.id); }}>

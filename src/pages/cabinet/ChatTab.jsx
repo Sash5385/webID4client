@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { MetalIcon } from '../../MetalIcon'
 import {
   subscribeStudentChat, sendStudentMessage, markDirectChatRead, clearStudentChat,
   subscribeGeneralChat, sendGeneralMessage, editStudentMessage, editGeneralMessage,
@@ -72,7 +73,7 @@ function DirectChat({ user, profile }) {
     <div className="chat-inner fade-up">
       {ToastEl}
       <div className="chat-header">
-        <div className="chat-instructor-avatar">🚗</div>
+        <div className="chat-instructor-avatar"><MetalIcon name="car" size={26}/></div>
         <div className="chat-instructor-info">
           <div className="chat-instructor-name">Олександр — інструктор</div>
           <div className="chat-instructor-status">Відповідає протягом дня</div>
@@ -105,7 +106,7 @@ function DirectChat({ user, profile }) {
       <div className="chat-messages">
         {messages.length === 0 && (
           <div className="chat-empty">
-            <div className="chat-empty-icon">💬</div>
+            <div className="chat-empty-icon"><MetalIcon name="chat" size={52}/></div>
             <div className="chat-empty-title">Почніть розмову</div>
             <div className="chat-empty-sub">Напишіть інструктору будь-яке питання</div>
           </div>
@@ -115,9 +116,9 @@ function DirectChat({ user, profile }) {
           const isBroadcast = m.broadcast
           return (
             <div key={m.id} className={`chat-msg-row ${isMe ? 'out' : 'in'}`}>
-              {!isMe && <div className="chat-msg-avatar instructor">🚗</div>}
+              {!isMe && <div className="chat-msg-avatar instructor"><MetalIcon name="car" size={22}/></div>}
               <div className={`chat-bubble ${isMe ? 'bubble-out' : isBroadcast ? 'bubble-broadcast' : 'bubble-in'}`}>
-                {isBroadcast && <div className="bubble-broadcast-label">📢 Оголошення</div>}
+                {isBroadcast && <div className="bubble-broadcast-label"><MetalIcon name="mega" size={16}/> Оголошення</div>}
                 <div className="bubble-text">{m.text}</div>
                 <div className="bubble-time">
                     {m.editedAt ? `ред. ${fmtTime(m.editedAt)} · ` : ''}{m.time}
@@ -221,7 +222,7 @@ function GeneralChat({ user, profile }) {
     <div className="chat-inner fade-up">
       {ToastEl}
       <div className="chat-header">
-        <div className="chat-general-avatar">👥</div>
+        <div className="chat-general-avatar"><MetalIcon name="users" size={26}/></div>
         <div className="chat-instructor-info">
           <div className="chat-instructor-name">Загальний чат учнів</div>
           <div className="chat-instructor-status">Спілкуйтесь і обмінюйтесь досвідом</div>
@@ -231,7 +232,7 @@ function GeneralChat({ user, profile }) {
       <div className="chat-messages">
         {messages.length === 0 && (
           <div className="chat-empty">
-            <div className="chat-empty-icon">👥</div>
+            <div className="chat-empty-icon"><MetalIcon name="users" size={52}/></div>
             <div className="chat-empty-title">Тут ще тихо</div>
             <div className="chat-empty-sub">Будьте першими — напишіть щось!</div>
           </div>
