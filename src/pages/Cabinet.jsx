@@ -416,7 +416,7 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
                 background:'linear-gradient(165deg,#4ade80,#16a34a)',
                 display:'flex', alignItems:'center', justifyContent:'center',
                 fontSize:30, boxShadow:'0 6px 20px rgba(74,222,128,0.4)',
-              }}>🎉</div>
+              }}><MetalIcon name="sparkle" size={44}/></div>
               <div style={{fontSize:18, fontWeight:900, color:'var(--text)', textAlign:'center', marginBottom:6}}>
                 Слот зарезервовано!
               </div>

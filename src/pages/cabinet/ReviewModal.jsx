@@ -1,3 +1,4 @@
+import { MetalIcon } from '../../MetalIcon'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useBackClose } from '../../hooks/useBackButton'
@@ -33,7 +34,7 @@ export default function ReviewModal({ user, profile, booking, onClose, onDone })
     <div className="dialog-backdrop show" onClick={e => e.target.classList.contains('dialog-backdrop') && onClose()}>
       <div className="dialog">
         <div className="dialog-handle" />
-        <div className="dialog-icon">⭐</div>
+        <div className="dialog-icon"><MetalIcon name="star" size={44}/></div>
         <div className="dialog-title">Як пройшов урок?</div>
         <div className="dialog-sub">
           {booking.serviceName} · {booking.date}<br />

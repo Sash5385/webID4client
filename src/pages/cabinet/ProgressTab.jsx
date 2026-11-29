@@ -1,3 +1,4 @@
+import { MetalIcon } from '../../MetalIcon'
 import { useMemo, useState, useEffect } from "react";
 import { ref, onValue } from "firebase/database";
 import { db } from "../../firebase/config";
@@ -82,7 +83,7 @@ export default function ProgressTab({ user, profile, bookingsData }) {
 
           {canBookPrivate && (
             <div className="unlock-card">
-              <div className="unlock-ico">🔓</div>
+              <div className="unlock-ico"><MetalIcon name="key" size={34}/></div>
               <div className="unlock-info">
                 <div className="unlock-title">Приватні уроки доступні</div>
                 <div className="unlock-desc">
@@ -117,19 +118,19 @@ export default function ProgressTab({ user, profile, bookingsData }) {
           <div className="progress-title" style={{ marginBottom: 14 }}>Внутрішній іспит</div>
           {examPassed === true && (
             <div className="exam-card exam-card--pass">
-              <span className="exam-ico">✓</span>
+              <span className="exam-ico"><MetalIcon name="checkCircle" size={26}/></span>
               <span className="exam-lbl">Складено</span>
             </div>
           )}
           {examPassed === false && (
             <div className="exam-card exam-card--fail">
-              <span className="exam-ico">✗</span>
+              <span className="exam-ico"><MetalIcon name="ban" size={26}/></span>
               <span className="exam-lbl">Не складено</span>
             </div>
           )}
           {(examPassed === null || examPassed === undefined) && (
             <div className="exam-card exam-card--pending">
-              <span className="exam-ico">⏳</span>
+              <span className="exam-ico"><MetalIcon name="hourglass" size={26}/></span>
               <span className="exam-lbl">Очікується</span>
             </div>
           )}
@@ -138,7 +139,7 @@ export default function ProgressTab({ user, profile, bookingsData }) {
 
       {totalLessons >= 10 && (
         <div className="progress-hero" style={{ marginTop: 14 }}>
-          <div className="progress-title" style={{ marginBottom: 6 }}>🎯 Цілі уроку</div>
+          <div className="progress-title" style={{ marginBottom: 6 }}><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="star" size={24}/>Цілі уроку</span></div>
           <div className="progress-subtitle">
             З 10-го уроку ти можеш ставити до 3 цілей на кожен запис. Це допомагає інструктору краще підготуватись.
           </div>
@@ -147,7 +148,7 @@ export default function ProgressTab({ user, profile, bookingsData }) {
 
       {Object.keys(profile?.maneuverCounts || {}).length > 0 && (
         <div className="progress-hero" style={{ marginTop: 14 }}>
-          <div className="progress-title" style={{ marginBottom: 14 }}>🚗 Маневри</div>
+          <div className="progress-title" style={{ marginBottom: 14 }}><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="car" size={24}/>Маневри</span></div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {Object.entries(MANEUVER_LABELS).filter(([key]) => profile.maneuverCounts[key]).map(([key, label]) => {
               const attempts = profile.maneuverCounts[key] || 0;
@@ -167,7 +168,7 @@ export default function ProgressTab({ user, profile, bookingsData }) {
       )}
 
       <div className="progress-hero" style={{ marginTop: 14 }}>
-        <div className="progress-title" style={{ marginBottom: 14 }}>🏅 Заохочення</div>
+        <div className="progress-title" style={{ marginBottom: 14 }}><span style={{display:'inline-flex',alignItems:'center',gap:8}}><MetalIcon name="medal" size={24}/>Заохочення</span></div>
         {Object.keys(profile?.badges || {}).length === 0 ? (
           <div className="progress-subtitle">Ще немає заохочень</div>
         ) : (

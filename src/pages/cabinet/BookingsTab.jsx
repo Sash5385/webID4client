@@ -202,7 +202,7 @@ function RescheduleModal({ booking, user, profile, onClose, onDone }) {
       {ModalToastEl}
       <div className="dialog">
         <div className="dialog-handle" />
-        <div className="dialog-title" style={{ fontSize: 16, marginBottom: 4 }}>📅 Перенести урок</div>
+        <div className="dialog-title" style={{ fontSize: 16, marginBottom: 4 }}><MetalIcon name="calendar" size={22}/> Перенести урок</div>
         <div style={{ fontSize: 12, color: 'var(--dim)', marginBottom: 14, textAlign: 'center' }}>
           {booking.serviceName} · {booking.date} о {booking.time}
         </div>
@@ -386,12 +386,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           )}
                     {!isPast && b.status !== 'cancelled' && b.studentConfirmed && (
             <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>
-              ✓ Ви підтвердили присутність
+              <MetalIcon name="check" size={16}/> Ви підтвердили присутність
             </div>
           )}
           {!isPast && b.status !== 'cancelled' && (cancelLocked || rescheduleLocked) && (
             <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
-              ⏳ Зміни/скасування — не пізніше ніж за {changeWindowHours} год
+              <MetalIcon name="hourglass" size={16}/> Зміни/скасування — не пізніше ніж за {changeWindowHours} год
             </div>
           )}
           {!isPast && b.status !== 'cancelled' && (

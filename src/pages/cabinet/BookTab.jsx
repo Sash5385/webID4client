@@ -853,7 +853,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                         ) : isLunch ? (
                           <div style={{fontSize:8, opacity:0.5}}>обід</div>
                         ) : isVipLocked ? (
-                          <div style={{fontSize:8, opacity:0.5}}>👑</div>
+                          <div style={{opacity:0.7,lineHeight:0}}><MetalIcon name="crown" size={12}/></div>
                         ) : isTakenByOthers || isOverlap || slot.filler ? (
                           <div style={{fontSize:8, opacity:0.7}}>зайнято</div>
                         ) : isMyQueue ? (
@@ -905,7 +905,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 background:'rgba(247,201,72,0.06)', border:'1px solid rgba(247,201,72,0.18)',
                 fontSize:11, color:'var(--dim)', textAlign:'center', lineHeight:1.4,
               }}>
-                ⏳ Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. Як тільки він звільниться, ви зможете записатися.
+                <MetalIcon name="hourglass" size={16}/> Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. Як тільки він звільниться, ви зможете записатися.
               </div>
             </>
           )}
@@ -952,7 +952,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 fontSize:13, color:'#4ade80', fontWeight:700, textAlign:'center',
                 position:'relative', overflow:'hidden',
               }}>
-                💰 Фіксована ціна: <strong>{totalPrice}₴</strong>
+                <MetalIcon name="coin" size={16}/> Фіксована ціна: <strong>{totalPrice}₴</strong>
               </div>
             ) : customPriceAmt != null ? (
               <div className="fixed-price-banner" style={{
@@ -961,7 +961,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 fontSize:13, color:'#4ade80', fontWeight:700, textAlign:'center',
                 position:'relative', overflow:'hidden',
               }}>
-                💰 Ваша ціна: <strong>{totalPrice}₴</strong>
+                <MetalIcon name="coin" size={16}/> Ваша ціна: <strong>{totalPrice}₴</strong>
               </div>
             ) : surcharge > 0 ? (
               <div style={{
@@ -970,7 +970,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 display:'flex', flexDirection:'column', gap:4,
               }}>
                 <div style={{fontSize:13, color:'#f7c948', fontWeight:700}}>
-                  ⚠️ Ціна за цей час: <strong>{totalPrice}₴</strong>
+                  <MetalIcon name="warn" size={16}/> Ціна за цей час: <strong>{totalPrice}₴</strong>
                 </div>
                 <div style={{fontSize:11, color:'rgba(247,201,72,0.7)'}}>
                   Стандартна {baseP}₴ + надбавка +{surcharge}₴{discountAmt > 0 ? ` − знижка ${discountAmt * durationHours}₴` : ''}
@@ -1114,7 +1114,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                       <span className="val">{dialogBaseP}₴</span>
                     </div>
                     <div className="dialog-info-row">
-                      <span className="lbl" style={{color:'var(--gold)'}}>⚡ Надбавка</span>
+                      <span className="lbl" style={{color:'var(--gold)'}}><MetalIcon name="bolt" size={16}/> Надбавка</span>
                       <span className="val" style={{color:'var(--gold)'}}>+{dialogSlot.surcharge}₴</span>
                     </div>
                     {customPriceAmt == null && discountAmt > 0 && (
