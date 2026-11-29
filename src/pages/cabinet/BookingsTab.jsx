@@ -4,7 +4,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability } from '../../firebase/db'
+import { cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
 import './BookingsTab.css'
@@ -317,10 +317,14 @@ function RescheduleModal({ booking, user, profile, onClose, onDone }) {
 // ─── MAIN ────────────────────────────────────────────────────────
 export default function BookingsTab({ user, profile, bookingsData }) {
   const { upcoming, completed, loading } = bookingsData
+  // Історія: проведені/очікувані окремо від скасованих (скасовані згорнуті під кнопкою)
+  const doneList = completed.filter(b => b.status !== 'cancelled')
+  const cancelledList = completed.filter(b => b.status === 'cancelled')
   const [rescheduleBooking, setRescheduleBooking] = useState(null)
   const [cancelConfirmId, setCancelConfirmId] = useState(null)
   const [toast, setToast] = useState(null)
   const [showAllCompleted, setShowAllCompleted] = useState(false)
+  const [showCancelled, setShowCancelled] = useState(false) // скасовані в історії — згорнуті
   const [noteOpenId, setNoteOpenId] = useState(null)
   const [reviewBk, setReviewBk] = useState(null) // запис, для якого відкрито вікно відгуку
   const [calOpenId, setCalOpenId] = useState(null) // яка картка розгорнула вибір календаря
@@ -387,7 +391,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             {b.time}{endTime ? ` — ${endTime}` : ''}
           </div>
           <div className="booking-type">
-            <MetalIcon name={b.serviceType === 'school' ? 'school' : 'car'} size={18}/> {b.serviceName} · {b.durationHours || 1} год
+            {b.serviceName} · {b.durationHours || 1} год
             {(() => {
               // manualPrice — свідомий override адміна (кнопка "Редагувати ціну і
               // час"), замінює весь розрахунок цілком, без додавання надбавки.
@@ -399,7 +403,6 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               )
             })()}
           </div>
-          <div className="booking-meta"><MetalIcon name="pin" size={16}/> Верховинна, 44</div>
           <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:4}}>
             <div className={`booking-status ${statusClass}`}>{b.status === 'confirmed' || b.status === 'cancelled' ? statusText : 'Очікує підтвердження'}</div>
             {!isPast && b.status === 'confirmed' && lessonCountdown(b) && (
@@ -413,6 +416,17 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               <span style={{fontSize:11,fontWeight:700,color:'#fbbf24',display:'block',marginBottom:2}}>Оцінка інструктора</span>
               {b.lessonRating >= 1 && <span style={{fontSize:15,letterSpacing:1,color:'#fbbf24'}}>{'★'.repeat(Math.min(5, Math.round(b.lessonRating)))}{'☆'.repeat(5 - Math.min(5, Math.round(b.lessonRating)))}</span>}
               {b.lessonNote && <div>{b.lessonNote}</div>}
+            </div>
+          )}
+          {isPast && b.status === 'confirmed' && (
+            <div style={{marginTop:6,display:'flex',alignItems:'center',gap:4}}>
+              <span style={{fontSize:11,color:'var(--dim)',marginRight:2}}>Оцінка:</span>
+              {[1,2,3,4,5].map(star => (
+                <span key={star} role="button" aria-label={`Оцінка ${star} з 5`}
+                  onClick={() => rateBooking(user.uid, b.id, star).catch(() => showToast('Не вдалося зберегти оцінку', 'error'))}
+                  style={{fontSize:22,cursor:'pointer',lineHeight:1,padding:'4px 2px',minWidth:32,minHeight:32,display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',
+                    color:(b.rating || 0) >= star ? '#fbbf24' : 'rgba(127,127,127,0.35)',transition:'color 0.15s'}}>★</span>
+              ))}
             </div>
           )}
           {isPast && b.status === 'confirmed' && (b.reviewed ? (
@@ -562,9 +576,18 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           )}
           {completed.length > 0 && (
             <>
-              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Завершені ({completed.length})</div>
-              {(showAllCompleted ? completed : completed.slice(0, 10)).map(b => renderCard(b, true))}
-              {completed.length > 10 && (
+              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Завершені ({doneList.length})</div>
+              {(showAllCompleted ? doneList : doneList.slice(0, 10)).map(b => renderCard(b, true))}
+              {cancelledList.length > 0 && (
+                <button onClick={() => setShowCancelled(v => !v)} style={{
+                  display:'block', width:'100%', marginTop:8, padding:'10px 16px',
+                  borderRadius:12, border:'1px solid rgba(255,255,255,0.1)',
+                  background:'rgba(255,255,255,0.04)', color:'var(--dim)',
+                  fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
+                }}>{showCancelled ? '▲ Сховати скасовані' : `▼ Показати скасовані (${cancelledList.length})`}</button>
+              )}
+              {showCancelled && cancelledList.map(b => renderCard(b, true))}
+              {doneList.length > 10 && (
                 <button
                   onClick={() => setShowAllCompleted(v => !v)}
                   style={{
@@ -574,7 +597,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                     fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
                   }}
                 >
-                  {showAllCompleted ? '▲ Сховати' : `▼ Показати всі (${completed.length})`}
+                  {showAllCompleted ? '▲ Сховати' : `▼ Показати всі (${doneList.length})`}
                 </button>
               )}
             </>

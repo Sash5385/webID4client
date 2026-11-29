@@ -194,6 +194,11 @@ export async function confirmAttendance(uid, bookingId) {
   await update(ref(db, `bookings/${uid}/${bookingId}`), { studentConfirmed: true })
 }
 
+// Оцінка учнем проведеного уроку (1–5) — поле rating у записі (дозволено правилами бази)
+export async function rateBooking(uid, bookingId, rating) {
+  await update(ref(db, `bookings/${uid}/${bookingId}`), { rating })
+}
+
 export async function saveStudentNote(uid, bookingId, note) {
   await update(ref(db, `bookings/${uid}/${bookingId}`), { studentNote: note || null })
 }
