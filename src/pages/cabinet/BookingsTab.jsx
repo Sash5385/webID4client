@@ -404,7 +404,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             })()}
           </div>
           <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:4}}>
-            <div className={`booking-status ${statusClass}`}>{b.status === 'confirmed' || b.status === 'cancelled' ? statusText : 'Очікує підтвердження'}</div>
+            {(b.status === 'confirmed' || b.status === 'cancelled') && <div className={`booking-status ${statusClass}`}>{statusText}</div>}
             {!isPast && b.status === 'confirmed' && lessonCountdown(b) && (
               <div style={{fontSize:11,fontWeight:700,color:'var(--warn, #fbbf24)',padding:'2px 7px',borderRadius:6,background:'rgba(251,146,60,0.1)'}}>⏱ {lessonCountdown(b)}</div>
             )}
