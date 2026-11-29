@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { MetalIcon } from '../../MetalIcon'
+import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
@@ -321,6 +322,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const [toast, setToast] = useState(null)
   const [showAllCompleted, setShowAllCompleted] = useState(false)
   const [noteOpenId, setNoteOpenId] = useState(null)
+  const [reviewBk, setReviewBk] = useState(null) // запис, для якого відкрито вікно відгуку
   const [calOpenId, setCalOpenId] = useState(null) // яка картка розгорнула вибір календаря
   const [noteDraft, setNoteDraft] = useState('')
   const [adminSettings, setAdminSettings] = useState({ studentCanCancel: true, studentCanReschedule: true, minChangeHours: 24 })
@@ -413,7 +415,16 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               {b.lessonNote && <div>{b.lessonNote}</div>}
             </div>
           )}
-                    {!isPast && b.status !== 'cancelled' && b.studentConfirmed && (
+          {isPast && b.status === 'confirmed' && (b.reviewed ? (
+            <div className="booking-meta" style={{ marginTop: 6 }}>
+              <span style={{display:'inline-flex',alignItems:'center',gap:5}}><MetalIcon name="edit" size={16}/>Відгук залишено — дякуємо!</span>
+            </div>
+          ) : (
+            <button onClick={() => setReviewBk(b)} style={{marginTop:6,padding:'7px 12px',borderRadius:10,border:'1px solid rgba(251,191,36,0.45)',background:'rgba(251,191,36,0.1)',color:'var(--text)',fontFamily:'inherit',fontSize:12,fontWeight:700,cursor:'pointer'}}>
+              <span style={{display:'inline-flex',alignItems:'center',gap:5}}><MetalIcon name="edit" size={16}/>Залишити відгук</span>
+            </button>
+          ))}
+          {!isPast && b.status !== 'cancelled' && b.studentConfirmed && (
             <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>
               <MetalIcon name="check" size={16}/> Ви підтвердили присутність
             </div>
@@ -592,6 +603,11 @@ export default function BookingsTab({ user, profile, bookingsData }) {
         }}>
           {toast.type !== 'error' && '✓ '}{toast.msg}
         </div>
+      )}
+      {reviewBk && (
+        <ReviewModal user={user} profile={profile} booking={reviewBk}
+          onClose={() => setReviewBk(null)}
+          onDone={() => setReviewBk(null)} />
       )}
     </div>
   )
