@@ -92,7 +92,7 @@ export default defineConfig({
         name: 'ID4Drive — Школа водіння',
         short_name: 'ID4Drive',
         description: 'Онлайн-запис на уроки водіння',
-        theme_color: '#ff5a3c',
+        theme_color: '#10141c',
         background_color: '#1c1d21',
         display: 'standalone',
         orientation: 'portrait',
