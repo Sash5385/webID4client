@@ -40,7 +40,7 @@ html[data-fog="on"] body[data-theme="dark"] .btn-primary:disabled{background:var
 html[data-fog="on"] body[data-theme="dark"] .btn-primary::before,
 html[data-fog="on"] body[data-theme="dark"] .dialog-btn.primary::before{display:none}
 html[data-fog="on"] body[data-theme="dark"] .dialog-btn.secondary{border-radius:16px;background:var(--fog-glass);border:1px solid var(--border)}
-html[data-fog="on"] body[data-theme="dark"] .botnav-fab{background:var(--fog-btn);border-color:#10141c;box-shadow:0 8px 20px rgba(96,165,250,.45)}
+html[data-fog="on"] body[data-theme="dark"] .botnav-fab{background:var(--fog-btn);border-color:var(--bg);box-shadow:none}
 html[data-fog="on"] body[data-theme="dark"] .botnav-fab-glow{background:radial-gradient(circle,rgba(96,165,250,.35),transparent 70%)}
 html[data-fog="on"] body[data-theme="dark"] .botnav-btn.active .botnav-ico,
 html[data-fog="on"] body[data-theme="dark"] .botnav-btn.active .botnav-lbl{color:var(--accent)}

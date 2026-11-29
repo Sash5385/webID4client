@@ -437,3 +437,16 @@
 [data-theme="light"] .contact-phone-block {
   background: var(--surf-lo);
 }
+
+/* Аватар «метал» + кнопки внизу профілю (як у Juno) */
+.profile-avatar--edit { cursor: default; overflow: visible; }
+.profile-avatar--edit { background: none; box-shadow: none; text-shadow: none; }
+.profile-avatar--edit::after { display: none; }
+.pf-btn {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 46px; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 800;
+  font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+  background: var(--surf-lo); color: var(--text);
+}
+.pf-account { display: flex; flex-direction: column; gap: 8px; margin: 18px 4px 0; }
+.pf-version { display: block; width: 100%; background: none; border: 0; text-align: center; padding: 12px 0 4px; color: var(--dim); font-size: 13px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; font-family: inherit; }

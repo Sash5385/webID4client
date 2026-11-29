@@ -253,3 +253,10 @@
   .cab-topbar .cab-icon-btn { width: 28px; height: 28px; }
   .cab-topbar .cab-nav-group, .cab-topbar .cab-actions { gap: 3px; }
 }
+
+/* Шапка як у Juno: зліва «головна» + профіль, по центру назва, справа сповіщення */
+.cab-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-shrink: 0; min-width: 80px; }
+.cab-nav-group { display: flex; gap: 6px; flex-shrink: 0; min-width: 80px; }
+.cab-title { flex: 1; text-align: center; }
+.cab-topbar .cab-icon-btn { width: 32px; height: 32px; }
+.cab-topbar .cab-icon-btn.cab-ic-active { box-shadow: 0 0 0 2px #2563eb, 0 2px 5px rgba(0,0,0,.4); }

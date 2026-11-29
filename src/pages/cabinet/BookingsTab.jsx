@@ -397,10 +397,10 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           {!isPast && b.status !== 'cancelled' && (
             <div className="booking-cal-row">
               <a href={googleCalendarLink(b)} onClick={e => onGoogleCalendarClick(e, b)} target="_blank" rel="noopener noreferrer" className="cal-add-btn">
-                Google Calendar
+                <MetalIcon name="calendar" size={16}/> Google Calendar
               </a>
               <button className="cal-add-btn" onClick={() => downloadICS(b)}>
-                Apple Calendar
+                <MetalIcon name="apple" size={16}/> Apple Calendar
               </button>
             </div>
           )}
@@ -432,12 +432,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
         {!isPast && b.status !== 'cancelled' && (
           <div className="booking-actions">
             <button
-              className="action-btn"
+              className="action-btn action-btn--metal"
               title={rescheduleLocked ? `Перенесення доступне не пізніше ніж за ${changeWindowHours} год` : 'Перенести'}
               onClick={() => !rescheduleLocked && setRescheduleBooking(b)}
               disabled={rescheduleLocked}
               style={rescheduleLocked ? { opacity: 0.4 } : {}}
-            ><MetalIcon name="calendar" size={22}/></button>
+            ><MetalIcon name="swap" size={30}/><span className="act-cap">Перенести</span></button>
             {cancelConfirmId === b.id ? (
               <>
                 <button className="action-btn" style={{ color: '#e53935', fontSize: 11, padding: '2px 6px' }} onClick={() => handleCancel(b)}>Так</button>
@@ -445,12 +445,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               </>
             ) : (
               <button
-                className="action-btn"
+                className="action-btn action-btn--metal"
                 title={cancelLocked ? `Скасування доступне не пізніше ніж за ${changeWindowHours} год` : 'Скасувати'}
                 onClick={() => handleCancel(b)}
                 disabled={cancelLocked}
                 style={cancelLocked ? { opacity: 0.4 } : {}}
-              >✕</button>
+              ><MetalIcon name="cross" size={30}/><span className="act-cap">Скасувати</span></button>
             )}
           </div>
         )}

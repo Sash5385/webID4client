@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MetalIcon } from "../../MetalIcon";
+import { APP_VERSION } from "../../version.js";
 import { useTheme, UI_SCALES, readScale, setUiScale, PALETTES, readPalette, setPalette, isFogOn, applyFog, FOG_KEY } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
 import { getInitials, formatPhone } from "../../utils/format";
@@ -18,7 +19,7 @@ const EXPERIENCE_LABELS = {
   licensed: "З правами",
 };
 
-export default function ProfileTab({ user, profile, bookingsData, onProfileUpdate }) {
+export default function ProfileTab({ onForceUpdate, onLogout, user, profile, bookingsData, onProfileUpdate }) {
   useTheme();
   const { showToast, ToastEl } = useToast();
   const [uiScale, setUiScaleLocal] = useState(readScale);
@@ -42,7 +43,7 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
   return (
     <div className="profile-tab">
       <div className="profile-banner">
-        <div className="profile-avatar">{getInitials(profile.name)}</div>
+        <div className="profile-avatar profile-avatar--edit"><MetalIcon square size={84} color="#c2410c">{getInitials(profile.name)}</MetalIcon></div>
         <div className="profile-name">{profile.name}</div>
         <div className="profile-phone">{formatPhone(profile.phone || user?.phoneNumber)}</div>
       </div>
@@ -162,6 +163,12 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
       </div>
 
       {ToastEl}
+      <button type="button" className="pf-version" onClick={onForceUpdate} title="Натисніть, щоб перевірити оновлення">
+        <span>{APP_VERSION}</span> · <span>перевірити оновлення</span>
+      </button>
+      <div className="pf-account">
+        <button className="pf-btn" onClick={onLogout}>Вийти з акаунта</button>
+      </div>
     </div>
   );
 }

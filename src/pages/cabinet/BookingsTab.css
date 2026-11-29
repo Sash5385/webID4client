@@ -178,3 +178,12 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Кнопки дій і календаря як у Juno */
+.booking-actions { gap: 8px; }
+.booking-cal-row .cal-add-btn { flex: 1 1 0; min-width: 0; text-align: center; }
+.cal-add-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; padding: 8px 8px; color: var(--text); letter-spacing: 0.3px; }
+.action-btn.action-btn--metal { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
+.action-btn.action-btn--metal:active { filter: brightness(0.92); transform: scale(0.94); }
+.action-btn.action-btn--metal:has(.act-cap) { width: 62px; height: auto; flex-direction: column; gap: 2px; border-radius: 10px; padding: 2px 0; }
+.act-cap { font-size: 10px; font-weight: 700; color: var(--dim); white-space: nowrap; }
