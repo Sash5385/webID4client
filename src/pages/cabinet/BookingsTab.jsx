@@ -19,6 +19,31 @@ function effectivePrice(svc, dateStr) {
   return svc.price || 0
 }
 
+// Кінець уроку (мс): початок + тривалість
+function lessonEndMs(b) {
+  if (!b?.date || !b?.time) return Infinity
+  const [h, m] = b.time.split(':').map(Number)
+  const d = parseYMD(b.date)
+  d.setHours(h, m || 0, 0, 0)
+  return d.getTime() + (b.durationHours || 1) * 3600000
+}
+
+// Скільки лишилось до уроку (для бейджа ⏱)
+function lessonCountdown(b) {
+  if (!b?.date || !b?.time) return null
+  const [h, m] = b.time.split(':').map(Number)
+  const d = parseYMD(b.date)
+  d.setHours(h, m || 0, 0, 0)
+  const diff = d.getTime() - Date.now()
+  if (diff <= 0) return null
+  const days = Math.floor(diff / 86400000)
+  const hrs = Math.floor((diff % 86400000) / 3600000)
+  const mins = Math.floor((diff % 3600000) / 60000)
+  if (days > 0) return `${days} д ${hrs} год`
+  if (hrs > 0) return `${hrs} год ${mins} хв`
+  return `${mins} хв`
+}
+
 function hoursUntilLesson(booking) {
   if (!booking?.date || !booking?.time) return Infinity
   const [h, m] = booking.time.split(':').map(Number)
@@ -296,6 +321,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const [toast, setToast] = useState(null)
   const [showAllCompleted, setShowAllCompleted] = useState(false)
   const [noteOpenId, setNoteOpenId] = useState(null)
+  const [calOpenId, setCalOpenId] = useState(null) // яка картка розгорнула вибір календаря
   const [noteDraft, setNoteDraft] = useState('')
   const [adminSettings, setAdminSettings] = useState({ studentCanCancel: true, studentCanReschedule: true, minChangeHours: 24 })
 
@@ -349,7 +375,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
       : b.status === 'cancelled' ? 'Скасовано' : 'Очікує'
 
     return (
-      <div key={b.id} className="booking-card" style={isPast ? {opacity:0.6} : {}}>
+      <div key={b.id} className="booking-card" style={isPast ? {opacity:0.92} : {}}>
         <div className="booking-date">
           <div className="booking-day">{d.getDate()}</div>
           <div className="booking-mon">{getMonthShort(d.getMonth())}</div>
@@ -372,9 +398,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             })()}
           </div>
           <div className="booking-meta"><MetalIcon name="pin" size={16}/> Верховинна, 44</div>
-          {(b.status === 'confirmed' || b.status === 'cancelled') && (
-            <div className={`booking-status ${statusClass}`}>{statusText}</div>
-          )}
+          <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:4}}>
+            <div className={`booking-status ${statusClass}`}>{b.status === 'confirmed' || b.status === 'cancelled' ? statusText : 'Очікує підтвердження'}</div>
+            {!isPast && b.status === 'confirmed' && lessonCountdown(b) && (
+              <div style={{fontSize:11,fontWeight:700,color:'var(--warn, #fbbf24)',padding:'2px 7px',borderRadius:6,background:'rgba(251,146,60,0.1)'}}>⏱ {lessonCountdown(b)}</div>
+            )}
+          </div>
 {isPast && b.status !== 'cancelled' && (b.lessonRating >= 1 || b.lessonNote) && (
             <div style={{marginTop:6,padding:'7px 10px',borderRadius:9,
               background:'rgba(251,191,36,0.08)',border:'1px solid rgba(251,191,36,0.25)',
@@ -395,14 +424,22 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             </div>
           )}
           {!isPast && b.status !== 'cancelled' && (
-            <div className="booking-cal-row">
-              <a href={googleCalendarLink(b)} onClick={e => onGoogleCalendarClick(e, b)} target="_blank" rel="noopener noreferrer" className="cal-add-btn">
-                <MetalIcon name="calendar" size={16}/> Google Calendar
-              </a>
-              <button className="cal-add-btn" onClick={() => downloadICS(b)}>
-                <MetalIcon name="apple" size={16}/> Apple Calendar
-              </button>
-            </div>
+            calOpenId === b.id ? (
+              <div className="booking-cal-row">
+                <a href={googleCalendarLink(b)} onClick={e => { setCalOpenId(null); onGoogleCalendarClick(e, b) }} target="_blank" rel="noopener noreferrer" className="cal-add-btn">
+                  <MetalIcon name="calendar" size={18}/>Google Calendar
+                </a>
+                <button className="cal-add-btn" onClick={() => { downloadICS(b); setCalOpenId(null) }}>
+                  <MetalIcon name="apple" size={18}/>Apple Calendar
+                </button>
+              </div>
+            ) : (
+              <div className="booking-cal-row">
+                <button className="cal-add-btn" onClick={() => setCalOpenId(b.id)}>
+                  <MetalIcon name="calendar" size={18}/>Додати в календар
+                </button>
+              </div>
+            )
           )}
           {!isPast && b.status !== 'cancelled' && (
             <div style={{marginTop:6}}>
@@ -483,15 +520,38 @@ export default function BookingsTab({ user, profile, bookingsData }) {
         </div>
       ) : (
         <>
+          {upcoming.length > 0 && (() => {
+            // Сьогоднішні уроки, що вже закінчились, не вважаємо «наступним»
+            const next = upcoming.find(b => lessonEndMs(b) > Date.now())
+            if (!next) return null
+            const hrs = hoursUntilLesson(next)
+            const d = parseYMD(next.date)
+            const countdown = !isFinite(hrs) ? '' : hrs <= 0 ? 'Триває зараз' : hrs < 1 ? 'Менше за годину' : hrs < 24 ? `Через ${Math.round(hrs)} год` : `Через ${Math.round(hrs / 24)} дн`
+            return (
+              <div style={{borderRadius:18,background:'linear-gradient(135deg,rgba(99,155,255,0.1) 0%,rgba(120,80,255,0.06) 100%)',border:'1px solid rgba(99,155,255,0.18)',padding:'16px',marginBottom:16}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+                  <div style={{fontSize:11,color:'var(--dim)',fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Наступний урок</div>
+                  {countdown && <div style={{fontSize:11,fontWeight:800,padding:'3px 9px',borderRadius:8,color:'#6b9bff',background:'rgba(107,155,255,0.12)'}}>{countdown}</div>}
+                </div>
+                <div style={{fontSize:28,fontWeight:900,color:'var(--text)',lineHeight:1}}>{next.time}</div>
+                <div style={{fontSize:14,fontWeight:700,color:'var(--text)',margin:'4px 0 2px'}}>{d.getDate()} {getMonthShort(d.getMonth())}{next.serviceName ? ` · ${next.serviceName}` : ''}</div>
+                <div style={{fontSize:12,color:'var(--dim)',marginBottom:12}}>{next.durationHours || 1} год · Верховинна, 44</div>
+                <div className="booking-cal-row">
+                  <a href={googleCalendarLink(next)} onClick={e => onGoogleCalendarClick(e, next)} target="_blank" rel="noopener noreferrer" className="cal-add-btn"><MetalIcon name="calendar" size={18}/>Google Calendar</a>
+                  <button className="cal-add-btn" onClick={() => downloadICS(next)}><MetalIcon name="apple" size={18}/>Apple Calendar</button>
+                </div>
+              </div>
+            )
+          })()}
           {upcoming.length > 0 && (
             <>
-              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: '#fff', textAlign: 'center' }}>Найближчі</div>
+              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Найближчі</div>
               {upcoming.map(b => renderCard(b))}
             </>
           )}
           {completed.length > 0 && (
             <>
-              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: '#fff', textAlign: 'center' }}>Завершені ({completed.length})</div>
+              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Завершені ({completed.length})</div>
               {(showAllCompleted ? completed : completed.slice(0, 10)).map(b => renderCard(b, true))}
               {completed.length > 10 && (
                 <button

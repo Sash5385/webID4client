@@ -187,3 +187,9 @@
 .action-btn.action-btn--metal:active { filter: brightness(0.92); transform: scale(0.94); }
 .action-btn.action-btn--metal:has(.act-cap) { width: 62px; height: auto; flex-direction: column; gap: 2px; border-radius: 10px; padding: 2px 0; }
 .act-cap { font-size: 10px; font-weight: 700; color: var(--dim); white-space: nowrap; }
+
+/* Розміри тексту картки як у Juno */
+.booking-mon { font-size: 12px; }
+.booking-meta { font-size: 12px; }
+.booking-status { font-size: 12px; }
+.status-pending { background: rgba(247,201,72,0.15); color: var(--gold); }
