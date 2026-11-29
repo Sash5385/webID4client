@@ -3,6 +3,8 @@ import { MetalIcon } from '../../MetalIcon'
 import { subscribeNotifications, clearNotification, clearAllNotifications } from '../../firebase/db'
 import './NotifTab.css'
 
+const ACC_COLOR = { green:'#2f9e44', red:'#d92d2d', gold:'#b7860b', blue:'#2563eb', dim:'#64748b' }
+
 const TYPE_META = {
   booking_confirmed:   { icon: 'checkCircle', label: 'Підтверджено', accent: 'green' },
   booking_cancelled:   { icon: 'ban', label: 'Скасовано',    accent: 'red'   },
@@ -48,9 +50,7 @@ export default function NotifTab({ user, onSeen }) {
           return (
             <div key={n.id} className={`notif-card notif-accent-${meta.accent}`}>
               <div className="notif-left">
-                <div className="notif-icon-wrap">
-                  <span className="notif-icon"><MetalIcon name={meta.icon} size={28}/></span>
-                </div>
+                <MetalIcon name={meta.icon} size={38} square color={ACC_COLOR[meta.accent] || ACC_COLOR.dim}/>
               </div>
               <div className="notif-body">
                 <div className="notif-header">

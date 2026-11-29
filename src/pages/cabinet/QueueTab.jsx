@@ -62,7 +62,7 @@ export default function QueueTab({ user }) {
 
   return (
     <div style={{ paddingTop:12, display:'flex', flexDirection:'column', gap:10 }}>
-      <div style={{ fontSize:13, fontWeight:800, color:'#fff', textAlign:'center', textTransform:'uppercase', letterSpacing:0.4, marginBottom:2 }}>
+      <div style={{ fontSize:13, fontWeight:800, color:'var(--text)', textAlign:'center', textTransform:'uppercase', letterSpacing:0.4, marginBottom:2 }}>
         Ви стоїте у черзі на {active.length} {active.length === 1 ? 'слот' : active.length < 5 ? 'слоти' : 'слотів'}
       </div>
 
@@ -82,7 +82,7 @@ export default function QueueTab({ user }) {
                   {formatSlotDate(slot.date)}
                 </div>
                 <div className="notif-time" style={{ fontSize:13, marginTop:2 }}>
-                  {slot.time}
+                  {slot.time} · {(() => { try { return formatDateLabel(parseYMD(slot.date)) } catch { return slot.date } })()}
                 </div>
               </div>
               {isOffered ? (
@@ -98,6 +98,12 @@ export default function QueueTab({ user }) {
                   fontSize:11, fontWeight:700,
                 }}>Очікую</div>
               )}
+            </div>
+
+            <div style={{ fontSize:13, color:'var(--dim)', lineHeight:1.45 }}>
+              {isOffered
+                ? 'Місце звільнилось і зарезервоване для вас — підтвердіть запис у банері вгорі.'
+                : 'Щойно місце звільниться — ми повідомимо, і ви зможете записатись.'}
             </div>
 
             {/* Leave button */}
