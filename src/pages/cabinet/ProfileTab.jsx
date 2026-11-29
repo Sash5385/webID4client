@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTheme, UI_SCALES, readScale, setUiScale } from "../../hooks/useTheme";
+import { useTheme, UI_SCALES, readScale, setUiScale, PALETTES, readPalette, setPalette } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
 import { getInitials, formatPhone } from "../../utils/format";
 import "./ProfileTab.css";
@@ -21,6 +21,7 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
   useTheme();
   const { showToast, ToastEl } = useToast();
   const [uiScale, setUiScaleLocal] = useState(readScale);
+  const [palette, setPaletteLocal] = useState(readPalette);
 
   if (!profile) {
     return (
@@ -124,7 +125,18 @@ export default function ProfileTab({ user, profile, bookingsData, onProfileUpdat
       </div>
 
       <div className="profile-section">
-        <div className="section-title">🔎 Розмір інтерфейсу</div>
+        <div className="section-title">🎨 Оформлення</div>
+        <div className="edit-tiles">
+          {PALETTES.map(p => (
+            <button key={p.id} type="button" className={`edit-tile${palette === p.id ? " selected" : ""}`} onClick={() => { setPalette(p.id); setPaletteLocal(p.id); }}>
+              <span style={{display:"flex",justifyContent:"center",gap:4,marginBottom:6}}>
+                {p.colors.map(c => <i key={c} style={{width:14,height:14,borderRadius:"50%",background:c,display:"block",boxShadow:"0 0 0 1.5px rgba(255,255,255,0.35)"}}/>)}
+              </span>
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <div className="section-title" style={{marginTop:16}}>🔎 Розмір інтерфейсу</div>
         <div className="edit-tiles">
           {UI_SCALES.map(sc => (
             <button key={sc.id} type="button" className={`edit-tile${uiScale === sc.id ? " selected" : ""}`} onClick={() => { setUiScale(sc.id); setUiScaleLocal(sc.id); }}>
