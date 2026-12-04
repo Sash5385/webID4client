@@ -1,0 +1,87 @@
+/* «Метал + глянець» для кнопок дій кабінету учня + розміри +20% (шапка, нижнє меню, дії).
+   Підключається останнім (Cabinet.jsx), !important — щоб перебити палітри й стиль «Туман». */
+
+/* ── Шапка: +20% ── */
+.cab-topbar .cab-icon-btn { width: 38px !important; height: 38px !important; }
+.cab-topbar .cab-ic-settings { color: #475569; }
+@media (max-width: 420px) {
+  .cab-topbar .cab-icon-btn { width: 34px !important; height: 34px !important; }
+}
+.cab-actions, .cab-nav-group { min-width: 0 !important; }
+
+/* ── Нижнє меню: +20% ── */
+.botnav-ico.botnav-metal { width: 36px !important; height: 36px !important; }
+.botnav-lbl { font-size: 10px !important; }
+.botnav-fab { width: 62px !important; height: 62px !important; top: -30px !important; }
+
+/* ── Кнопки дій: металева поверхня ──
+   --mc — колір кнопки: сріблясті (вторинні) або кольоровий метал (головні/небезпечні) */
+:is(.btn-primary, .dialog-btn, .pf-btn, .action-btn:not(.action-btn--metal), .cal-add-btn, .notif-clear-all, .chat-clear-btn) {
+  position: relative; overflow: hidden; border: 0 !important;
+  background: linear-gradient(145deg,#fbfcfe,#b5bcc9 45%,#eef1f6 55%,#8a93a4) !important;
+  color: var(--mc, #1f2937) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75);
+  box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.2) !important;
+  font-weight: 800 !important;
+}
+/* кольоровий метал */
+:is(.btn-primary, .dialog-btn.primary) {
+  --mc: var(--accent);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--mc) 40%, #fff),
+    var(--mc) 45%,
+    color-mix(in srgb, var(--mc) 70%, #fff) 55%,
+    color-mix(in srgb, var(--mc) 65%, #000)) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.4);
+}
+.chat-clear-btn, .notif-clear-all { --mc: #b91c1c; }
+/* глянець зверху */
+:is(.btn-primary, .dialog-btn, .pf-btn, .action-btn:not(.action-btn--metal), .cal-add-btn, .notif-clear-all, .chat-clear-btn)::before {
+  content: '' !important; position: absolute !important;
+  left: 4% !important; right: 4% !important; top: 3% !important; width: auto !important; height: 46% !important;
+  border-radius: 12px 12px 40% 40% / 12px 12px 60% 60% !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.04)) !important;
+  filter: none !important; pointer-events: none;
+}
+:is(.btn-primary, .dialog-btn, .pf-btn, .action-btn, .cal-add-btn, .notif-clear-all, .chat-clear-btn):active:not(:disabled) {
+  filter: brightness(.94); transform: scale(.97);
+}
+:is(.btn-primary, .dialog-btn, .pf-btn):disabled { opacity: .45 !important; filter: grayscale(.6); }
+
+/* розміри +20% */
+.btn-primary, .dialog-btn { padding: 17px 18px !important; font-size: 16px !important; border-radius: 16px !important; }
+.pf-btn { min-height: 55px !important; font-size: 16px !important; border-radius: 14px !important; }
+.action-btn:not(.action-btn--metal) { min-width: 38px; min-height: 38px; font-size: 13px !important; padding: 4px 10px !important; border-radius: 12px !important; }
+.cal-add-btn { font-size: 12px !important; padding: 5px 11px !important; border-radius: 9px !important; }
+.notif-clear-all, .chat-clear-btn { font-size: 13px !important; padding: 7px 12px !important; border-radius: 10px !important; }
+
+/* круглі металеві кнопки на картках записів (Перенести / Скасувати): +20% */
+.action-btn.action-btn--metal:has(.act-cap) { width: 74px !important; }
+.act-cap { font-size: 12px !important; }
+
+/* Центральна кнопка «Запис» — кольоровий метал */
+.botnav-fab {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 40%, #fff),
+    var(--accent) 45%,
+    color-mix(in srgb, var(--accent) 70%, #fff) 55%,
+    color-mix(in srgb, var(--accent) 65%, #000)) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 4px rgba(0,0,0,.25) !important;
+}
+.botnav-fab::after {
+  content: ''; position: absolute; left: 10%; right: 10%; top: 4%; height: 44%; border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.05)); pointer-events: none;
+}
+.botnav-fab svg { position: relative; z-index: 1; width: 28px; height: 28px; }
+
+/* Стрілки місяця в календарі — срібний метал, +20% */
+.cal-nav-btn {
+  width: 38px !important; height: 38px !important; border: 0 !important; color: #334155 !important;
+  background: linear-gradient(145deg,#fbfcfe,#b5bcc9 45%,#eef1f6 55%,#8a93a4) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.2) !important;
+  font-weight: 900;
+}
+
+/* Найвужчі екрани: підписи меню трохи менші, щоб «Сповіщення» вміщалось */
+@media (max-width: 360px) { .botnav-lbl { font-size: 9px !important; } }

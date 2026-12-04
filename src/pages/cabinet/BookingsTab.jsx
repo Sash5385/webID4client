@@ -500,7 +500,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               onClick={() => !rescheduleLocked && setRescheduleBooking(b)}
               disabled={rescheduleLocked}
               style={rescheduleLocked ? { opacity: 0.4 } : {}}
-            ><MetalIcon name="swap" size={30}/><span className="act-cap">Перенести</span></button>
+            ><MetalIcon name="swap" size={36}/><span className="act-cap">Перенести</span></button>
             {cancelConfirmId === b.id ? (
               <>
                 <button className="action-btn" style={{ color: '#e53935', fontSize: 11, padding: '2px 6px' }} onClick={() => handleCancel(b)}>Так</button>
@@ -513,7 +513,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 onClick={() => handleCancel(b)}
                 disabled={cancelLocked}
                 style={cancelLocked ? { opacity: 0.4 } : {}}
-              ><MetalIcon name="cross" size={30}/><span className="act-cap">Скасувати</span></button>
+              ><MetalIcon name="cross" size={36}/><span className="act-cap">Скасувати</span></button>
             )}
           </div>
         )}
