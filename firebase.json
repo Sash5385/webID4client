@@ -1,18 +1,42 @@
 {
-    "hosting":  {
-                    "site":  "id4drive-booking-44182",
-                    "public":  "dist",
-                    "ignore":  [
-                                   "firebase.json",
-                                   "**/.*",
-                                   "**/node_modules/**"
-                               ],
-                    "rewrites":  [
-                                     { "source": "/api/report-error", "function": "reportError", "region": "europe-west1" },
-{
-                                         "source":  "**",
-                                         "destination":  "/index.html"
-                                     }
-                                 ]
-                }
+  "hosting": {
+    "site": "id4drive-booking-44182",
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/report-error",
+        "function": "reportError",
+        "region": "europe-west1"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/@(index.html|sw.js|version.json|registerSW.js|manifest.webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
 }

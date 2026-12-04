@@ -82,6 +82,19 @@ function versionGuard() {
 }
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Бібліотеки — окремими файлами: вони майже не змінюються між деплоями,
+        // тож браузер бере їх з кешу (див. headers /assets/** у firebase.json)
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'firebase'
+          if (/\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'react'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     versionGuard(),
