@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { dbFail } from '../errorReporter.js'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTheme } from '../hooks/useTheme'
 import { APP_VERSION } from '../version.js'
@@ -179,11 +180,11 @@ export default function Landing({ user, profile }) {
   useEffect(() => subscribeApprovedReviews(setAppReviews), [])
 
   useEffect(() => {
-    getAdminServices().then(setServices).catch(() => {})
+    getAdminServices().then(setServices).catch(dbFail('landing:services'))
   }, [])
 
   useEffect(() => {
-    getUpcomingFreeSlots(12).then(setUpcomingSlots).catch(() => {})
+    getUpcomingFreeSlots(12).then(setUpcomingSlots).catch(dbFail('landing:slots'))
   }, [])
 
   // Ціна за годину для кожного напрямку — перша активна 1-годинна послуга цього типу.

@@ -19,6 +19,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Перевірки перед деплоєм: лінтер (лише реальні помилки блокують) і тести правил слотів
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
       - name: Build
         run: npm run build
 

@@ -1,3 +1,4 @@
+// АВТОГЕНЕРОВАНО з functions/slotRules.js (scripts/sync-shared.mjs) — НЕ РЕДАГУВАТИ ВРУЧНУ.
 // Єдині правила блокування / звільнення timeslots під запис.
 //
 // Мета: після скасування запису день виглядає РІВНО так, як до нього.
@@ -13,16 +14,16 @@
 
 const pad2 = (n) => String(n).padStart(2, '0')
 
-export const slotIdAt = (min) => `slot${pad2(Math.floor(min / 60))}${pad2(min % 60)}`
-export const slotTimeAt = (min) => `${pad2(Math.floor(min / 60))}:${pad2(min % 60)}`
+const slotIdAt = (min) => `slot${pad2(Math.floor(min / 60))}${pad2(min % 60)}`
+const slotTimeAt = (min) => `${pad2(Math.floor(min / 60))}:${pad2(min % 60)}`
 
 // Документ вважається існуючим, лише якщо це справжній слот (а не залишок
 // на кшталт самого лише viewing).
-export const slotExists = (node) =>
+const slotExists = (node) =>
   !!node && typeof node === 'object' && (node.available !== undefined || !!node.time)
 
 // day — знімок timeslots/{date} (або {}); prefix — напр. `timeslots/${date}/`.
-export function blockRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
+function blockRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
   const { bookingStart = false, step = 30, extra = null } = opts
   const upd = {}
   for (let i = 0; i < durMin; i += step) {
@@ -42,7 +43,7 @@ export function blockRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
 // і phantom на :40/:50 інакше лишались би "зайнятими" і ховали справжні слоти.
 // skipRange {start,end} — діапазон, який не чіпаємо (напр. нове місце при
 // переносі запису, де ці позиції одразу знову блокуються).
-export function restoreRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
+function restoreRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
   const { extra = null, skipRange = null } = opts
   const endMin = startMin + durMin
   const upd = {}
@@ -68,8 +69,10 @@ export function restoreRangeUpdates(day, prefix, startMin, durMin, opts = {}) {
 }
 
 // Множина slotId, які займає діапазон.
-export function rangeSlotIds(startMin, durMin, step = 30) {
+function rangeSlotIds(startMin, durMin, step = 30) {
   const ids = new Set()
   for (let i = 0; i < durMin; i += step) ids.add(slotIdAt(startMin + i))
   return ids
 }
+
+export { slotIdAt, slotTimeAt, slotExists, blockRangeUpdates, restoreRangeUpdates, rangeSlotIds };

@@ -2,7 +2,7 @@
   ref, get, set, update, push, onValue, off, remove, increment, onDisconnect, runTransaction
 } from 'firebase/database'
 import { db, auth } from './config'
-import { restoreRangeUpdates } from '../utils/slotRules'
+import { restoreRangeUpdates } from '../shared/slotRules.js'
 
 // в”Ђв”Ђв”Ђ ACCESS CONTROL в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 // Заблокований адміном учень не бачить явного повідомлення про блок —
@@ -413,6 +413,15 @@ export async function markSlotsUnavailable(date, startTime, durationHours, inter
     updates[`timeslots/${date}/${slotId}/bookedBy`] = uid
   }
   await update(ref(db, '/'), updates)
+}
+
+// Відкат markSlotsUnavailable — якщо запис не створився, повертаємо день як був:
+// phantom-позиції видаляються, справжні слоти знову вільні (utils/slotRules.js).
+export async function releaseSlotRange(date, startTime, durationHours) {
+  const daySnap = await get(ref(db, `timeslots/${date}`))
+  const [h, m] = startTime.split(':').map(Number)
+  const upd = restoreRangeUpdates(daySnap.val() || {}, `timeslots/${date}/`, h * 60 + m, durationHours * 60)
+  if (Object.keys(upd).length) await update(ref(db, '/'), upd)
 }
 
 // ─── VIEWING (live presence on slot) ─────────────────────────────

@@ -47,3 +47,13 @@ export function initErrorReporter() {
   window.addEventListener("error", (e) => reportError(e.error || e.message, e.filename ? `${e.filename}:${e.lineno}` : ""));
   window.addEventListener("unhandledrejection", (e) => reportError(e.reason));
 }
+
+// Помилка запиту до БД, яку раніше глушили .catch(() => {}): пишемо в журнал помилок
+// і показуємо учню тост (App.jsx слухає подію app-db-error), щоб збій не був «тихим».
+export function dbFail(ctx, msg) {
+  return (e) => {
+    console.warn(`[db] ${ctx}:`, e);
+    reportError(e, ctx);
+    try { window.dispatchEvent(new CustomEvent("app-db-error", { detail: msg || "" })); } catch { /* ignore */ }
+  };
+}

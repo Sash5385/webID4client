@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react'
+import { dbFail } from '../errorReporter.js'
 import { useNavigate } from 'react-router-dom'
 import { ref, push } from 'firebase/database'
 import { db } from '../firebase/config'
@@ -45,7 +46,7 @@ export default function Trainer({ user }) {
         })) : [],
         at: Date.now(),
       }
-      push(ref(db, `users/${user.uid}/trainerRuns`), run).catch(() => {})
+      push(ref(db, `users/${user.uid}/trainerRuns`), run).catch(dbFail('trainer:run', 'Результат тренажера не збережено.'))
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)

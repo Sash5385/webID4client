@@ -1,10 +1,10 @@
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { auth } from './firebase/config'
-import { getUserProfile, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, markFirstLoginIfNew } from './firebase/db'
+import { getUserProfile, markFirstLoginIfNew } from './firebase/db'
 import { requestNotificationPermission, onForegroundMessage, getFirebaseSwReg } from './firebase/push'
 import { useAppUpdate } from './hooks/useAppUpdate'
 import { useLicense, isLicenseBlocked } from './hooks/useLicense'
@@ -12,10 +12,11 @@ import { useToast } from './hooks/useToast'
 import { consumeBackHandler } from './hooks/useBackButton'
 import { APP_VERSION } from './version.js'
 
-import Auth from './pages/Auth'
-import Cabinet from './pages/Cabinet'
-import Landing from './pages/Landing'
-import Trainer from './pages/Trainer'
+// Сторінки вантажаться окремими чанками — перший запуск легший (див. vite:preloadError у main.jsx)
+const Auth = lazy(() => import('./pages/Auth'))
+const Cabinet = lazy(() => import('./pages/Cabinet'))
+const Landing = lazy(() => import('./pages/Landing'))
+const Trainer = lazy(() => import('./pages/Trainer'))
 
 // ─── PWA INSTALL PROMPT (пропонуємо зберегти застосунок лише при
 // першому вході — раз показали (banner з'явився), більше не пропонуємо,
@@ -105,8 +106,19 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const license = useLicense()
-  const pendingBookingRef = useRef(null)
   const { needRefresh, updateServiceWorker, isUpdating } = useAppUpdate()
+
+  // Тост про збій запиту до БД (див. dbFail у errorReporter.js) — не частіше разу на 5 с
+  const dbErrAtRef = useRef(0)
+  useEffect(() => {
+    const onErr = (e) => {
+      if (Date.now() - dbErrAtRef.current < 5000) return
+      dbErrAtRef.current = Date.now()
+      showToast(e.detail || 'Не вдалося зв\'язатися з сервером. Перевірте інтернет.')
+    }
+    window.addEventListener('app-db-error', onErr)
+    return () => window.removeEventListener('app-db-error', onErr)
+  }, [showToast])
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -174,41 +186,8 @@ export default function App() {
     if (!auth.currentUser) return
     const p = await getUserProfile(auth.currentUser.uid)
     setProfile(p)
-    const pb = pendingBookingRef.current
-    if (pb && p) {
-      try {
-        // Атомарно займаємо слот — міг бути зайнятий поки користувач авторизувався
-        const claimed = await claimSlot(pb.date, pb.time)
-        if (!claimed) {
-          showToast('На жаль, цей слот вже зайняли поки ви авторизувались. Оберіть інший час.')
-        } else {
-          try {
-            await createBooking(auth.currentUser.uid, {
-              date: pb.date,
-              time: pb.time,
-              serviceType: p.studentType || pb.serviceType,
-              serviceName: (p.studentType || pb.serviceType) === 'school' ? 'Автошкола' : 'Приватний',
-              durationHours: pb.duration,
-              studentName: p.name,
-              phone: p.phone || auth.currentUser.phoneNumber,
-            })
-          } catch (createErr) {
-            await unclaimSlot(pb.date, pb.time).catch(() => {})
-            throw createErr
-          }
-          await markSlotsUnavailable(pb.date, pb.time, pb.duration, 30)
-        }
-      } catch (e) {
-        console.error('Auto-book failed:', e)
-      }
-      pendingBookingRef.current = null
-    }
   }
 
-  const handleBook = (booking) => {
-    pendingBookingRef.current = booking
-    navigate('/auth')
-  }
 
   if (loading) {
     return (
@@ -240,6 +219,7 @@ export default function App() {
 
   return (
     <>
+    <Suspense fallback={<div style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:'100vh',background:'var(--bg)'}}><div className="spinner" /></div>}>
     <Routes>
       {/* Лендінг — тільки для не авторизованих */}
       <Route path="/" element={
@@ -277,6 +257,7 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
     {needRefresh && (
       <div className={`update-banner${isUpdating ? ' update-banner--loading' : ''}`} onClick={updateServiceWorker}>
         {isUpdating
