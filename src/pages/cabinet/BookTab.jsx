@@ -104,10 +104,11 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
   const ctaSectionRef = useRef(null)
   const [cardCopied, setCardCopied] = useState(false)
   const copyingCardRef = useRef(false)
-  // Картка з Налаштувань адмінки (admin_data/paymentCard, раніше admin_settings/paymentCard); якщо не задана — стара за замовчуванням.
-  const paymentCard = String(adminSettings.paymentCard || '').replace(/\D/g, '') || '4035200041312916'
+  // Картка з Налаштувань адмінки (admin_data/paymentCard, раніше admin_settings/paymentCard).
+  // Без запасного номера в коді: якщо картку не задано — кнопку ховаємо (місце лишається, верстка не стрибає)
+  const paymentCard = String(adminSettings.paymentCard || '').replace(/\D/g, '')
   const copyCard = () => {
-    if (copyingCardRef.current) return
+    if (!paymentCard || copyingCardRef.current) return
     copyingCardRef.current = true
     navigator.clipboard.writeText(paymentCard).then(() => {
       setCardCopied(true)
@@ -721,7 +722,8 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
 
       {/* USER BANNER */}
       <div className="user-banner">
-        <button type="button" className="banner-card" aria-label="Скопіювати номер картки" onClick={copyCard}>
+        <button type="button" className="banner-card" aria-label="Скопіювати номер картки" onClick={copyCard}
+          disabled={!paymentCard} style={paymentCard ? undefined : { visibility: 'hidden' }}>
           <div className="banner-card-chip" />
           <div className="banner-card-num">••{paymentCard.slice(-4)}</div>
         </button>
