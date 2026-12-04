@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { MetalIcon } from "../../MetalIcon";
+import { updateUserProfile } from "../../firebase/db";
 import { APP_VERSION } from "../../version.js";
 import { useTheme } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
-import { getInitials, formatPhone } from "../../utils/format";
+import { getInitials, formatPhone, normalizePhone } from "../../utils/format";
 import "./ProfileTab.css";
 
 const STUDENT_TYPE_LABELS = {
@@ -21,6 +23,31 @@ const EXPERIENCE_LABELS = {
 export default function ProfileTab({ onForceUpdate, onLogout, user, profile, bookingsData, onProfileUpdate }) {
   useTheme();
   const { showToast, ToastEl } = useToast();
+  // Редагування анкети учнем: ім'я, телефон, згода на зйомку
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState({ name: "", phone: "", filmingConsent: false });
+  const startEdit = () => {
+    setDraft({ name: profile?.name || "", phone: profile?.phone || user?.phoneNumber || "", filmingConsent: !!profile?.filmingConsent });
+    setEditing(true);
+  };
+  const saveEdit = async () => {
+    const name = draft.name.trim().replace(/\s+/g, " ");
+    const phone = normalizePhone(draft.phone);
+    if (name.length < 2) { showToast("Вкажіть ім'я"); return; }
+    if (!phone) { showToast("Перевірте номер телефону"); return; }
+    setSaving(true);
+    try {
+      await updateUserProfile(user.uid, { name, phone, filmingConsent: draft.filmingConsent, updatedAt: Date.now() });
+      await onProfileUpdate?.();
+      setEditing(false);
+      showToast("Збережено", "success");
+    } catch {
+      showToast("Не вдалося зберегти. Перевірте інтернет.");
+    } finally {
+      setSaving(false);
+    }
+  };
   if (!profile) {
     return (
       <div style={{ padding: 40, textAlign: "center", color: "var(--dim)" }}>
@@ -40,7 +67,34 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
       <div className="profile-section">
         <div className="section-head">
           <div className="section-title">Анкета</div>
+          {!editing && (
+            <button type="button" className="pf-edit-btn" onClick={startEdit} aria-label="Змінити анкету">
+              <MetalIcon name="edit" size={30}/>
+            </button>
+          )}
         </div>
+
+        {editing ? (
+          <div className="pf-edit-form">
+            <label className="pf-edit-lbl">Імʼя та прізвище
+              <input className="pf-edit-inp" value={draft.name} maxLength={60} autoComplete="name"
+                onChange={e => setDraft(d => ({ ...d, name: e.target.value }))}/>
+            </label>
+            <label className="pf-edit-lbl">Телефон
+              <input className="pf-edit-inp" type="tel" inputMode="tel" value={draft.phone} maxLength={20} autoComplete="tel"
+                onChange={e => setDraft(d => ({ ...d, phone: e.target.value }))}/>
+            </label>
+            <label className="pf-edit-check">
+              <input type="checkbox" checked={draft.filmingConsent}
+                onChange={e => setDraft(d => ({ ...d, filmingConsent: e.target.checked }))}/>
+              <span>Згода на зйомку відео/аудіо для реклами</span>
+            </label>
+            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+              <button type="button" className="pf-btn" onClick={() => setEditing(false)} disabled={saving}>Скасувати</button>
+              <button type="button" className="btn-primary" onClick={saveEdit} disabled={saving}>{saving ? "Зберігаємо..." : "Зберегти"}</button>
+            </div>
+          </div>
+        ) : (<>
 
         <div className="profile-row">
           <span className="key">Імʼя</span>
@@ -60,6 +114,7 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
           <span className="key">Зйомка відео/аудіо для реклами</span>
           <span className="val">{profile.filmingConsent ? "Так" : "Ні"}</span>
         </div>
+        </>)}
       </div>
 
 

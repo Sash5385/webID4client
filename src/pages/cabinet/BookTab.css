@@ -687,3 +687,9 @@
 /* Календар як у Juno: більші кнопки місяця й підписи днів тижня */
 .cal-nav-btn { width: 32px; height: 32px; font-size: 16px; }
 .cal-wd { font-size: 11px; }
+
+/* Минулі дні / поза горизонтом — нейтральні сірі, не схожі на «Зайнято» (усі палітри) */
+.cal-day.day-past {
+  background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
+  color: var(--faint) !important; opacity: .45; font-weight: 600 !important; cursor: default;
+}

@@ -456,3 +456,17 @@
 .edit-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .edit-tile { min-width: 0; }
 .pf-version { color: var(--text); }
+
+/* Редагування анкети */
+.pf-edit-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+.pf-edit-btn:active { transform: scale(.94); }
+.pf-edit-form { display: flex; flex-direction: column; gap: 10px; }
+.pf-edit-lbl { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: var(--dim); }
+.pf-edit-inp {
+  width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--surf-lo); color: var(--text);
+  font-size: 16px; font-weight: 600; font-family: inherit; outline: none;
+}
+.pf-edit-inp:focus { border-color: var(--accent); }
+.pf-edit-check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); cursor: pointer; }
+.pf-edit-check input { width: 20px; height: 20px; accent-color: var(--accent); }

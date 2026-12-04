@@ -7,7 +7,6 @@ import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQ
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
 import { getInitials, pluralize } from '../../utils/format'
 import { useToast } from '../../hooks/useToast'
-import { APP_VERSION } from '../../version.js'
 import './BookTab.css'
 
 const FALLBACK_SERVICES = [
@@ -804,7 +803,8 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             const dateStr = formatDateYMD(d)
             const avail = monthAvail[dateStr]      // undefined=loading, null=empty, 'free'/'partial'/'full'
             // Прозорих днів немає: недоступні (минулі / поза горизонтом) і ті, що ще вантажаться, — приглушено-червоні
-            const dayClass = disabled || avail === undefined ? 'day-full day-off' :
+            // Минулі дні та дні поза горизонтом — нейтрально-сірі (не «зайнято»)
+            const dayClass = disabled ? 'day-past' : avail === undefined ? 'day-full day-off' :
               avail ? `day-${avail}` : 'day-full'  // loaded: без слотів — теж червоний («зайнято»)
             return (
               <button
@@ -862,16 +862,16 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                       >
                         <div className="slot-time">{slot.time}</div>
                         {isExactlyMine ? (
-                          <div style={{fontSize:8, color:'#4ade80', fontWeight:700}}>Заброньовано Вами</div>
+                          <div style={{fontSize:11, color:'#4ade80', fontWeight:700}}>Заброньовано Вами</div>
                         ) : isPartOfMyBooking ? null
                         : isMyReserved ? (
-                          <div style={{fontSize:8, color:'white', fontWeight:700}}>ваш!</div>
+                          <div style={{fontSize:11, color:'white', fontWeight:700}}>ваш!</div>
                         ) : isLunch ? (
-                          <div style={{fontSize:8, opacity:0.5}}>обід</div>
+                          <div style={{fontSize:11, opacity:0.5}}>обід</div>
                         ) : isVipLocked ? (
                           <div style={{opacity:0.7,lineHeight:0}}><MetalIcon name="crown" size={12}/></div>
                         ) : isTakenByOthers || isOverlap || slot.filler ? (
-                          <div style={{fontSize:8, opacity:0.7}}>зайнято</div>
+                          <div style={{fontSize:11, opacity:0.7}}>зайнято</div>
                         ) : isMyQueue ? (
                           <div className="slot-queue">
                             <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
@@ -883,9 +883,9 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                           // Кроку "Послуга" більше немає — тривалість і ціна тепер
                           // властивості самого слота, тож показуємо їх прямо тут.
                           <div style={{display:'flex', flexDirection:'column', alignItems:'center', gap:1}}>
-                            <div style={{fontSize:10, color:'#7ed957', fontWeight:700, textShadow: isSelected ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : undefined}}>{formatDur(slot.slotDurMin)}</div>
+                            <div style={{fontSize:13, color:'#7ed957', fontWeight:800, textShadow: isSelected ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : undefined}}>{slot.slotDurMin} хв</div>
                             {slot.totalPrice > 0 && (
-                              <div style={{fontSize:10, color: slot.totalSurcharge ? '#f7c948' : 'var(--dim)', fontWeight:700, textShadow: isSelected ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : undefined}}>{slot.totalPrice}₴</div>
+                              <div style={{fontSize:13, color: slot.totalSurcharge ? '#f7c948' : 'var(--text)', fontWeight:800, textShadow: isSelected ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : undefined}}>{slot.totalPrice}₴</div>
                             )}
                           </div>
                         )}
@@ -1163,9 +1163,6 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
         </div>
       )}
 
-      <div style={{textAlign:"center",padding:"12px 0 4px",color:"#5a5c62",fontSize:13,fontWeight:600,letterSpacing:0.5}}>
-        {APP_VERSION}
-      </div>
 
     </div>
   )
