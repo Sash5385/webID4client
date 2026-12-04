@@ -104,7 +104,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
   const ctaSectionRef = useRef(null)
   const [cardCopied, setCardCopied] = useState(false)
   const copyingCardRef = useRef(false)
-  // Картка з Налаштувань адмінки (admin_settings/paymentCard); якщо не задана — стара за замовчуванням.
+  // Картка з Налаштувань адмінки (admin_data/paymentCard, раніше admin_settings/paymentCard); якщо не задана — стара за замовчуванням.
   const paymentCard = String(adminSettings.paymentCard || '').replace(/\D/g, '') || '4035200041312916'
   const copyCard = () => {
     if (copyingCardRef.current) return

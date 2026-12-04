@@ -526,10 +526,20 @@ export async function declineQueueOffer(uid, slotKey, date, time) {
 
 // ─── ADMIN SETTINGS ──────────────────────────────────────────────
 export async function getAdminSettings() {
-  const snap = await get(ref(db, 'admin_settings'))
-  return snap.exists() ? snap.val() : {
+  // Номер картки — у закритому вузлі admin_data/paymentCard (лише для учнів з акаунтом);
+  // без доступу (публічний розклад) або до міграції — старе значення з admin_settings.
+  const [snap, card] = await Promise.all([
+    get(ref(db, 'admin_settings')),
+    get(ref(db, 'admin_data/paymentCard')).then(s => (s.exists() ? s.val() : null)).catch(() => null),
+  ])
+  if (snap.exists()) {
+    const v = snap.val()
+    return card ? { ...v, paymentCard: card } : v
+  }
+  return {
     lunchEnabled: false, lunchStart: 12, lunchEnd: 13, workStart: 9, workEnd: 18, interval: 30,
     studentCanCancel: true, studentCanReschedule: true, minChangeHours: 24,
+    ...(card ? { paymentCard: card } : {}),
   }
 }
 
