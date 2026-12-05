@@ -11,7 +11,8 @@ const firebaseConfig = {
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "id4drive-booking-44182",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "id4drive-booking-44182.firebasestorage.app",
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "815176240686",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:815176240686:web:1cf54d6c465420230199bf"
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:815176240686:web:1cf54d6c465420230199bf",
+  ...(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID && { measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID })
 }
 
 export const app = initializeApp(firebaseConfig)

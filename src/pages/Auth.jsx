@@ -8,6 +8,7 @@ import { useToast } from '../hooks/useToast'
 import { normalizePhone, formatPhone } from '../utils/format'
 import './Auth.css'
 import { COUNTRIES, getCountry } from '../phoneCountries'
+import { track } from '../utils/analytics'
 
 const iosDevice = isIOSDevice()
 const inAppBrowser = isInAppBrowser()
@@ -265,6 +266,7 @@ export default function Auth({ user, profile, onProfileSaved }) {
       }
 
       await saveUserProfile(uid, data)
+      track('sign_up', { method: user?.providerData?.[0]?.providerId || 'unknown' })
       sessionStorage.removeItem('id4_invite_token')
       if (onProfileSaved) await onProfileSaved()
       const r = localStorage.getItem('redirectAfterLogin') || '/cabinet'
@@ -752,6 +754,7 @@ export default function Auth({ user, profile, onProfileSaved }) {
           {termsOpen && !termsAgreed && (
             <div style={{background:'var(--surface)',borderRadius:14,padding:'14px 16px',marginTop:-8,marginBottom:12,boxShadow:'var(--shadow)'}}>
               <pre style={{fontSize:12,lineHeight:1.7,color:'var(--dim)',whiteSpace:'pre-wrap',fontFamily:'inherit',margin:0,maxHeight:200,overflowY:'auto'}}>{TERMS_TEXT}</pre>
+              <a href="/privacy.html" target="_blank" rel="noreferrer" style={{display:'inline-block',marginTop:8,fontSize:12,color:'var(--accent)'}}>Політика конфіденційності</a>
               <button className="btn-primary" style={{marginTop:12}} onClick={()=>{setTermsAgreed(true);setTermsOpen(false)}}>
                 Погоджуюсь ✓
               </button>

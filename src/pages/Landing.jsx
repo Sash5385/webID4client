@@ -601,6 +601,7 @@ export default function Landing({ user, profile }) {
             <b>AlDemi Studio</b>
             <span>Founder &amp; Head of Product</span>
           </a>
+          <div><a href="/privacy.html" style={{ color: 'inherit' }}>Політика конфіденційності</a></div>
           <div style={{marginTop:8,fontSize:13,fontWeight:600,letterSpacing:0.5,opacity:0.6}}>{APP_VERSION}</div>
         </div>
 
