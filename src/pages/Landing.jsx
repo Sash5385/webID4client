@@ -179,9 +179,11 @@ export default function Landing({ user, profile }) {
 
   useEffect(() => subscribeApprovedReviews(setAppReviews), [])
 
+  // Послуги (ціни) читати може лише авторизований (правила БД) — гостю не запитуємо, щоб не було помилки й тосту
   useEffect(() => {
+    if (!user) return
     getAdminServices().then(setServices).catch(dbFail('landing:services'))
-  }, [])
+  }, [user])
 
   useEffect(() => {
     getUpcomingFreeSlots(12).then(setUpcomingSlots).catch(dbFail('landing:slots'))

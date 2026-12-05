@@ -17,7 +17,10 @@ const IGNORE = [
   // Стара версія після деплою не знайшла файл застосунку — сторінка сама перезавантажується
   /not a valid JavaScript MIME type|dynamically imported module|Importing a module script failed/i,
   /Cannot read properties of undefined \(reading 'default'\)/,
+  /Unable to preload CSS/i, // стара вкладка після деплою — vite:preloadError сам перезавантажує
 ];
+// Пошукові роботи (Bing, Google тощо) — їхні збої не про наших учнів
+const BOT_UA = /bot|crawler|spider|crawling|slurp|headless/i;
 
 const seen = new Set();
 let sent = 0;
@@ -25,6 +28,7 @@ let sent = 0;
 export function reportError(error, extra = "") {
   try {
     if (sent >= MAX_PER_SESSION) return;
+    if (typeof navigator !== "undefined" && BOT_UA.test(navigator.userAgent || "")) return;
     const message = String((error && error.message) || error || "").slice(0, 300);
     const stack = String((error && error.stack) || extra || "").slice(0, 1500);
     if (!message || IGNORE.some((re) => re.test(message) || re.test(stack))) return;
