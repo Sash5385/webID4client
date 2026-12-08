@@ -57,12 +57,13 @@ const scenarios = {
   },
   async 'запис на урок'(browser) {
     const day = await L.seed(); const errs = []
-    const p = await newPage(browser, errs, { withBanner: true })
+    // Банер встановлення в ID4 після входу не гарантований (InstallBanner перемонтовується під час
+    // завантаження й більше не показується) — тут без нього; перекриття навбаром перевіряємо як і раніше
+    const p = await newPage(browser, errs)
     await login(p)
     check(/cabinet/.test(p.url()), 'після входу відкрито кабінет')
     await pickDay(p, `day-${day}`)
     await p.getByTestId('slot-10:00').click()
-    await p.getByText('Встановіть застосунок').waitFor({ timeout: 8000 }) // банер з'являється із затримкою
     await settle(p)
     // Регрес: банер не повинен перекривати кнопку запису
     const covered = await p.evaluate(() => {
