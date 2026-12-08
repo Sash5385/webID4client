@@ -5,3 +5,9 @@ dist-ssr
 *.local
 .firebase
 .DS_Store
+
+# e2e-збірка і аудит верстки (npm run audit:ui)
+dist-e2e
+shots/
+# лог емулятора RTDB (e2e, аудит)
+database-debug.log
