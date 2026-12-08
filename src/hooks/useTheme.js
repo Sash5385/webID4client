@@ -37,7 +37,7 @@ export function setUiScale(id) {
 
 // Палітри оформлення (styles/palettes.css, з Juno). «Стандартна» — поточний «Туман», без data-palette
 export const PALETTES = [
-  { id: 'fog',   name: 'Стандартная', colors: ['#60a5fa', '#818cf8', '#93c5fd'], bg: '#10141c' },
+  { id: 'fog',   name: 'Стандартна', colors: ['#60a5fa', '#818cf8', '#93c5fd'], bg: '#10141c' },
   { id: 'neon',  name: 'Неон-ніч',    colors: ['#ff3d9a', '#22d3ee', '#8b5cf6'], bg: '#0a0614' },
   { id: 'ocean', name: 'Океан',       colors: ['#14b8a6', '#0ea5e9', '#6366f1'], bg: '#04121c' },
 ]

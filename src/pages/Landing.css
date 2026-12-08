@@ -128,6 +128,12 @@
 }
 .btn-school:active,
 .btn-login:active { transform: scale(0.97); }
+/* iPhone SE / 320px: шапка (дві кнопки по 104px + лого) не влазила — «Увійти» обрізалась */
+@media (max-width: 359px) {
+  .btn-school, .btn-login { width: 82px; font-size: 10px; letter-spacing: 0; }
+  .landing-topbar-row .logo { font-size: 15px; gap: 6px; }
+  .landing-topbar-row .logo-icon { width: 30px; height: 30px; }
+}
 
 /* Біжучий блиск — світла смуга навскіс повільно проїжджає по кнопці й зникає */
 .btn-school::before,
