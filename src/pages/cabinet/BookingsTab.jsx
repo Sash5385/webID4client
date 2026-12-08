@@ -257,6 +257,7 @@ function RescheduleModal({ booking, user, profile, onClose, onDone }) {
               return (
                 <button
                   key={i}
+                  data-testid={`rs-day-${dateStr}`}
                   className={`cal-day ${disabled || isCurrent ? 'disabled' : ''} ${isToday ? 'today' : ''} ${selected ? 'selected' : ''} ${availClass}`}
                   onClick={() => !disabled && !isCurrent && setSelectedDate(d)}
                   disabled={disabled || isCurrent}
@@ -286,6 +287,7 @@ function RescheduleModal({ booking, user, profile, onClose, onDone }) {
                   return (
                     <button
                       key={slot.time}
+                      data-testid={`rs-slot-${slot.time}`}
                       className={`slot ${unavail ? 'taken' : ''} ${isSelected ? 'selected' : ''}`}
                       onClick={() => !unavail && setSelectedTime(slot.time)}
                       disabled={unavail}
@@ -303,6 +305,7 @@ function RescheduleModal({ booking, user, profile, onClose, onDone }) {
           <button className="dialog-btn secondary" onClick={onClose}>Скасувати</button>
           <button
             className="dialog-btn primary"
+            data-testid="reschedule-confirm"
             onClick={handleConfirm}
             disabled={!selectedDate || !selectedTime || saving}
           >
@@ -399,7 +402,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
       : b.status === 'cancelled' ? 'Скасовано' : 'Очікує'
 
     return (
-      <div key={b.id} id={`bk-${b.id}`} className="booking-card" style={isPast ? {opacity:0.92} : {}}>
+      <div key={b.id} id={`bk-${b.id}`} className="booking-card" data-testid={`booking-${b.id}`} data-status={b.status} style={isPast ? {opacity:0.92} : {}}>
         <div className="booking-date">
           <div className="booking-day">{d.getDate()}</div>
           <div className="booking-mon">{getMonthShort(d.getMonth())}</div>
@@ -521,18 +524,20 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             <button
               className="action-btn action-btn--metal"
               title={rescheduleLocked ? `Перенесення доступне не пізніше ніж за ${changeWindowHours} год` : 'Перенести'}
+              data-testid="reschedule-btn"
               onClick={() => !rescheduleLocked && setRescheduleBooking(b)}
               disabled={rescheduleLocked}
               style={rescheduleLocked ? { opacity: 0.4 } : {}}
             ><MetalIcon name="swap" size={36}/><span className="act-cap">Перенести</span></button>
             {cancelConfirmId === b.id ? (
               <>
-                <button className="action-btn" style={{ color: '#e53935', fontSize: 11, padding: '2px 6px' }} onClick={() => handleCancel(b)}>Так</button>
+                <button className="action-btn" data-testid="cancel-yes" style={{ color: '#e53935', fontSize: 11, padding: '2px 6px' }} onClick={() => handleCancel(b)}>Так</button>
                 <button className="action-btn" style={{ fontSize: 11, padding: '2px 6px' }} onClick={() => setCancelConfirmId(null)}>Ні</button>
               </>
             ) : (
               <button
                 className="action-btn action-btn--metal"
+                data-testid="cancel-btn"
                 title={cancelLocked ? `Скасування доступне не пізніше ніж за ${changeWindowHours} год` : 'Скасувати'}
                 onClick={() => handleCancel(b)}
                 disabled={cancelLocked}

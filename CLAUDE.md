@@ -385,3 +385,10 @@ npm run type-check
 - Результат: `shots/audit/index.html` (галерея, екрани з проблемами — червоною рамкою) + підсумок у консолі.
 - Локально: `CHROME_PATH=/opt/pw-browsers/chromium npm run audit:ui` (правила БД — копія з webid4 у `tests/e2e/database.rules.json`, скрипт попередить, якщо застаріла). Параметри: `AUDIT_WIDTHS=320,375`, `AUDIT_ONLY=<частина назви екрана>`, `AUDIT_CONTRAST=1` (наближена перевірка контрасту).
 - Перед деплоєм змін інтерфейсу — прогнати хоча б на 320 px.
+- У CI: workflow «UI audit» після кожного пушу в main (320 px) — підсумок у Summary запуску, скріншоти в артефакті `ui-audit`. Деплой не блокує.
+
+## E2E (блокує деплой)
+
+- `npm run test:e2e` — Playwright + емулятор RTDB зі справжніми правилами (копія з webid4 у `tests/e2e/database.rules.json`), Auth мокається. Сценарії: запис, скасування, підтвердження присутності, перенос, черга, блокування, minChangeHours.
+- Локально: `CHROME_PATH=/opt/pw-browsers/chromium npm run test:e2e`; один сценарій — `E2E_ONLY=<частина назви>`.
+- Нові кнопки для тестів — `data-testid`. Аварійний деплой без e2e — ручний запуск Deploy з `skip_e2e`.
