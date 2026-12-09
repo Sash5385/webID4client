@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MetalIcon } from "../../MetalIcon";
-import { updateUserProfile, getCalendarToken, requestCalendarToken } from "../../firebase/db";
+import { updateUserProfile } from "../../firebase/db";
+import { useCalendarSync } from "../../hooks/useCalendarSync";
 import { APP_VERSION } from "../../version.js";
 import { useTheme } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
@@ -48,31 +49,8 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
       setSaving(false);
     }
   };
-  // Підписка на календар: iPhone/Mac — webcal (системний календар питає «Підписатись?»), інші — Google Календар
-  const [calToken, setCalToken] = useState(null);
-  const [calBusy, setCalBusy] = useState(false);
-  useEffect(() => { if (user?.uid) getCalendarToken(user.uid).then(t => { if (t) setCalToken(t); }); }, [user?.uid]);
-  const calUrl = t => `${window.location.origin}/cal/${t}.ics`;
-  const openCal = t => {
-    const webcal = calUrl(t).replace(/^https?:/, "webcal:");
-    if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) window.location.href = webcal;
-    else window.open(`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`, "_blank", "noopener");
-  };
-  const syncCal = async (reset = false) => {
-    if (calBusy) return;
-    if (calToken && !reset) { openCal(calToken); return; }
-    setCalBusy(true);
-    try { const t = await requestCalendarToken(reset); setCalToken(t); openCal(t); }
-    catch { showToast("Не вдалося. Перевірте інтернет."); }
-    finally { setCalBusy(false); }
-  };
-  const copyCal = async () => {
-    try { await navigator.clipboard.writeText(calUrl(calToken)); showToast("Посилання скопійовано", "success"); }
-    catch { showToast("Не вдалося скопіювати"); }
-  };
-  const resetCal = () => {
-    if (window.confirm("Старе посилання перестане працювати — календар треба буде підписати заново. Продовжити?")) syncCal(true);
-  };
+  // Підписка на календар (спільна логіка з підказкою після запису)
+  const { calToken, calBusy, syncCal, copyCal, resetCal } = useCalendarSync(user?.uid, showToast);
   if (!profile) {
     return (
       <div style={{ padding: 40, textAlign: "center", color: "var(--dim)" }}>
