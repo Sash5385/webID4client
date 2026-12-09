@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MetalIcon } from "../../MetalIcon";
 import { updateUserProfile } from "../../firebase/db";
-import { useCalendarSync } from "../../hooks/useCalendarSync";
+import { useCalendarSync, isAppleDevice } from "../../hooks/useCalendarSync";
 import { APP_VERSION } from "../../version.js";
 import { useTheme } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/useToast";
@@ -50,7 +50,7 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
     }
   };
   // Підписка на календар (спільна логіка з підказкою після запису)
-  const { calToken, calBusy, syncCal, copyCal, resetCal } = useCalendarSync(user?.uid, showToast);
+  const { calToken, calBusy, syncCal, copyCal, resetCal } = useCalendarSync(user?.uid, showToast, { prefetch: true });
   if (!profile) {
     return (
       <div style={{ padding: 40, textAlign: "center", color: "var(--dim)" }}>
@@ -193,6 +193,9 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
             <div className="val">{calBusy ? "Зачекайте…" : "Синхронізувати з календарем"}</div>
           </div>
         </button>
+        {!isAppleDevice() && (
+          <div className="cal-note">Google Календар оновлює підписку приблизно раз на добу — найсвіжіший розклад завжди в застосунку.</div>
+        )}
         {calToken && (
           <div className="cal-actions">
             <button type="button" onClick={copyCal}>Скопіювати посилання</button>
