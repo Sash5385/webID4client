@@ -7,8 +7,20 @@ const L = require('./lib.cjs')
 const PORT = 4174
 const URL = `http://localhost:${PORT}`
 const fail = []
+let lastPage = null // для діагностики при винятку (скріншот + стан сторінки)
 const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (!ok) fail.push(msg) }
 const noise = /TUNNEL|reCAPTCHA|Failed to load resource|ServiceWorker|google/i
+
+// Діагностика падіння: скріншот у shots/e2e-fail/ (артефакт у CI) + URL, localStorage і текст екрана в лог
+async function diagnose(name) {
+  const p = lastPage; if (!p || p.isClosed()) return
+  try {
+    const dir = path.join(__dirname, '../../shots/e2e-fail'); require('fs').mkdirSync(dir, { recursive: true })
+    await p.screenshot({ path: path.join(dir, name.replace(/[^\wа-яіїєґ-]+/gi, '_') + '.png') })
+    const st = await p.evaluate(() => ({ url: location.href, ls: { ...localStorage }, ua: navigator.userAgent, text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 400) }))
+    console.error('    діагностика:', JSON.stringify(st))
+  } catch (e) { console.error('    діагностика не вдалась:', e.message.split('\n')[0]) }
+}
 
 async function waitFor(url, ms = 20000) {
   const t0 = Date.now()
@@ -19,6 +31,7 @@ async function waitFor(url, ms = 20000) {
 // withBanner=false — банер «Встановіть застосунок» вимкнено (не заважає кліках у списку записів)
 async function newPage(browser, errs, { withBanner = false } = {}) {
   const p = await browser.newPage({ ...L.devices['iPhone 15 Pro Max'] })
+  lastPage = p
   await L.mockAuth(p)
   if (!withBanner) await p.addInitScript(() => localStorage.setItem('pwa_install_offered', '1'))
   p.on('pageerror', e => { if (!noise.test(e.message)) errs.push('pageerror: ' + e.message) })
@@ -198,7 +211,10 @@ const scenarios = {
     for (const [name, fn] of Object.entries(scenarios)) {
       if (only && !name.includes(only)) continue
       console.log('Сценарій: ' + name)
-      try { await fn(browser) } catch (e) { fail.push(name + ': ' + e.message.split('\n')[0]); console.error('  ✗ виняток:', e.message.split('\n').slice(0, 3).join(' | ')) }
+      try { await fn(browser) } catch (e) {
+        fail.push(name + ': ' + e.message.split('\n')[0]); console.error('  ✗ виняток:', e.message.split('\n').slice(0, 3).join(' | '))
+        await diagnose(name)
+      }
     }
   } finally { await browser.close(); preview.kill() }
   if (fail.length) { console.error(`\nПровалено: ${fail.length}`); process.exit(1) }

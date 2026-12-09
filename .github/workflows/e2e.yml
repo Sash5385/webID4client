@@ -32,3 +32,10 @@ jobs:
 
       - name: E2E (запис, скасування, перенесення, черга)
         run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-fail
+          path: shots/e2e-fail
+          retention-days: 7
