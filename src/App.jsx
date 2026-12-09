@@ -45,14 +45,25 @@ function useInstallPrompt() {
   return { deferredPrompt, installed }
 }
 
+// Банер показано в цьому завантаженні сторінки. Позначка в localStorage ставиться одразу при показі,
+// тож без цього прапорця перемонтування (спінер під час входу) ховало банер до того, як учень його побачив.
+let bannerShownThisLoad = false
 function InstallBanner() {
   const { deferredPrompt, installed } = useInstallPrompt()
   const ios = IOS_UA_RE.test(window.navigator.userAgent)
-  const [dismissed, setDismissed] = useState(() => localStorage.getItem('pwa_install_offered') === '1')
+  const [dismissed, setDismissedState] = useState(() => !bannerShownThisLoad && localStorage.getItem('pwa_install_offered') === '1')
+  const setDismissed = v => { if (v) bannerShownThisLoad = false; setDismissedState(v) }
   const eligible = !Capacitor.isNativePlatform() && !installed && !dismissed && (deferredPrompt || ios)
 
   useEffect(() => {
-    if (eligible) localStorage.setItem('pwa_install_offered', '1')
+    if (eligible) { bannerShownThisLoad = true; localStorage.setItem('pwa_install_offered', '1') }
+  }, [eligible])
+
+  // Поки банер видно — кабінет отримує додатковий нижній відступ (Cabinet.css),
+  // щоб банер не перекривав низ списку і кнопки внизу екрана
+  useEffect(() => {
+    document.body.classList.toggle('install-banner-on', !!eligible)
+    return () => document.body.classList.remove('install-banner-on')
   }, [eligible])
 
   if (!eligible) return null
