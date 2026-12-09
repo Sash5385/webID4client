@@ -49,4 +49,5 @@ jobs:
           projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
 
       - name: Посилання
-        run: echo "### Превʼю: ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### Превʼю: ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
