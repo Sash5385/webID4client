@@ -393,3 +393,8 @@ npm run type-check
 - Локально: `CHROME_PATH=/opt/pw-browsers/chromium npm run test:e2e`; один сценарій — `E2E_ONLY=<частина назви>`.
 - Нові кнопки для тестів — `data-testid`. Аварійний деплой без e2e — ручний запуск Deploy з `skip_e2e`.
 - `npm run test:sw` — механізм оновлення (service worker + version guard): перший візит без перезавантаження, нова версія доходить у відкриту вкладку. Входить в e2e CI. Після змін у `vite.config.js`/PWA — обовʼязково.
+
+## Превʼю (крупні зміни інтерфейсу)
+
+- `git push origin HEAD:preview` → workflow «Preview» → тимчасове посилання (канал `client-preview`, 7 днів) у Summary запуску. Перед превʼю проганяється e2e.
+- Превʼю працює з РЕАЛЬНОЮ базою — дії в ньому справжні. У прод — лише після «ок» користувача.
