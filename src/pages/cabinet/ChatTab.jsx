@@ -156,6 +156,7 @@ function DirectChat({ user, profile }) {
           <textarea
             ref={taRef}
             className="chat-textarea"
+            maxLength={1000}
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKey}
@@ -296,6 +297,7 @@ function GeneralChat({ user, profile }) {
           <textarea
             ref={taRef}
             className="chat-textarea"
+            maxLength={1000}
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKey}

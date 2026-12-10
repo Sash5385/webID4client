@@ -259,7 +259,11 @@
       },
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1')",
-        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1')"
+        ".write": "auth != null && (auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || (auth.uid === $uid && !newData.exists()))",
+        "$msgId": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || (data.child('from').val() === 'student' && newData.child('ts').val() === data.child('ts').val() && now - data.child('ts').val() < 86400000))",
+          ".validate": "auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || (newData.hasChildren(['from','text','ts']) && newData.child('from').val() === 'student' && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 1000 && newData.child('ts').isNumber())"
+        }
       }
     },
     "chatMeta": {
@@ -342,7 +346,7 @@
     },
     "license": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email === 'sash5385@gmail.com'"
+      ".write": "auth != null && auth.token.email === 'sash5385@gmail.com' && auth.token.email_verified === true"
     }
   }
 }
