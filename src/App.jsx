@@ -1,3 +1,4 @@
+import { RAD } from "./radius.js";
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
@@ -79,7 +80,7 @@ function InstallBanner() {
   return (
     <div style={{
       position:'fixed', left:12, right:12, bottom:'calc(env(safe-area-inset-bottom,0px) + 76px)', zIndex:200,
-      background:'var(--surface)', border:'1px solid var(--border)', borderRadius:16, padding:'12px 14px',
+      background:'var(--surface)', border:'1px solid var(--border)', borderRadius:RAD.md, padding:'12px 14px',
       boxShadow:'0 10px 30px rgba(0,0,0,0.4)',
       display:'flex', alignItems:'center', gap:10,
     }}>
@@ -92,13 +93,13 @@ function InstallBanner() {
       </div>
       {deferredPrompt && (
         <button onClick={handleInstall} style={{
-          padding:'8px 14px', borderRadius:10, border:'none', cursor:'pointer',
+          padding:'8px 14px', borderRadius:RAD.sm, border:'none', cursor:'pointer',
           fontSize:12, fontWeight:800, color:'#fff', flexShrink:0,
           background:'linear-gradient(145deg,var(--acc-hi),var(--accent))',
         }}>Встановити</button>
       )}
       <button onClick={()=>setDismissed(true)} aria-label="Закрити" style={{
-        width:26, height:26, borderRadius:8, border:'none', cursor:'pointer', flexShrink:0,
+        width:26, height:26, borderRadius:RAD.sm, border:'none', cursor:'pointer', flexShrink:0,
         background:'rgba(255,255,255,0.06)', color:'var(--dim)', fontSize:14,
       }}>✕</button>
     </div>

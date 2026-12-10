@@ -1,3 +1,4 @@
+import { RAD } from "../../radius.js";
 import { MetalIcon } from '../../MetalIcon'
 import { useState, useEffect } from 'react'
 import { subscribeUserQueue, leaveQueue } from '../../firebase/db'
@@ -71,7 +72,7 @@ export default function QueueTab({ user }) {
         const isLeaving = leaving === slot.slotKey
         return (
           <div key={slot.slotKey} className="notif-card" style={{
-            borderRadius:14,
+            borderRadius:RAD.md,
             padding:'14px 14px 12px',
             display:'flex', flexDirection:'column', alignItems:'stretch', gap:10,
           }}>
@@ -88,13 +89,13 @@ export default function QueueTab({ user }) {
               {isOffered ? (
                 <div style={{
                   background:'rgba(126,217,87,0.15)', color:'#7ed957',
-                  borderRadius:8, padding:'4px 10px',
+                  borderRadius:RAD.sm, padding:'4px 10px',
                   fontSize:11, fontWeight:700,
                 }}>Запрошено</div>
               ) : (
                 <div style={{
                   background:'rgba(247,201,72,0.15)', color:'var(--gold)',
-                  borderRadius:8, padding:'4px 10px',
+                  borderRadius:RAD.sm, padding:'4px 10px',
                   fontSize:11, fontWeight:700,
                 }}>Очікую</div>
               )}
@@ -112,7 +113,7 @@ export default function QueueTab({ user }) {
               disabled={isLeaving}
               style={{
                 width:'100%', padding:'10px',
-                borderRadius:10, border:'none', cursor:'pointer',
+                borderRadius:RAD.sm, border:'none', cursor:'pointer',
                 background:'rgba(239,68,68,0.1)', color:'#f87171',
                 fontSize:13, fontWeight:700,
                 opacity: isLeaving ? 0.5 : 1,

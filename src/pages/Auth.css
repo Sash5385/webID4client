@@ -19,7 +19,7 @@
 .back-btn {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -108,7 +108,7 @@
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   padding: 16px;
   box-shadow: var(--shadow);
   display: flex;
@@ -120,7 +120,7 @@
 .phone-flag {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: linear-gradient(180deg, #005bbb 50%, #ffd500 50%);
   display: flex;
   align-items: center;
@@ -169,7 +169,7 @@
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   box-shadow: var(--shadow);
   display: flex;
   align-items: center;
@@ -228,7 +228,7 @@
   border: 1px solid rgba(239,68,68,0.3);
   color: #ef4444;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   font-size: 13px;
   margin-bottom: 16px;
 }
@@ -245,7 +245,7 @@
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   padding: 20px 14px;
   box-shadow: var(--shadow);
   text-align: center;
@@ -264,7 +264,7 @@
 .tile-pick .ico {
   width: 56px;
   height: 56px;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   margin: 0 auto 12px;
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@
 .warning-card {
   background: linear-gradient(135deg, rgba(247,201,72,0.15), rgba(247,201,72,0.05));
   border: 1px solid rgba(247,201,72,0.3);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 12px 14px;
   display: flex;
   gap: 10px;
@@ -320,7 +320,7 @@
   width: 100%;
   background: rgba(0,0,0,0.52);
   border: 2px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 14px 16px;
   color: var(--text);
   font-size: 15px;
@@ -346,7 +346,7 @@
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 14px;
   box-shadow: var(--shadow);
   display: flex;
@@ -396,7 +396,7 @@
   background: rgba(0,0,0,0.52);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 14px;
   box-shadow: var(--shadow);
   display: flex;
@@ -408,7 +408,7 @@
 .toggle-ico {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: linear-gradient(165deg, #c084fc, #7c3aed);
   display: flex;
   align-items: center;
@@ -426,7 +426,7 @@
 .switch {
   width: 46px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: var(--r-full);
   background: var(--surf-lo);
   box-shadow: var(--shadow-in);
   position: relative;
@@ -459,7 +459,7 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 2px solid #ef4444;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   padding: 14px;
   box-shadow: var(--shadow);
   display: flex;
@@ -478,7 +478,7 @@
 .terms-survey-ico {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: linear-gradient(165deg, #f87171, #dc2626);
   display: flex;
   align-items: center;

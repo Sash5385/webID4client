@@ -1,3 +1,4 @@
+import { RAD } from "../../radius.js";
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { dbFail } from '../../errorReporter.js'
 import { MetalIcon } from '../../MetalIcon'
@@ -768,7 +769,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
         <div style={{
           background:'linear-gradient(135deg,rgba(91,155,255,0.13),rgba(37,99,235,0.08))',
           border:'1px solid rgba(91,155,255,0.25)',
-          borderRadius:12, padding:'10px 14px',
+          borderRadius:RAD.md, padding:'10px 14px',
           display:'flex', alignItems:'center', gap:10, marginTop:8, marginBottom:8,
         }}>
           <MetalIcon name="calendar" size={30}/>
@@ -777,7 +778,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             <div style={{color:'var(--text)', fontSize:12, marginTop:2}}>{nextLessonLabel}</div>
           </div>
           {nextLesson.status === 'pending' && (
-            <div style={{fontSize:12, fontWeight:700, color:'#fbbf24', background:'rgba(251,191,36,0.12)', padding:'3px 9px', borderRadius:8, flexShrink:0}}>очікує</div>
+            <div style={{fontSize:12, fontWeight:700, color:'#fbbf24', background:'rgba(251,191,36,0.12)', padding:'3px 9px', borderRadius:RAD.sm, flexShrink:0}}>очікує</div>
           )}
         </div>
       )}
@@ -961,7 +962,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
           <div ref={ctaSectionRef}>
             {selectedTime2 && (
               <div style={{
-                marginTop:12, padding:'8px 14px', borderRadius:12,
+                marginTop:12, padding:'8px 14px', borderRadius:RAD.md,
                 background:'rgba(126,217,87,0.08)', border:'1px solid rgba(126,217,87,0.3)',
                 fontSize:12, color:'#7ed957', textAlign:'center', fontWeight:700,
               }}>
@@ -970,7 +971,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             )}
             {fixedPrice != null ? (
               <div className="fixed-price-banner" style={{
-                marginTop:12, padding:'12px 14px', borderRadius:12,
+                marginTop:12, padding:'12px 14px', borderRadius:RAD.md,
                 background:'rgba(74,222,128,0.08)', border:'1.5px solid rgba(74,222,128,0.35)',
                 fontSize:13, color:'#4ade80', fontWeight:700, textAlign:'center',
                 position:'relative', overflow:'hidden',
@@ -979,7 +980,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
               </div>
             ) : customPriceAmt != null ? (
               <div className="fixed-price-banner" style={{
-                marginTop:12, padding:'12px 14px', borderRadius:12,
+                marginTop:12, padding:'12px 14px', borderRadius:RAD.md,
                 background:'rgba(74,222,128,0.08)', border:'1.5px solid rgba(74,222,128,0.35)',
                 fontSize:13, color:'#4ade80', fontWeight:700, textAlign:'center',
                 position:'relative', overflow:'hidden',
@@ -988,7 +989,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
               </div>
             ) : surcharge > 0 ? (
               <div style={{
-                marginTop:12, padding:'12px 14px', borderRadius:12,
+                marginTop:12, padding:'12px 14px', borderRadius:RAD.md,
                 background:'rgba(247,201,72,0.08)', border:'1px solid rgba(247,201,72,0.35)',
                 display:'flex', flexDirection:'column', gap:4,
               }}>
@@ -1001,7 +1002,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
               </div>
             ) : totalPrice > 0 ? (
               <div style={{
-                marginTop:12, padding:'8px 14px', borderRadius:12,
+                marginTop:12, padding:'8px 14px', borderRadius:RAD.md,
                 background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)',
                 fontSize:12, color:'var(--dim)', textAlign:'center',
               }}>
@@ -1017,7 +1018,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
               rows={2}
               style={{
                 width:'100%', marginTop:10, padding:'10px 12px',
-                borderRadius:12, border:'1px solid rgba(255,255,255,0.1)',
+                borderRadius:RAD.md, border:'1px solid rgba(255,255,255,0.1)',
                 background:'rgba(255,255,255,0.04)', color:'var(--text)',
                 fontSize:13, fontFamily:'inherit', resize:'none',
                 boxSizing:'border-box', outline:'none',

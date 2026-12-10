@@ -1,3 +1,4 @@
+import { RAD } from "../../radius.js";
 import { useState, useEffect, useRef } from 'react'
 import { MetalIcon } from '../../MetalIcon'
 import {
@@ -82,11 +83,11 @@ function DirectChat({ user, profile }) {
           clearPending ? (
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <button
-                style={{ fontSize: 11, padding: '3px 8px', background: 'rgba(229,57,53,0.15)', color: '#e53935', border: '1px solid rgba(229,57,53,0.3)', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}
+                style={{ fontSize: 11, padding: '3px 8px', background: 'rgba(229,57,53,0.15)', color: '#e53935', border: '1px solid rgba(229,57,53,0.3)', borderRadius: RAD.xs, cursor: 'pointer', fontWeight: 600 }}
                 onClick={handleClear}
               >Очистити</button>
               <button
-                style={{ fontSize: 11, padding: '3px 8px', background: 'rgba(255,255,255,0.08)', color: 'var(--dim)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, cursor: 'pointer' }}
+                style={{ fontSize: 11, padding: '3px 8px', background: 'rgba(255,255,255,0.08)', color: 'var(--dim)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: RAD.xs, cursor: 'pointer' }}
                 onClick={() => setClearPending(false)}
               >Ні</button>
             </div>
@@ -139,7 +140,7 @@ function DirectChat({ user, profile }) {
         <div style={{display:'flex',gap:5,padding:'0 0 7px',overflowX:'auto',scrollbarWidth:'none'}}>
           {['Підтверджую ✅','Скасовую ❌','Запізнююсь ⏱','Дякую! 🙏','Коли наступний урок?'].map(q => (
             <button key={q} onClick={() => setText(q)} style={{
-              flexShrink:0,fontSize:11,padding:'5px 11px',minHeight:32,borderRadius:20,
+              flexShrink:0,fontSize:11,padding:'5px 11px',minHeight:32,borderRadius:RAD.lg,
               border:'1px solid var(--field-bd, rgba(255,255,255,0.1))',background:'var(--field-bg, rgba(255,255,255,0.04))',
               color:'var(--dim)',cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap',
             }}>{q}</button>

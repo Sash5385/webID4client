@@ -51,18 +51,18 @@ html:is([data-palette="neon"],[data-palette="ocean"]) body[data-theme] .botnav-f
 
 /* ── Туман: спільні правила (кольори — змінні --fg-* у блоках вище) ── */
 html[data-palette="fog"] body[data-theme] .cab-topbar{background:transparent;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-html[data-palette="fog"] body[data-theme] :is(.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state){background:var(--fg-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
-html[data-palette="fog"] body[data-theme] .cal-day{border-radius:12px;border:1px solid transparent}
+html[data-palette="fog"] body[data-theme] :is(.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state){background:var(--fg-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+html[data-palette="fog"] body[data-theme] .cal-day{border-radius:var(--r-md);border:1px solid transparent}
 html[data-palette="fog"] body[data-theme] .cal-day.day-free{background:color-mix(in srgb,var(--fg-free) var(--fg-a),transparent);border-color:color-mix(in srgb,var(--fg-free) var(--fg-ba),transparent);color:var(--fg-free-t);box-shadow:none}
 html[data-palette="fog"] body[data-theme] .cal-day.day-partial{background:color-mix(in srgb,var(--fg-part) var(--fg-a),transparent);border-color:color-mix(in srgb,var(--fg-part) var(--fg-ba),transparent);color:var(--fg-part-t);box-shadow:none}
 html[data-palette="fog"] body[data-theme] .cal-day.day-full{background:color-mix(in srgb,var(--fg-full) var(--fg-fa),transparent);border-color:color-mix(in srgb,var(--fg-full) var(--fg-fba),transparent);color:var(--fg-full-t);box-shadow:none}
 html[data-palette="fog"] body[data-theme] .cal-day.selected{background:linear-gradient(145deg,var(--acc-hi),var(--accent));color:var(--pm-on,#fff) !important;border-color:transparent;box-shadow:none}
-html[data-palette="fog"] body[data-theme] .cal-day.today:not(.selected)::before{border-radius:12px}
-html[data-palette="fog"] body[data-theme] .slot{border-radius:14px;background:color-mix(in srgb,var(--fg-free) var(--fg-a),transparent);border:1px solid color-mix(in srgb,var(--fg-free) var(--fg-ba),transparent);color:var(--text)}
+html[data-palette="fog"] body[data-theme] .cal-day.today:not(.selected)::before{border-radius:var(--r-md)}
+html[data-palette="fog"] body[data-theme] .slot{border-radius:var(--r-md);background:color-mix(in srgb,var(--fg-free) var(--fg-a),transparent);border:1px solid color-mix(in srgb,var(--fg-free) var(--fg-ba),transparent);color:var(--text)}
 html[data-palette="fog"] body[data-theme] .slot.taken{background:color-mix(in srgb,var(--fg-full) var(--fg-fa),transparent);border-color:color-mix(in srgb,var(--fg-full) var(--fg-fba),transparent)}
 html[data-palette="fog"] body[data-theme] .slot.selected{background:linear-gradient(145deg,var(--acc-hi),var(--accent));color:var(--pm-on,#fff);border-color:transparent}
-html[data-palette="fog"] body[data-theme] :is(.btn-primary,.btn-login){background:linear-gradient(145deg,var(--acc-hi),var(--accent));color:var(--pm-on,#fff);border:none;border-radius:16px;font-weight:700;box-shadow:none}
-html[data-palette="fog"] body[data-theme] .botnav-inner{background:var(--fg-nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:26px;box-shadow:var(--shadow)}
+html[data-palette="fog"] body[data-theme] :is(.btn-primary,.btn-login){background:linear-gradient(145deg,var(--acc-hi),var(--accent));color:var(--pm-on,#fff);border:none;border-radius:var(--r-md);font-weight:700;box-shadow:none}
+html[data-palette="fog"] body[data-theme] .botnav-inner{background:var(--fg-nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow)}
 html[data-palette="fog"] body[data-theme] .botnav-fab{background:linear-gradient(145deg,var(--acc-hi),var(--accent));color:var(--pm-on,#fff);border-color:var(--bg);box-shadow:none}
 html[data-palette="fog"] body[data-theme] .botnav-fab-glow{background:radial-gradient(circle,rgba(96,165,250,.3),transparent 70%)}
 
@@ -96,8 +96,8 @@ html:not([lang="uk"]) .botnav-lbl{font-size:10px}
 /* Туман: чат — «таблетки» на всю ширину, симетрично (вх./вих. однакової ширини) */
 html[data-palette="fog"] body[data-theme="dark"] .chat-msg-row .chat-bubble{flex:1;max-width:none;min-width:0}
 
-html[data-palette="fog"] body[data-theme="dark"] .chat-bubble{border-radius:99px;padding:10px 20px;text-align:center}
-html[data-palette="fog"] body[data-theme="dark"] .bubble-in{border-radius:99px}
+html[data-palette="fog"] body[data-theme="dark"] .chat-bubble{border-radius:var(--r-full);padding:10px 20px;text-align:center}
+html[data-palette="fog"] body[data-theme="dark"] .bubble-in{border-radius:var(--r-full)}
 html[data-palette="fog"] body[data-theme="dark"] .bubble-out{background:linear-gradient(135deg,rgba(96,165,250,.28),rgba(129,140,248,.18));border:1px solid rgba(147,197,253,.4)}
 html[data-palette="fog"] body[data-theme="dark"] .chat-bubble .bubble-time{text-align:center}
 
