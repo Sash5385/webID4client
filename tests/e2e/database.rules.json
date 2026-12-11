@@ -129,7 +129,7 @@
     "bookings_by_phone": {
       ".read": "auth != null && auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1'",
       "$phone": {
-        ".read": "auth != null && ('+'+$phone) === root.child('users/'+auth.uid+'/profile/phone').val()",
+        ".read": "auth != null && auth.token.phone_number === '+' + $phone",
         ".write": "auth != null && auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1'"
       }
     },
