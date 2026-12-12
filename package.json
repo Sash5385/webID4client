@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test tests/slotRules.test.mjs",
+    "test": "node --test tests/slotRules.test.mjs tests/lunch.test.mjs",
     "test:e2e": "node tests/e2e/run.cjs",
     "test:sw": "node tests/e2e/sw-update.cjs",
     "audit:ui": "node tests/e2e/run-audit.cjs"
