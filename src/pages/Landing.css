@@ -221,10 +221,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Без анімації: призупинена анімація лишала кадр 0% (opacity 0) — усі фото зникали (iPhone «Зменшення руху»).
-     Тому анімацію вимикаємо і показуємо перше фото кожної картки. */
-  .hp-layer { animation: none !important; opacity: 0; filter: none; }
-  .hp-layer:first-child { opacity: 1; }
+  /* «Зменшення руху» (iPhone): фото й далі перебираються, але лише м'яким згасанням — без розмиття.
+     (Раніше анімацію ставили на паузу на кадрі з opacity 0 — і всі фото зникали.) */
+  .hp-layer { filter: none !important; }
 }
 
 
