@@ -221,7 +221,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-layer { animation-play-state: paused; opacity: 1; filter: blur(0); animation-delay: 0s !important; }
+  /* Без анімації: призупинена анімація лишала кадр 0% (opacity 0) — усі фото зникали (iPhone «Зменшення руху»).
+     Тому анімацію вимикаємо і показуємо перше фото кожної картки. */
+  .hp-layer { animation: none !important; opacity: 0; filter: none; }
+  .hp-layer:first-child { opacity: 1; }
 }
 
 
