@@ -95,3 +95,14 @@ print('ok3')
 rep('this.v>t*1.35?this.fault("skid"):this.v>t*1.05','this.v>t*1.35+10/3.6?this.fault("skid"):this.v>t*1.05+10/3.6')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok4')
+# ===== 8. Щільність трафіку 10–100 % (крок 10), кнопка в «Налаштуваннях», зберігається =====
+TR=esc("Трафік: ")
+rep('var x1=r=>document.getElementById(r)',
+ 'var DnK="traffic.density",DnB={m:Un.traffic.maxCars,s:Un.traffic.streetCarsPerLane,r:Un.riders.perDir.slice(),w:Un.peds.sidewalkPerSide.slice()},DnP=100;try{let v=+localStorage.getItem(DnK);v>=10&&v<=100&&(DnP=Math.round(v/10)*10)}catch{}'
+ 'var DnF=1;function DnA(){let f=DnP/100;DnF=f;Un.traffic.maxCars=Math.max(1,Math.round(DnB.m*f)),Un.traffic.streetCarsPerLane=Math.max(1,Math.round(DnB.s*f)),Un.riders.perDir=DnB.r.map(v=>Math.round(v*f)),Un.peds.sidewalkPerSide=DnB.w.map(v=>Math.round(v*f));let b=document.getElementById("dens");b&&(b.textContent="%s"+DnP+"%%")}DnA();'
+ 'var x1=r=>document.getElementById(r)'%TR)
+rep('window.__dbg=r}})();','window.__dbg=r}{let b=x1("dens");b&&b.addEventListener("click",()=>{DnP=DnP>=100?10:DnP+10;try{localStorage.setItem(DnK,String(DnP))}catch{}DnA(),K5()})}})();')
+rep('a+=this.rng.range(80,150))','a+=this.rng.range(80,150)/DnF)')
+rep('h>=2||this.rng.next()<.35&&this.addCar(','h>=Math.max(1,Math.round(2*DnF))||this.rng.next()<.35*DnF&&this.addCar(')
+open(sys.argv[2],'w',encoding='utf8').write(s)
+print('ok5')
