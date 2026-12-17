@@ -35,6 +35,16 @@ for(const id in ds){const D=ds[id],o=D.meta.origin,kx=D.meta.kx||KX,kz=D.meta.kz
   zones.forEach((z,i)=>{const pv=prevV.filter(v=>v!=null),before=i>0?zones[i-1][2]:(pv.length?(pv.every(v=>v===z[2])?z[2]:Math.min(...pv)):50);if(z[2]===before)return;if(i===0&&z[2]>=50&&!prevV.length)return;const s=Math.min(L.len-1,z[0]+3),p=L.pose(s),d=W+1.2;X.signs.push({kind:z[2]>=50&&before<50?"speedEnd":"speed",v:z[2],was:before,edge:e.id,s:+s.toFixed(1),x:+(p.x-p.dz*d).toFixed(2),z:+(p.z+p.dx*d).toFixed(2),a:+Math.atan2(p.dx,-p.dz).toFixed(4)})});
   for(const bs of eb){const s=Math.max(.5,bs-30),p=L.pose(s),d=W+1.2;if(bs>8)X.signs.push({kind:"bump",edge:e.id,s:+s.toFixed(1),x:+(p.x-p.dz*d).toFixed(2),z:+(p.z+p.dx*d).toFixed(2),a:+Math.atan2(p.dx,-p.dz).toFixed(4)})}
  }
+ // знаки пріоритету: «Головна дорога» (2.3) на головній перед виїздом зі «Дати дорогу»
+ const sideAt=(e,s,kind)=>{const L=line(e.ref),W=e.lanes*e.laneWidth,p=L.pose(s),d=W+1.2;return{kind,edge:e.id,s:+s.toFixed(1),x:+(p.x-p.dz*d).toFixed(2),z:+(p.z+p.dx*d).toFixed(2),a:+Math.atan2(p.dx,-p.dz).toFixed(4)}};
+ const gwEdges=new Set(D.edges.filter(e=>e.features.some(f=>f.kind==="giveWay")).map(e=>e.id));
+ for(const sl of D.stopLines||[]){if(sl.kind!=="giveWay")continue;const px=(sl.a[0]+sl.b[0])/2,pz=(sl.a[1]+sl.b[1])/2;
+  for(const e of D.edges){if(gwEdges.has(e.id))continue;const L=line(e.ref),W=e.lanes*e.laneWidth,q=L.project(px,pz);if(q.dist>(q.s>=L.len-1?W+18:W+8)||q.s<20)continue;X.signs.push(sideAt(e,Math.min(q.s,L.len)-16,"main"))}}
+ // під світлофорами (2 фази): головна — ширша дорога; на випадок, коли світлофор не працює
+ X.ctrlMain={};for(const c of D.controllers||[]){if(!c.groups||c.groups.length<2)continue;const ap=[];for(const e of D.edges)for(const f of e.features)if(f.kind==="signal"&&f.ctrl===c.id)ap.push({e,f});
+  if(!ap.length)continue;const w=g=>Math.max(0,...ap.filter(a=>a.f.group===g).map(a=>a.e.lanes));const mg=w("B")>w("A")?"B":"A";X.ctrlMain[c.id]=mg;
+  for(const{e,f}of ap)if(f.stop>8)X.signs.push(sideAt(e,f.stop-6,f.group===mg?"main":"giveWay"))}
+ X.signs=X.signs.filter((g,i)=>g.kind!=="main"||!X.signs.slice(0,i).some(h=>h.kind==="main"&&h.edge===g.edge&&Math.abs(h.s-g.s)<40));
  X.signs=X.signs.filter((g,i)=>!X.signs.slice(0,i).some(h=>h.kind===g.kind&&h.v===g.v&&Math.hypot(h.x-g.x,h.z-g.z)<4&&Math.abs(Math.cos(h.a-g.a))>.7&&Math.cos(h.a-g.a)>0));extra[id]=X;report[id]=rep}
 fs.writeFileSync("extra.json",JSON.stringify(extra));
 for(const id in report){console.log("==",id,"знаків",extra[id].signs.length);for(const l of report[id])console.log("  "+l)}

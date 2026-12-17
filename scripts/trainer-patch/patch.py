@@ -47,7 +47,7 @@ print('ok')
 import json
 X=open(sys.argv[3] if len(sys.argv)>3 else 'extra.json',encoding='utf8').read()
 rep('var qa={1:Ya,2:Ea,3:Ha,4:Ka,5:Ja};',
- 'var qa={1:Ya,2:Ea,3:Ha,4:Ka,5:Ja};var OsmX='+X+';for(let D of[za,Ya,Ea,Ha,Ka,Ja]){let x=OsmX[D.id];if(!x||D.__osmx)continue;D.__osmx=1;for(let e of D.edges){let q=x.edges[e.id];q&&(q.z&&(e.speedZones=q.z),q.b&&(e.bumps=q.b))}for(let s of x.signs)D.signs.push(s)}'
+ 'var qa={1:Ya,2:Ea,3:Ha,4:Ka,5:Ja};var OsmX='+X+';for(let D of[za,Ya,Ea,Ha,Ka,Ja]){let x=OsmX[D.id];if(!x||D.__osmx)continue;D.__osmx=1;for(let e of D.edges){let q=x.edges[e.id];q&&(q.z&&(e.speedZones=q.z),q.b&&(e.bumps=q.b))}for(let s of x.signs)D.signs.push(s);if(x.ctrlMain)for(let c of D.controllers||[])x.ctrlMain[c.id]&&(c.main=x.ctrlMain[c.id])}'
  'function Sz(e,s0,s1=s0){let z=e.speedZones;if(!z)return e.speedKmh;let m=1/0;for(let q of z)q[1]>=s0&&q[0]<=s1&&(m=Math.min(m,q[2]));return m===1/0?e.speedKmh:m}')
 LIM=esc("Обмеження ")
 KMH=esc(" км/год")
@@ -145,5 +145,56 @@ rep('let r=E1.next;!window.__kb',
  'let r=E1.next;{let E=E1.__em,L=E&&E.list;if(L&&L.length&&D2.ctx&&!D2.muted){let v=L[0],dd=Math.hypot(v.x-E1.x,v.z-E1.z),g=.16*Math.max(0,1-dd/220),n=performance.now();g>.005&&n>(window.__sir||0)&&(window.__sirP=!window.__sirP,D2.tone(window.__sirP?720:980,.42,"sawtooth",g),window.__sir=n+450)}}!window.__kb')
 # автопілот: при спецтранспорті позаду — з лівої смуги праворуч
 rep('baseLane(e){let t=this.sim,n=t.where,','baseLane(e){let r_=this.baseLane0(e),E_=this.sim.__em;return E_&&E_.list.length&&E_.edge===e&&e.n>1&&r_===0?1:r_}baseLane0(e){let t=this.sim,n=t.where,')
+# ---- 9. Знаки пріоритету, непрацюючий світлофор, регулювальник ----
+# «Головна дорога» (2.3): жовтий ромб у білій рамці
+rep('Y=Math.cos(k.a)*.08;if(k.kind==="giveWay")',
+ 'Y=Math.cos(k.a)*.08;if(k.kind==="main"){let M=new T1().makeTranslation(k.x+Z,2.7,k.z+Y).multiply(new T1().makeRotationY(-k.a)).multiply(new T1().makeRotationZ(Math.PI/4));'
+ 'P.addGeometry(We,M.clone().multiply(new T1().makeScale(.5,.5,.04)),Z1.white),P.addGeometry(We,M.clone().multiply(new T1().makeTranslation(0,0,.03)).multiply(new T1().makeScale(.33,.33,.03)),F1.color(16106496));continue}if(k.kind==="giveWay")')
+# світлофор у режимі «не працює, головна» — фіксовані сигнали для ШІ
+rep('pedLight(e,t,n){var s,i,a;return e.kind!=="signal"||!e.ctrl?"walk":','pedLight(e,t,n){var s,i,a;{let c_=e.ctrl&&this.controllers.get(e.ctrl);if(c_&&c_.__noPed)return"stop"}return e.kind!=="signal"||!e.ctrl?"walk":')
+rep('light(e,t,n,s){var i,a;return Na(n,','light(e,t,n,s){var i,a;{let c_=this.controllers.get(e);if(c_&&c_.__f)return c_.__f[t]||"red"}return Na(n,')
+CT=('Un.severity.giveWayMain="serious";Xn.giveWayMain="%s";'
+'function CtInit(m){if(m.__ctl!==void 0)return m.__ctl;let N=m.net;if(!N||!N.controllers||!m.steps||!N.edge)return m.__ctl=null;for(let c of N.controllers.values())c.__f=null,c.__noPed=0;'
+'let pg={},mv={};m.steps.forEach((st,i)=>{if(!st||st.kind!=="edge")return;let e=N.edge(st.edge);if(!e)return;for(let f of e.features)if(f.kind==="signal"&&f.ctrl){if(pg[f.ctrl]){pg[f.ctrl].g!==f.group&&(pg[f.ctrl].x=1);continue}pg[f.ctrl]={g:f.group,e,f};let nx=m.steps[i+1];mv[f.ctrl]=nx&&nx.kind==="turn"&&N.conn?(N.conn(nx.conn)||{}).turn:"straight"}});'
+'let cand=Object.keys(pg).filter(id=>{let c=N.controllers.get(id);return c&&c.groups&&c.groups.length>1&&c.main&&pg[id].f.stop>60&&!pg[id].x}),C={};'
+# тестовий хук: window.__ctForce={id,mode}
+'let F=window.__ctForce;if(F&&pg[F.id]){let c=N.controllers.get(F.id),P=pg[F.id],mn=P.g===c.main;C[F.id]={mode:F.mode,pg:P.g,main:mn,f:P.f,e:P.e};if(F.mode==="off"&&mn){c.__f={};for(let g of c.groups)c.__f[g]=g===P.g?"green":"red"}cand=[]}'
+# не працює — у 40%% заїздів, один світлофор на маршруті
+'if(!F&&cand.length&&Math.random()<.4){let id=cand.splice(Math.floor(Math.random()*cand.length),1)[0],c=N.controllers.get(id),P=pg[id],mn=P.g===c.main;C[id]={mode:"off",pg:P.g,main:mn,f:P.f,e:P.e};if(mn){c.__f={};for(let g of c.groups)c.__f[g]=g===P.g?"green":"red"}}'
+# регулювальник — у 30%%, лише де учень їде прямо чи праворуч (жест «руки в сторони»)
+'let rc=F?[]:cand.filter(id=>mv[id]==="straight"||mv[id]==="right");if(rc.length&&Math.random()<.3){let id=rc[Math.floor(Math.random()*rc.length)];C[id]={mode:"reg",pg:pg[id].g,f:pg[id].f,e:pg[id].e}}'
+# пішохідні світлофори впритул до перехрестя вимикаються разом з ним
+'for(let id in Object.assign({},C)){let q=C[id];for(let f of q.e.features)f.kind==="signal"&&f.ctrl&&f.ctrl!==id&&!C[f.ctrl]&&Math.abs(f.stop-q.f.stop)<25&&(C[f.ctrl]={mode:"dark",e:q.e,f})}'
+# при непрацюючому/вимкненому світлофорі пішоходи не отримують «зелений» (щоб ШІ не наїжджав)
+'for(let id in C)C[id].mode!=="reg"&&N.controllers.get(id)&&(N.controllers.get(id).__noPed=1);'
+'return m.__ctl=C}'
+'function CtM(m,id){let C=CtInit(m);return C&&C[id]?C[id].mode:null}'
+# учень на другорядній: помилка, якщо виїхав, коли поперечний рух іде (у нього «внутрішній» зелений) і є близькі машини
+'function CtY(m,l){let C=CtInit(m),q=C&&C[l.ctrl];if(!q||q.main)return;let h=m.light(l.ctrl,l.group);if(!f2(h)&&h!=="yellow")return;'
+'let busy=m.traffic&&m.traffic.cars.some(c=>{if(c.kind!=="car"||c.v<1.2||!c.legs)return!1;let L=c.legs[c.leg];if(!L)return!1;let ed=L.kind==="lane"?L.edge:null,s=ed?L.s0+c.s:1/0;if(!ed){let P=c.legs[c.leg-1];ed=P&&P.kind==="lane"?P.edge:null}if(!ed||!ed.features)return!1;'
+'let f=ed.features.find(x=>x.kind==="signal"&&x.ctrl===l.ctrl&&x.group!==l.group);if(!f)return!1;return s===1/0?Math.hypot(c.x-m.x,c.z-m.z)<30:f.stop-s>-2&&f.stop-s<40});busy&&m.fault("giveWayMain")}'
+'function CtStep(m){let C=CtInit(m);if(!C||m.mode!=="edge"||!m.edge)return;for(let id in C){let q=C[id];if(q.mode==="dark"||q.e!==m.edge)continue;let d=q.f.stop-m.s;if(d<0||d>130)continue;'
+'m.hint("ct:"+id,q.mode==="reg"?"%s":q.main?"%s":"%s")}}'
+# лампи: «не працює» — миготливий жовтий (пішохідні вимкнені), регулювальник — усе вимкнено
+'function CtL(Z,e1,X,s1){let M=Z.__ctl;if(!M)return!1;let cm;if(e1.ped){let c=Z.net&&Z.net.crossings&&Z.net.crossings.get(e1.crossing);cm=c&&M[c.ctrl]}else cm=M[e1.ctrl];if(!cm)return!1;let fy=cm.mode==="off"&&!e1.ped,J=fy?"fy"+X:"off";J!==e1.state&&(e1.state=J,s1(e1,!1,fy&&X,!1));return!0}'
+# фігура регулювальника: жилет, кашкет, жезл; руки на шарнірах у плечах
+'function CtMesh(){let g=new ve,M=c=>new De({color:c,flatShading:!0}),A=(p,geo,mat,x,y,z)=>{let o=new J1(geo,mat);return o.position.set(x,y,z),o.castShadow=!0,p.add(o),o},dk=M(0x1f2a44);'
+'A(g,new Ce(.17,.85,.2),dk,-.11,.43,0),A(g,new Ce(.17,.85,.2),dk,.11,.43,0),A(g,new Ce(.46,.62,.26),M(0xc8f000),0,1.16,0),A(g,new Ce(.47,.08,.27),M(0xd8d8d8),0,1.1,0),A(g,new Ce(.24,.26,.24),M(0xe0b090),0,1.62,0),A(g,new Ce(.3,.1,.32),M(0xffffff),0,1.79,.02);'
+'let arm=x=>{let pv=new ve;pv.position.set(x,1.43,0),g.add(pv),A(pv,new Ce(.12,.62,.13),dk,0,-.3,0);return pv},la=arm(-.29),ra=arm(.29);A(ra,new Ce(.05,.5,.05),M(0xffffff),0,-.75,0);return{g,la,ra,seen:0}}'
+)%(esc("Не надано дорогу транспорту, що рухається головною дорогою (світлофор не працює, ПДР 16.11)"),
+ esc("Попереду регулювальник: його сигнали мають перевагу над світлофором і знаками. Боком до вас — можна прямо й праворуч; грудьми чи спиною — стоп; рука вгору — стоп усім."),
+ esc("Світлофор не працює (миготливий жовтий) — ви на головній дорозі, але будьте уважні."),
+ esc("Світлофор не працює (миготливий жовтий) — знак «Дати дорогу»: пропустіть транспорт на головній дорозі."))
+rep('var DnK="traffic.density"',CT+'var DnK="traffic.density"')
+rep('EmStep(this,t)','EmStep(this,t),CtStep(this)')
+rep('let h=this.light(l.ctrl,l.group);if(f2(h))this.fault("redLight");else if(h==="yellow"){',
+ 'let h=this.light(l.ctrl,l.group),cm_=CtM(this,l.ctrl);if(cm_==="off"||cm_==="dark")cm_==="off"&&CtY(this,l);else if(f2(h))this.fault("redLight",cm_==="reg"?"%s":void 0);else if(h==="yellow"){'%esc("Проїзд на заборонний сигнал регулювальника (ПДР 8.8)"))
+rep('for(let e1 of G)if(e1.ped){let n1=Z.pedLight(e1.crossing)==="walk"','for(let e1 of G){if(CtL(Z,e1,X,s1))continue;if(e1.ped){let n1=Z.pedLight(e1.crossing)==="walk"')
+rep('n1==="green"||n1==="greenBlink"&&X)}}}}function nS(','n1==="green"||n1==="greenBlink"&&X)}}}}}function nS(')
+# рендер регулювальника: зелений для учня — боком, червоний — грудьми, жовтий — рука вгору
+rep('this.cars.forEach(this.dropCar);{let L=e.__em',
+ 'this.cars.forEach(this.dropCar);{let C=e.__ctl;if(C)for(let id in C){let q=C[id];if(q.mode!=="reg")continue;if(!this.ctM){this.ctM=CtMesh(),this.group.add(this.ctM.g);let ed=q.e,p=e.net.pose(ed,Math.max(0,q.f.stop-1),ed.n*ed.W+1.9);this.ctM.g.position.set(p.x,.14,p.z),this.ctM.a=p.a}'
+ 'let h=e.light(id,q.pg),R=this.ctM,ga=h==="green"||h==="greenBlink",up=h==="yellow"||h==="redYellow";R.g.rotation.y=-R.a+(ga?Math.PI/2:0);R.la.rotation.z=ga?-Math.PI/2:0;R.ra.rotation.z=up?Math.PI:ga?Math.PI/2:0;R.seen=1}'
+ 'this.ctM&&(!C||!Object.values(C).some(q=>q.mode==="reg"))&&(this.group.remove(this.ctM.g),this.ctM=null)}{let L=e.__em')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
