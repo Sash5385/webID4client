@@ -1,7 +1,8 @@
 const ds=require("./load.js");const fs=require("fs");
 const osm=[...JSON.parse(fs.readFileSync("osm_A.json")).elements,...JSON.parse(fs.readFileSync("osm_B.json")).elements];
 const KX=70969.73535365069,KZ=111238.4229838222;
-const num=v=>{if(v==null)return null;if(/^\d+$/.test(v))return +v;if(v==="UA:urban")return 50;if(v==="UA:living_street")return 20;return null};
+// обмеження нижче 20 км/год (двори, парковки: 5/10) — послаблюємо до 20, щоб не карати учня за 6 км/год
+const num=v=>{if(v==null)return null;if(/^\d+$/.test(v))return Math.max(20,+v);if(v==="UA:urban")return 50;if(v==="UA:living_street")return 20;return null};
 // щільний полілайн із довжинами
 function line(pts){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
  return{pts,cum,len:cum.at(-1),pose(s){let i=0;while(i<pts.length-2&&cum[i+1]<s)i++;const a=pts[i],b=pts[i+1],L=Math.max(1e-9,cum[i+1]-cum[i]),t=Math.min(1,Math.max(0,(s-cum[i])/L)),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx,dz}},

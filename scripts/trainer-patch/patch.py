@@ -106,3 +106,44 @@ rep('a+=this.rng.range(80,150))','a+=this.rng.range(80,150)/DnF)')
 rep('h>=2||this.rng.next()<.35&&this.addCar(','h>=Math.max(1,Math.round(2*DnF))||this.rng.next()<.35*DnF&&this.addCar(')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok5')
+# ===== 9. Довгі ряди припаркованих авто в правому ряду =====
+rep('parkedStretches:[3,5],parkedPerStretch:[1,3],parkedGap:[.8,6]','parkedStretches:[2,4],parkedPerStretch:[5,12],parkedGap:[.6,2.5]')
+# ===== 10. Спецтранспорт: швидка / поліція / 3 пожежні позаду в лівій смузі; не звільнив смугу 5 с — груба помилка (ПДР 3.2) =====
+EMY=esc("Не надано дорогу транспорту з увімкненими спецсигналами (ПДР 3.2)")
+EMH=esc("Позаду спецтранспорт із сиреною — перестройтеся праворуч і дайте проїхати.")
+EMC=esc("Зіткнення з автомобілем спецслужби")
+rep('this.traffic.step(this.t,t,this.body(),this.peds,this.riders.bodies(),this.ghost(),()=>this.playerWillStop()),this.checkCollisions()',
+    'this.traffic.step(this.t,t,this.body(),this.peds,this.riders.bodies(),this.ghost(),()=>this.playerWillStop()),this.checkCollisions(),EmStep(this,t)')
+EMSTEP=('Un.severity.emergencyYield="serious";Xn.emergencyYield="%s";'
+'function EmStep(m,dt){if(m.result||!m.net||!m.net.pose||!m.net.laneD)return;let E=m.__em;E||(E=m.__em={next:m.t+40+Math.random()*140,list:[],blockT:0,cnt:0});'
+'if(!E.list.length){if(E.cnt>=2||m.t<E.next||m.mode!=="edge"||!m.edge||m.edge.n<2)return;let rem=m.edge.length-m.s;if(rem<230||m.s<60)return;{let c_=m.expectedConn&&m.expectedConn();if(c_&&(c_.turn==="left"||c_.turn==="uturn"))return}'
+'let r=Math.random(),k=r<.4?"amb":r<.75?"police":"fire",n=k==="fire"?3:1,e=m.edge,d0=m.net.laneD(e,0);'
+'m.traffic&&(m.traffic.cars=m.traffic.cars.filter(c=>{if(c.kind!=="car")return!0;let p=e.ref.project(c.x,c.z);return!(p.s>m.s-90&&p.s<e.length&&Math.abs(p.d-d0)<1.4)}));'
+'for(let i=0;i<n;i++)E.list.push({id:"em"+E.cnt+"_"+i,kind:k,s:m.s-75-i*14,v:Math.max(m.v+4,14),len:k==="fire"?8.4:k==="amb"?5.6:4.6,x:0,z:0,a:0});'
+'E.edge=e,E.cnt++,E.next=m.t+120+Math.random()*120,E.blockT=0,E.faulted=!1,m.hint&&m.hint("em:"+E.cnt,"%s")}'
+'let e=E.edge;if(m.mode!=="edge"||m.edge!==e){E.list=[];return}'
+'let d0=m.net.laneD(e,0),inL=Math.abs(m.d-d0)<1.6,blk=Math.abs(m.d-d0)<2.9,prev=null;'
+'for(let v of E.list){let lim=1/0,pv=17;prev&&(lim=prev.s-prev.len/2-v.len/2-4,pv=prev.v);if(blk&&m.s>v.s){let g=m.s-v.s-(m.cfg.car.length/2+v.len/2)-2;g<lim&&(lim=g,pv=m.v)}'
+# швидкість, з якої встигає зупинитись до перешкоди (6 м/с²) + швидкість перешкоди
+'let tv=Math.min(17,pv+Math.max(0,lim-8)*.6,Math.sqrt(12*Math.max(0,lim-1))+pv*.9);v.v+=Math.max(-11,Math.min(3,(tv-v.v)*2.5))*dt,v.v<0&&(v.v=0),v.s+=v.v*dt;let p=m.net.pose(e,v.s,d0);v.x=p.x,v.z=p.z,v.a=p.a,prev=v}'
+'E.list=E.list.filter(v=>v.s<e.length-6);'
+# помилка лише якщо праворуч є куди перестроїтись (смуга 1 вільна поруч з учнем)
+'let d1=m.net.laneD(e,1),rf=!(m.traffic&&m.traffic.cars.some(c=>{if(Math.abs(c.x-m.x)>40||Math.abs(c.z-m.z)>40)return!1;let p=e.ref.project(c.x,c.z);return Math.abs(p.d-d1)<2&&p.s>m.s-12&&p.s<m.s+18}));'
+'let ld=E.list[0];ld&&inL&&rf&&m.s>ld.s&&m.s-ld.s<40?(E.blockT+=dt,E.blockT>5&&!E.faulted&&(E.faulted=!0,m.fault("emergencyYield"))):E.blockT=Math.max(0,E.blockT-dt*.5);'
+'let b=m.box();for(let v of E.list)if(k5(b,{x:v.x,z:v.z,a:v.a,hl:v.len/2,hw:1.1})){if(v.s<m.s){v.v=0,v.s-=.3;continue}m.fault("crash","%s");return}}'
+'function EmMesh(k){let g=new ve,L=k==="fire"?8.4:k==="amb"?5.6:4.6,H=k==="fire"?2.9:k==="amb"?2.5:1.45,W=k==="fire"?2.4:2,M=c=>new De({color:c,flatShading:!0}),A=(geo,mat,x,y,z)=>{let o=new J1(geo,mat);return o.position.set(x,y,z),o.castShadow=!0,g.add(o),o};'
+'A(new Ce(W,H-.35,L),M(k==="fire"?0xc81e1e:0xf2f2f2),0,.35+(H-.35)/2,0);A(new Ce(W+.03,.26,L*.96),M(k==="police"?0x1e3a8a:k==="amb"?0xd62f2f:0xf0e68c),0,.35+(H-.35)*.42,0);'
+'A(new Ce(W*.9,.5,.06),M(0x141820),0,.35+(H-.35)*.72,L/2+.01);for(let z of[L*.32,-L*.32])for(let x of[-W/2,W/2])A(new Ce(.26,.7,.7),M(0x111111),x,.35,z);'
+'k==="fire"&&A(new Ce(.9,.14,L*.8),M(0xbdbdbd),0,H+.07,-L*.05);'
+'let l1=A(new Ce(W*.36,.18,.3),new be({color:k==="fire"?0xff2a2a:0x2f6bff}),-W*.22,H+.09,L*.33),l2=A(new Ce(W*.36,.18,.3),new be({color:k==="police"?0xff2a2a:0x2f6bff}),W*.22,H+.09,L*.33);return{g,l1,l2,seen:0}}'
+)%(EMY,EMH,EMC)
+rep('var DnK="traffic.density"',EMSTEP+'var DnK="traffic.density"')
+rep('this.cars.forEach(this.dropCar);for(let d of e.riders.list)',
+ 'this.cars.forEach(this.dropCar);{let L=e.__em?e.__em.list:[];this.emM||(this.emM=new Map);for(let v of L){let m=this.emM.get(v.id);m||(m=EmMesh(v.kind),this.emM.set(v.id,m),this.group.add(m.g)),m.seen=this.frame,m.g.position.set(v.x,0,v.z),m.g.rotation.y=-v.a;let on=Math.floor(t*6)%%2===0;m.l1.visible=on,m.l2.visible=!on}this.emM.forEach((m,k)=>{m.seen!==this.frame&&(this.group.remove(m.g),this.emM.delete(k))})}for(let d of e.riders.list)'.replace('%%','%'))
+# сирена
+rep('let r=E1.next;!window.__kb',
+ 'let r=E1.next;{let E=E1.__em,L=E&&E.list;if(L&&L.length&&D2.ctx&&!D2.muted){let v=L[0],dd=Math.hypot(v.x-E1.x,v.z-E1.z),g=.16*Math.max(0,1-dd/220),n=performance.now();g>.005&&n>(window.__sir||0)&&(window.__sirP=!window.__sirP,D2.tone(window.__sirP?720:980,.42,"sawtooth",g),window.__sir=n+450)}}!window.__kb')
+# автопілот: при спецтранспорті позаду — з лівої смуги праворуч
+rep('baseLane(e){let t=this.sim,n=t.where,','baseLane(e){let r_=this.baseLane0(e),E_=this.sim.__em;return E_&&E_.list.length&&E_.edge===e&&e.n>1&&r_===0?1:r_}baseLane0(e){let t=this.sim,n=t.where,')
+open(sys.argv[2],'w',encoding='utf8').write(s)
+print('ok6')
