@@ -196,5 +196,17 @@ rep('this.cars.forEach(this.dropCar);{let L=e.__em',
  'this.cars.forEach(this.dropCar);{let C=e.__ctl;if(C)for(let id in C){let q=C[id];if(q.mode!=="reg")continue;if(!this.ctM){this.ctM=CtMesh(),this.group.add(this.ctM.g);let ed=q.e,p=e.net.pose(ed,Math.max(0,q.f.stop-1),ed.n*ed.W+1.9);this.ctM.g.position.set(p.x,.14,p.z),this.ctM.a=p.a}'
  'let h=e.light(id,q.pg),R=this.ctM,ga=h==="green"||h==="greenBlink",up=h==="yellow"||h==="redYellow";R.g.rotation.y=-R.a+(ga?Math.PI/2:0);R.la.rotation.z=ga?-Math.PI/2:0;R.ra.rotation.z=up?Math.PI:ga?Math.PI/2:0;R.seen=1}'
  'this.ctM&&(!C||!Object.values(C).some(q=>q.mode==="reg"))&&(this.group.remove(this.ctM.g),this.ctM=null)}{let L=e.__em')
+# ---- 10. Ситуації в меню (ні/інколи/завжди) і пояснення помилок ----
+import os
+INC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'explain.inc'),encoding='utf8').read()
+rep('var DnK="traffic.density"','\n'+esc(INC)+'\nvar DnK="traffic.density"')
+rep('E||(E=m.__em={next:m.t+40+Math.random()*140,','E||(E=m.__em={next:m.t+(Sit.em>1?15+Math.random()*20:40+Math.random()*140),')
+rep('if(!E.list.length){if(E.cnt>=2||','if(!E.list.length){if(!Sit.em||E.cnt>=(Sit.em>1?3:2)||')
+rep('E.next=m.t+120+Math.random()*120','E.next=m.t+(Sit.em>1?60+Math.random()*40:120+Math.random()*120)')
+rep('if(!F&&cand.length&&Math.random()<.4)','if(!F&&cand.length&&Sit.off&&(Sit.off>1||Math.random()<.4))')
+rep('if(rc.length&&Math.random()<.3)','if(rc.length&&Sit.reg&&(Sit.reg>1||Math.random()<.3))')
+rep('for(let t of r.faults){let n=document.createElement("li");n.textContent=`${g0(t.t)} \\u2014 ${t.message}${t.severity==="serious"?" (\\u0433\\u0440\\u0443\\u0431\\u0430)":""}`,e.appendChild(n)}',
+ 'ExSeen=new Set;for(let t of r.faults){let n=document.createElement("li");ExF(n,t),e.appendChild(n)}')
+rep('DnA(),K5()})}','DnA(),K5()})}SitUI();')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
