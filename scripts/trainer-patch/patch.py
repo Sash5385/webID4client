@@ -99,7 +99,8 @@ print('ok4')
 TR=esc("Трафік: ")
 rep('var x1=r=>document.getElementById(r)',
  'var DnK="traffic.density",DnB={m:Un.traffic.maxCars,s:Un.traffic.streetCarsPerLane,r:Un.riders.perDir.slice(),w:Un.peds.sidewalkPerSide.slice()},DnP=100;try{let v=+localStorage.getItem(DnK);v>=10&&v<=100&&(DnP=Math.round(v/10)*10)}catch{}'
- 'var DnF=1;function DnA(){let f=DnP/100;DnF=f;Un.traffic.maxCars=Math.max(1,Math.round(DnB.m*f)),Un.traffic.streetCarsPerLane=Math.max(1,Math.round(DnB.s*f)),Un.riders.perDir=DnB.r.map(v=>Math.round(v*f)),Un.peds.sidewalkPerSide=DnB.w.map(v=>Math.round(v*f));let b=document.getElementById("dens");b&&(b.textContent="%s"+DnP+"%%")}DnA();'
+ # машин у 10 разів більше, ніж в оригіналі (100%% = ×10); велосипедисти й пішоходи — як були
+'var TrX=10,DnF=1;function DnA(){let f=DnP/100,fc=f*TrX;DnF=fc;Un.traffic.maxCars=Math.max(1,Math.round(DnB.m*fc)),Un.traffic.streetCarsPerLane=Math.max(1,Math.round(DnB.s*fc)),Un.riders.perDir=DnB.r.map(v=>Math.round(v*f)),Un.peds.sidewalkPerSide=DnB.w.map(v=>Math.round(v*f));let b=document.getElementById("dens");b&&(b.textContent="%s"+DnP+"%%")}DnA();'
  'var x1=r=>document.getElementById(r)'%TR)
 rep('window.__dbg=r}})();','window.__dbg=r}{let b=x1("dens");b&&b.addEventListener("click",()=>{DnP=DnP>=100?10:DnP+10;try{localStorage.setItem(DnK,String(DnP))}catch{}DnA(),K5()})}})();')
 rep('a+=this.rng.range(80,150))','a+=this.rng.range(80,150)/DnF)')

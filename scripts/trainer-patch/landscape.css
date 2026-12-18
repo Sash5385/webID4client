@@ -1,0 +1,40 @@
+/* Телефон горизонтально: сцена на весь екран, пульт — поверх сцени в нижніх кутах, центр вільний */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { position: relative; }
+  html #hud { grid-template-columns: auto 1fr auto !important; grid-template-areas: "spd next row" !important; padding-block: 4px !important; row-gap: 0 !important; column-gap: 10px !important; justify-items: stretch !important; text-align: left !important; }
+  html #speedBox { flex-direction: row !important; align-items: baseline !important; gap: 4px; min-width: 0 !important; }
+  html #speed { font-size: 26px !important; line-height: 1 !important; }
+  html #next { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; }
+  html #row .mini { height: 28px !important; }
+  html #faults { flex: 0 0 auto; }
+  html #pad { column-gap: 10px !important; position: absolute !important; left: 0; right: 0; bottom: 0; top: auto; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; pointer-events: none;
+    padding: 0 max(18px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+    display: grid !important; row-gap: 6px !important; align-items: stretch !important;
+    grid-template-columns: 72px 72px 1fr 72px 72px !important; grid-template-rows: 40px 40px 40px !important;
+    grid-template-areas: "sigL sigR . brake gas" "laneL laneR . brake gas" "turn turn . brake gas" !important; }
+  html #pad > * { pointer-events: auto; height: auto !important; min-height: 0 !important; grid-column: auto !important; grid-row: auto !important; margin: 0 !important; font-size: 12px !important; }
+  html #pad > .k { opacity: .92; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  html #sigL { grid-area: sigL !important; } html #sigR { grid-area: sigR !important; }
+  html #laneL { grid-area: laneL !important; } html #laneR { grid-area: laneR !important; }
+  html #turn { grid-area: turn !important; }
+  html #turnL { grid-area: turn !important; justify-self: start; width: calc(50% - 3px); }
+  html #turnR { grid-area: turn !important; justify-self: end; width: calc(50% - 3px); }
+  html #brake { grid-area: brake !important; } html #gas { grid-area: gas !important; }
+  html #clutch { grid-area: clutch !important; } html #gDn { grid-area: gDn !important; } html #gInd { grid-area: gInd !important; } html #gUp { grid-area: gUp !important; }
+  html #gear { grid-area: gear !important; } html #steerBox { grid-area: steer !important; align-self: end; justify-content: flex-start !important; }
+  /* механіка: передачі над педалями, зчеплення ліворуч від гальма */
+  html #pad.man:not(.park) { grid-template-columns: 72px 72px 1fr 60px 72px 72px !important; grid-template-rows: 36px 40px 40px 40px !important;
+    grid-template-areas: ". . . gDn gInd gUp" "sigL sigR . clutch brake gas" "laneL laneR . clutch brake gas" "turn turn . clutch brake gas" !important; }
+  /* маневри: кермо зліва, передача й педалі справа */
+  html #pad.park { grid-template-columns: auto 1fr 72px 72px !important; grid-template-rows: 36px 96px !important; grid-template-areas: "steer . gear gear" "steer . brake gas" !important; }
+  html #pad.park.man { grid-template-columns: auto 1fr 60px 72px 72px !important; grid-template-areas: "steer . gDn gInd gUp" "steer . clutch brake gas" !important; }
+  /* кнопки сцени — вгору, під дзеркала, щоб не перетинались із пультом */
+  html #cfg { top: 96px !important; bottom: auto !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; }
+  html #cam { top: 132px !important; bottom: auto !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; }
+  html #rt { top: 96px !important; bottom: auto !important; right: max(8px, env(safe-area-inset-right, 0px)) !important; }
+  html #absBadge { top: 132px !important; left: calc(max(8px, env(safe-area-inset-left, 0px)) + 150px) !important; }
+  html #cfgPanel { top: 132px !important; z-index: 3 !important; bottom: 8px !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; max-height: none !important; }
+  html #toast { top: 96px !important; width: min(52%, 420px) !important; font-size: 13px !important; padding: 8px 12px !important; }
+  /* низькі екрани (≤340 px): «Камера» — праворуч від «Налаштувань», щоб не лягала на пульт */
+  @media (max-height: 340px) { html #cam { top: 96px !important; left: calc(max(8px, env(safe-area-inset-left, 0px)) + 150px) !important; } html #absBadge { top: 132px !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; } }
+}
