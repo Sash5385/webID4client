@@ -41,6 +41,10 @@ rep('ue=[O1,0,G1,ie,0],Me=[C1,0,se,K1,0]','ue=[O1,y0_,G1,ie,0],Me=[C1,y0_,se,K1,
 # опори навісу — у вершинах, що не на проїжджій частині (обидві сторони граней, щоб не залежати від обходу)
 rep('let D1=rs.triangulateShape(X.map(Y1=>new L1(Y1.x,Y1.z)),[]);',
     'if(cv_&&X.length<=12)for(let p_ of X){if(q(p_.x,p_.z,.8,null))continue;let r_=.17,c_=[[p_.x-r_,p_.z-r_],[p_.x+r_,p_.z-r_],[p_.x+r_,p_.z+r_],[p_.x-r_,p_.z+r_]];for(let f_=0;f_<4;f_++){let a_=c_[f_],b_=c_[(f_+1)%4],nx_=b_[1]-a_[1],nz_=a_[0]-b_[0],l_=Math.hypot(nx_,nz_);nx_/=l_,nz_/=l_;let A_=[a_[0],0,a_[1]],B_=[b_[0],0,b_[1]],T_=[b_[0],y0_,b_[1]],Q_=[a_[0],y0_,a_[1]];for(let v_ of[A_,B_,T_,A_,T_,Q_,A_,T_,B_,A_,Q_,T_])h1.fac.vert(v_[0],v_[1],v_[2],nx_,0,nz_,0,.02,M1)}}let D1=rs.triangulateShape(X.map(Y1=>new L1(Y1.x,Y1.z)),[]);')
+# старий рушій (route7): щільність ×3 максимум — на ×10 AI таранить учня у заторі
+rep('this.cfg.traffic.streetCarsPerLane','Math.min(15,this.cfg.traffic.streetCarsPerLane)',2)
+# шум шин утричі тихіший
+rep('this.roadGain.gain.setTargetAtTime(n?Math.min(.3,a*.012*p):0,','this.roadGain.gain.setTargetAtTime(n?Math.min(.1,a*.004*p):0,')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
@@ -100,7 +104,7 @@ TR=esc("Трафік: ")
 rep('var x1=r=>document.getElementById(r)',
  'var DnK="traffic.density",DnB={m:Un.traffic.maxCars,s:Un.traffic.streetCarsPerLane,r:Un.riders.perDir.slice(),w:Un.peds.sidewalkPerSide.slice()},DnP=100;try{let v=+localStorage.getItem(DnK);v>=10&&v<=100&&(DnP=Math.round(v/10)*10)}catch{}'
  # машин у 10 разів більше, ніж в оригіналі (100%% = ×10); велосипедисти й пішоходи — як були
-'var TrX=10,DnF=1;function DnA(){let f=DnP/100,fc=f*TrX;DnF=fc;Un.traffic.maxCars=Math.max(1,Math.round(DnB.m*fc)),Un.traffic.streetCarsPerLane=Math.max(1,Math.round(DnB.s*fc)),Un.riders.perDir=DnB.r.map(v=>Math.round(v*f)),Un.peds.sidewalkPerSide=DnB.w.map(v=>Math.round(v*f));let b=document.getElementById("dens");b&&(b.textContent="%s"+DnP+"%%")}DnA();'
+'var TrX=10,DnF=1;function DnA(){let f=DnP/100,fc=f*TrX;DnF=fc;Un.traffic.maxCars=Math.max(1,Math.min(140,Math.round(DnB.m*fc))),Un.traffic.streetCarsPerLane=Math.max(1,Math.round(DnB.s*fc)),Un.riders.perDir=DnB.r.map(v=>Math.round(v*f)),Un.peds.sidewalkPerSide=DnB.w.map(v=>Math.round(v*f));typeof Hs<"u"&&Hs&&(Hs[0]=fc>1.5?175:210,Hs[1]=fc>1.5?240:360),typeof gg<"u"&&(gg=fc>1.5?300:470);let b=document.getElementById("dens");b&&(b.textContent="%s"+DnP+"%%")}DnA();'
  'var x1=r=>document.getElementById(r)'%TR)
 rep('window.__dbg=r}})();','window.__dbg=r}{let b=x1("dens");b&&b.addEventListener("click",()=>{DnP=DnP>=100?10:DnP+10;try{localStorage.setItem(DnK,String(DnP))}catch{}DnA(),K5()})}})();')
 rep('a+=this.rng.range(80,150))','a+=this.rng.range(80,150)/DnF)')
@@ -208,6 +212,22 @@ rep('if(!F&&cand.length&&Math.random()<.4)','if(!F&&cand.length&&Sit.off&&(Sit.o
 rep('if(rc.length&&Math.random()<.3)','if(rc.length&&Sit.reg&&(Sit.reg>1||Math.random()<.3))')
 rep('for(let t of r.faults){let n=document.createElement("li");n.textContent=`${g0(t.t)} \\u2014 ${t.message}${t.severity==="serious"?" (\\u0433\\u0440\\u0443\\u0431\\u0430)":""}`,e.appendChild(n)}',
  'ExSeen=new Set;for(let t of r.faults){let n=document.createElement("li");ExF(n,t),e.appendChild(n)}')
-rep('DnA(),K5()})}','DnA(),K5()})}SitUI();')
+rep('DnA(),K5()})}','DnA(),K5()})}DnA();SitUI();')
+# зона симуляції машин при густому трафіку: поява 175–240 м (поза видимістю ≤170 м), зникнення далі 300 м — щоб не гальмував телефон
+# ---- 11. Справжні ×10: знімаємо обмеження спавну (відстань між машинами, кількість спроб, бічні виїзди) ----
+rep('for(let l of this.cars)if(Math.hypot(l.x-a.x,l.z-a.z)<(l.kind==="car"?16:25))return!1','for(let l of this.cars)if(Math.hypot(l.x-a.x,l.z-a.z)<(l.kind==="car"?Math.max(7,16/Math.sqrt(Math.max(1,DnF))):25))return!1')
+rep('for(let n=0;n<6;n++){let s=this.rng.pick(this.streetEdges)','for(let n=0,N_=Math.round(6*Math.max(1,DnF));n<N_;n++){let s=this.rng.pick(this.streetEdges)')
+rep('this.sideT=this.rng.range(this.cfg.turners.sideSpawnInterval[0],this.cfg.turners.sideSpawnInterval[1])*.6','this.sideT=this.rng.range(this.cfg.turners.sideSpawnInterval[0],this.cfg.turners.sideSpawnInterval[1])*.6/Math.sqrt(Math.max(1,DnF))')
+# продуктивність при густому трафіку: машини позаду не можуть бути «лідером»; лідер перераховується через кадр (між кадрами — екстраполяція)
+rep('b=(a3+10)*(a3+10);for(let P of n){if(P.id===e.id)continue;let x=P.box.x-e.x,_=P.box.z-e.z;if(x*x+_*_>b)continue;','b=(a3+10)*(a3+10),fw_=DnF>1.5,sa_=Math.sin(e.a),ca_=Math.cos(e.a);for(let P of n){if(P.id===e.id)continue;let x=P.box.x-e.x,_=P.box.z-e.z;if(x*x+_*_>b||fw_&&x*sa_-_*ca_<-10)continue;')
+rep('step(e,t,n,s,i=[],a=null,o=()=>!1){var u;this.t=e,this.extra=i,this.playerStops=o,this.spawn(t,n);','step(e,t,n,s,i=[],a=null,o=()=>!1){var u;this.fr_=(this.fr_|0)+1,this.t=e,this.extra=i,this.playerStops=o,this.spawn(t,n);')
+rep('let g=this.leader(c,e,l,n,s),S=c.v-g.v','let g=DnF>1.5&&c.__lg&&(c.id+this.fr_)%2?(c.__lg.gap=Math.max(.1,c.__lg.gap-(c.v-c.__lg.v)*t),c.__lg):c.__lg=this.leader(c,e,l,n,s),S=c.v-g.v')
+# лише в новому (графовому) движку — друге входження; старий (маршрут 7) має іншу систему кутів
+_o='inLane(e,t,n,s,i,a){let o=e.legs[e.leg],l=null,d=1/0;for(let h of t){if(h.id===e.id||!a(h)||Math.abs(h.box.z-e.z)>i+20||Math.abs(h.box.x-e.x)>i+20)continue;'
+assert s.count(_o)==2
+_k=s.find(_o,s.find(_o)+1)
+s=s[:_k]+'inLane(e,t,n,s,i,a){let o=e.legs[e.leg],l=null,d=1/0,fw_=DnF>1.5,sa_=Math.sin(e.a),ca_=Math.cos(e.a),bk_=Math.min(0,s)-15;for(let h of t){if(h.id===e.id||!a(h)||Math.abs(h.box.z-e.z)>i+20||Math.abs(h.box.x-e.x)>i+20||fw_&&(h.box.x-e.x)*sa_-(h.box.z-e.z)*ca_<bk_)continue;'+s[_k+len(_o):]
+# рішення про перестроювання — через кадр (лише рішення; сам рух лишається щокадровим)
+rep('if(c.kind!=="car")continue;this.laneLogic(c,t,l,d);','if(c.kind!=="car")continue;(!(DnF>1.5)||(c.id+this.fr_)%2===0)&&this.laneLogic(c,DnF>1.5?2*t:t,l,d);')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
