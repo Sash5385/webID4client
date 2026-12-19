@@ -45,6 +45,21 @@ rep('let D1=rs.triangulateShape(X.map(Y1=>new L1(Y1.x,Y1.z)),[]);',
 rep('this.cfg.traffic.streetCarsPerLane','Math.min(15,this.cfg.traffic.streetCarsPerLane)',2)
 # шум шин утричі тихіший
 rep('this.roadGain.gain.setTargetAtTime(n?Math.min(.3,a*.012*p):0,','this.roadGain.gain.setTargetAtTime(n?Math.min(.1,a*.004*p):0,')
+# 12. розмітка не перетинає площу перехрестя (вісь вулиці проходить крізь полігон перехрестя)
+rep('for(let k of h.edgeList){if(!X1(k))continue;let Z=k1(k);if(k.data.centreOwner&&k.data.centreLine!=="none"){let X=k.data.median,e1=xe(k,X),n1=D3(k.length,e1);',
+ 'let JX_=k=>{let r=[],a=-1,N=Math.max(2,Math.ceil(k.length)),oth=h.edgeList.filter(e=>e!==k&&e.n>0&&e.kind!=="driveway"&&!k.next.includes(e)&&!k.prev.includes(e)),inn=p=>oth.some(e=>{let b=e.bbox;if(p.x<b[0]||p.x>b[2]||p.z<b[1]||p.z>b[3])return!1;let q=e.ref.project(p.x,p.z);if(q.s<0||q.s>e.length||q.d<-(e.data.median||0)-.4||q.d>e.n*e.W+.4)return!1;let da=Math.abs(r3(e.ref.pose(q.s).a-p.a));return da>.5&&da<2.64});for(let i=0;i<=N;i++){let s=i*k.length/N,o=inn(h.pose(k,s,k.n*k.W/2));o&&a<0&&(a=Math.max(0,s-.5)),(!o||i===N)&&a>=0&&(r.push([a,Math.min(k.length,s+.5)]),a=-1)}return r},JS_=(iv,jx)=>jx.length?iv.flatMap(([a,b])=>D3(b-a,jx.map(([c,d])=>[c-a,d-a])).map(([c,d])=>[c+a,d+a])):iv;'
+ 'for(let k of h.edgeList){if(!X1(k))continue;let JX=JX_(k),Z=JS_(k1(k),JX);if(k.data.centreOwner&&k.data.centreLine!=="none"){let X=k.data.median,e1=xe(k,X),n1=JS_(D3(k.length,e1),JX);e1=JS_(e1,JX);')
+rep('if(Z.some(([h1,g1])=>n1+3>h1-.5&&n1<g1+.5))continue;let J=c1(k,n1,e1)','if(Z.some(([h1,g1])=>n1+3>h1-.5&&n1<g1+.5)||JX.some(([h1,g1])=>n1+3>h1&&n1<g1))continue;let J=c1(k,n1,e1)')
+rep('for(let[X,e1]of D3(k.length,Y))x4(R,k.ref.slice(X,e1),k.n*k.W-.2,Ge,_e,Z1.mark)','for(let[X,e1]of D3(k.length,Y.concat(JX)))x4(R,k.ref.slice(X,e1),k.n*k.W-.2,Ge,_e,Z1.mark)')
+# 13. плавні повороти: згладжені траєкторії зʼєднувачів, курс AI-авто — по хорді між осями
+rep('var Va=r=>new W3(','function SmP(p){if(!p||p.length<3)return p;let q=[p[0]],acc=0,st=.5;for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;let t=st-acc;for(;t<L;t+=st)q.push([a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L]);acc=L-(t-st)}let e=p[p.length-1],z=q[q.length-1];Math.hypot(e[0]-z[0],e[1]-z[1])<.2&&q.length>2&&q.pop(),q.push([e[0],e[1]]);if(q.length<7)return p;for(let k=0;k<8;k++){let r=q.map(v=>v.slice());for(let i=2;i<q.length-2;i++)r[i]=[.25*q[i-1][0]+.5*q[i][0]+.25*q[i+1][0],.25*q[i-1][1]+.5*q[i][1]+.25*q[i+1][1]];q=r}return q}'
+ 'function FiL(P,T){if(P.length<3)return P;let o=[P[0]];for(let i=1;i<P.length-1;i++){let a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);if(l1<.1||l2<.1){o.push(b);continue}let u1=[(b[0]-a[0])/l1,(b[1]-a[1])/l1],u2=[(c[0]-b[0])/l2,(c[1]-b[1])/l2],cs=u1[0]*u2[0]+u1[1]*u2[1];if(cs>.998){o.push(b);continue}let t=Math.min(T,.45*l1,.45*l2),A=[b[0]-u1[0]*t,b[1]-u1[1]*t],B=[b[0]+u2[0]*t,b[1]+u2[1]*t],N=Math.max(3,Math.ceil(Math.acos(Math.max(-1,Math.min(1,cs)))*57/8));for(let j=0;j<=N;j++){let w=j/N,m=1-w;o.push([m*m*A[0]+2*m*w*b[0]+w*w*B[0],m*m*A[1]+2*m*w*b[1]+w*w*B[1]])}}return o.push(P[P.length-1]),o}'
+ 'function PA_(c,d){let L=c.legs,i=c.leg,s=c.s+d;for(;s>L[i].path.length&&i<L.length-1;)s-=L[i].path.length,i++;for(;s<0&&i>0;)i--,s+=L[i].path.length;return L[i].path.pose(s)}'
+ 'var Va=r=>new W3(')
+rep('for(let h of e.connectors){let f=Va(h.path)','for(let h of e.connectors){h.__sm||(h.path=SmP(h.path),h.__sm=1);let f=Va(h.path)')
+rep('let U=T.path.pose(c.s),z=Math.sin(U.a),E=-Math.cos(U.a);c.x=U.x-E*c.off,c.z=U.z+z*c.off,c.a=U.a+M','let U=T.path.pose(c.s),z=Math.sin(U.a),E=-Math.cos(U.a);c.x=U.x-E*c.off,c.z=U.z+z*c.off;{let F_=PA_(c,1.3),R_=PA_(c,-1.3),dx=F_.x-R_.x,dz=F_.z-R_.z;c.a=(dx*dx+dz*dz>.5?sg(dx,dz):U.a)+M}')
+# краї другорядних вулиць — скруглення зламів
+rep('return k;let Z=k.pts.map(Y=>[Y[0],Y[1]]);','return k;let Z=FiL(k.pts.map(Y=>[Y[0],Y[1]]),Math.max(3,(k.width||6)*1.2));')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
