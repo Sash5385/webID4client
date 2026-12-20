@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { RAD } from '../../radius.js'
 import { MetalIcon } from '../../MetalIcon'
-import { pushSupportState, requestNotificationPermission } from '../../firebase/push'
+import { pushSupportState, requestNotificationPermission, isIOS } from '../../firebase/push'
 
 // Банер «Увімкнути сповіщення» у кабінеті.
 // iOS дозволяє запит дозволу лише з натискання кнопки (автозапит після входу ігнорує),
 // а у звичайному Safari Web Push немає взагалі — лише з іконки на початковому екрані.
+// Показується і на першій сторінці (до входу): дозвіл дається одразу, а токен
+// зберігається після входу (App.jsx → requestNotificationPermission при onAuthStateChanged).
 const SNOOZE_KEY = 'id4_push_banner_snooze'
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -27,8 +29,11 @@ export default function PushBanner({ user }) {
     return () => { if (st) st.onchange = null }
   }, [])
 
-  if (!user || hidden) return null
-  if (state !== 'default' && state !== 'ios-browser') return null
+  if (hidden) return null
+  // iPhone з іконки, але без Push API — iOS старіша за 16.4
+  const oldIos = state === 'unsupported' && isIOS()
+  const denied = state === 'denied'
+  if (state !== 'default' && state !== 'ios-browser' && !oldIos && !denied) return null
 
   const later = (e) => {
     e.stopPropagation()
@@ -40,12 +45,19 @@ export default function PushBanner({ user }) {
     if (state !== 'default' || busy) return
     setBusy(true)
     // Без await перед викликом — запит дозволу має піти в тому ж натисканні (вимога iOS)
-    requestNotificationPermission(user.uid, { interactive: true })
+    // Без uid (до входу) — лише дозвіл; токен збережеться після входу
+    requestNotificationPermission(user?.uid, { interactive: true })
       .catch(() => null)
       .finally(() => { setBusy(false); setState(pushSupportState()) })
   }
 
-  const ios = state === 'ios-browser'
+  const ios = state === 'ios-browser' || oldIos || denied
+  const title = oldIos ? 'Сповіщення недоступні' : denied ? 'Сповіщення вимкнені'
+    : state === 'ios-browser' ? 'Сповіщення на iPhone' : 'Увімкніть сповіщення'
+  const text = oldIos ? 'Потрібна iOS 16.4 або новіша — оновіть iPhone'
+    : denied ? (isIOS() ? 'Увімкніть: Параметри → Сповіщення → ID4Drive' : 'Дозвольте сповіщення в налаштуваннях сайту в браузері')
+    : state === 'ios-browser' ? 'Натисніть «Поділитися» → «На початковий екран» і відкрийте ID4Drive з іконки'
+    : 'Нагадування про уроки й вільні слоти'
   return (
     <div onClick={enable} data-testid="push-banner"
       style={{
@@ -56,14 +68,8 @@ export default function PushBanner({ user }) {
       }}>
       <MetalIcon name="bell" size={26}/>
       <div style={{flex:1}}>
-        <div style={{fontSize:13, fontWeight:800, color:'var(--text)'}}>
-          {ios ? 'Сповіщення на iPhone' : 'Увімкніть сповіщення'}
-        </div>
-        <div style={{fontSize:11, color:'var(--dim)', marginTop:2}}>
-          {ios
-            ? 'Натисніть «Поділитися» → «На початковий екран» і відкрийте ID4Drive з іконки'
-            : 'Нагадування про уроки й вільні слоти'}
-        </div>
+        <div style={{fontSize:13, fontWeight:800, color:'var(--text)'}}>{title}</div>
+        <div style={{fontSize:11, color:'var(--dim)', marginTop:2}}>{text}</div>
       </div>
       {!ios && (
         <div data-testid="push-enable" style={{fontSize:11, fontWeight:700, color:'var(--gold, #eab308)'}}>
