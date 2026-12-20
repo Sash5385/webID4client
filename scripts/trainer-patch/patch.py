@@ -60,6 +60,10 @@ rep('for(let h of e.connectors){let f=Va(h.path)','for(let h of e.connectors){h.
 rep('let U=T.path.pose(c.s),z=Math.sin(U.a),E=-Math.cos(U.a);c.x=U.x-E*c.off,c.z=U.z+z*c.off,c.a=U.a+M','let U=T.path.pose(c.s),z=Math.sin(U.a),E=-Math.cos(U.a);c.x=U.x-E*c.off,c.z=U.z+z*c.off;{let F_=PA_(c,1.3),R_=PA_(c,-1.3),dx=F_.x-R_.x,dz=F_.z-R_.z;c.a=(dx*dx+dz*dz>.5?sg(dx,dz):U.a)+M}')
 # краї другорядних вулиць — скруглення зламів
 rep('return k;let Z=k.pts.map(Y=>[Y[0],Y[1]]);','return k;let Z=FiL(k.pts.map(Y=>[Y[0],Y[1]]),Math.max(3,(k.width||6)*1.2));')
+# 14. бордюрні заокруглення на гострих примиканнях: радіус зменшується, а не пропускається
+rep('let _1=5.5/Math.tan(g1/2);if(_1>14)return!1;','let rr_=Math.min(5.5,14*Math.tan(g1/2));if(rr_<1.5)return!1;let _1=rr_/Math.tan(g1/2);')
+rep('ae=5.5/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae','ae=rr_/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae')
+rep('Ae.push({x:oe.x+Math.cos(W2)*5.5,z:oe.z+Math.sin(W2)*5.5})','Ae.push({x:oe.x+Math.cos(W2)*rr_,z:oe.z+Math.sin(W2)*rr_})')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
