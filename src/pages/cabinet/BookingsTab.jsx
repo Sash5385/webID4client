@@ -402,22 +402,6 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     'already-paid': 'Урок уже оплачено',
     'not-required': 'Для цього уроку онлайн-оплата не потрібна',
   }
-  // Пакети уроків: залишок годин і купівля (ціни задає інструктор: admin_settings/payments/packages)
-  const [packages, setPackages] = useState({})
-  useEffect(() => (user?.uid ? subscribeLessonPackages(user.uid, setPackages) : undefined), [user?.uid])
-  const hoursLeft = Object.values(packages).filter(p => p?.status === 'active').reduce((sum, p) => sum + (Number(p.hoursLeft) || 0), 0)
-  const packageOffers = Object.entries(adminSettings.payments?.packages || {})
-    .map(([id, v]) => ({ id, hours: Number((/^h(\d+)$/.exec(id) || [])[1]) || 0, price: Math.round(Number(v?.price) || 0) }))
-    .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
-    .sort((a, b) => a.hours - b.hours)
-  const [buyingPkg, setBuyingPkg] = useState(null)
-  const buyPackage = async (o) => {
-    if (buyingPkg) return
-    setBuyingPkg(o.id)
-    try { window.location.assign(await requestLessonPayment({ packageId: o.id })) }
-    catch { showToast('Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setBuyingPkg(null) }
-  }
-
   const doPay = async (b) => {
     if (payingId) return
     setPayingId(b.id)
@@ -439,6 +423,23 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   }, [])
 
   const changeWindowHours = adminSettings.minChangeHours ?? 24
+
+  // Пакети уроків: залишок годин і купівля (ціни задає інструктор: admin_settings/payments/packages)
+  const [packages, setPackages] = useState({})
+  useEffect(() => (user?.uid ? subscribeLessonPackages(user.uid, setPackages) : undefined), [user?.uid])
+  const hoursLeft = Object.values(packages).filter(p => p?.status === 'active').reduce((sum, p) => sum + (Number(p.hoursLeft) || 0), 0)
+  const packageOffers = Object.entries(adminSettings.payments?.packages || {})
+    .map(([id, v]) => ({ id, hours: Number((/^h(\d+)$/.exec(id) || [])[1]) || 0, price: Math.round(Number(v?.price) || 0) }))
+    .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
+    .sort((a, b) => a.hours - b.hours)
+  const [buyingPkg, setBuyingPkg] = useState(null)
+  const buyPackage = async (o) => {
+    if (buyingPkg) return
+    setBuyingPkg(o.id)
+    try { window.location.assign(await requestLessonPayment({ packageId: o.id })) }
+    catch { showToast('Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setBuyingPkg(null) }
+  }
+
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type })
