@@ -7,7 +7,12 @@ on:
   push:
     branches:
       - preview
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Назва каналу превʼю (щоб не затерти інше превʼю)'
+        type: string
+        default: 'client-preview'
 
 jobs:
   e2e:
@@ -44,7 +49,7 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: client-preview  # окремий канал — не перетирає превʼю адмінки
+          channelId: ${{ inputs.channel || 'client-preview' }}  # окремий канал — не перетирає превʼю адмінки
           expires: 7d
           projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
 

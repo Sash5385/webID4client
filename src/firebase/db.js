@@ -677,6 +677,22 @@ export async function getCalendarState(uid) {
     return { token: t.exists() ? t.val() : null, fetchedAt: f.exists() ? f.val() : null }
   } catch { return { token: null, fetchedAt: null } }
 }
+// ─── ОНЛАЙН-ОПЛАТА УРОКУ (Monobank) ───
+// Функція createLessonInvoice (/api/lesson-pay) створює рахунок і повертає посилання на сторінку оплати банку.
+// Помилки сервера: too-early, deadline-passed, already-paid, not-required, bank.
+export async function requestLessonPayment(bookingId) {
+  const u = auth.currentUser
+  if (!u) throw new Error('no-auth')
+  const r = await fetch('/api/lesson-pay', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+    body: JSON.stringify({ bookingId }),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || !j.pageUrl) throw new Error(j.error || 'pay')
+  return j.pageUrl
+}
+
 export async function requestCalendarToken(reset = false) {
   const u = auth.currentUser
   if (!u) throw new Error('no-auth')

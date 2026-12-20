@@ -6,7 +6,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -381,6 +381,34 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [upcoming])
 
+  // Онлайн-оплата уроку: ?pay=<id> — прокрутити до запису з кнопкою «Оплатити»; ?paid=<id> — повернення зі сторінки банку
+  const [payingId, setPayingId] = useState(null)
+  useEffect(() => {
+    const qs = new URLSearchParams(window.location.search)
+    const id = qs.get('pay') || qs.get('paid')
+    if (!id || !upcoming.some(b => b.id === id)) return
+    const el = document.getElementById(`bk-${id}`)
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [upcoming])
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).get('paid')) return
+    setToast({ msg: 'Дякуємо! Статус оплати оновиться за хвилину', type: 'success' })
+    const t = setTimeout(() => setToast(null), 3200)
+    return () => clearTimeout(t)
+  }, [])
+  const PAY_ERR = {
+    'too-early': 'Оплата відкриється за добу до уроку',
+    'deadline-passed': 'Час на оплату минув',
+    'already-paid': 'Урок уже оплачено',
+    'not-required': 'Для цього уроку онлайн-оплата не потрібна',
+  }
+  const doPay = async (b) => {
+    if (payingId) return
+    setPayingId(b.id)
+    try { window.location.assign(await requestLessonPayment(b.id)) }
+    catch (e) { showToast(PAY_ERR[e.message] || 'Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setPayingId(null) }
+  }
+
   const doConfirm = async (b) => {
     if (confirmingId) return
     setConfirmingId(b.id)
@@ -417,7 +445,9 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     setCancelConfirmId(null)
     try {
       await cancelBooking(user.uid, booking.id)
-      showToast(`Урок ${booking.date} о ${booking.time} скасовано`)
+      showToast(booking.payment?.status === 'paid'
+        ? `Урок ${booking.date} о ${booking.time} скасовано. Щодо повернення оплати інструктор зв'яжеться з вами`
+        : `Урок ${booking.date} о ${booking.time} скасовано`)
     } catch (e) {
       showToast('Помилка: ' + e.message, 'error')
     }
@@ -497,6 +527,29 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               <span style={{display:'inline-flex',alignItems:'center',gap:5}}><MetalIcon name="edit" size={16}/>Залишити відгук</span>
             </button>
           ))}
+          {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
+          {!isPast && b.status !== 'cancelled' && b.payment?.status === 'awaiting' && (
+            <div style={{marginTop:6}}>
+              <button data-testid={`pay-${b.id}`} disabled={payingId === b.id} onClick={() => doPay(b)}
+                style={{maxWidth:'100%',boxSizing:'border-box',textAlign:'left',lineHeight:1.25,padding:'9px 12px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.6)',background:'rgba(251,191,36,0.16)',color:'var(--text)',fontWeight:800,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>
+                💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment.amount || ''} ₴`}
+              </button>
+              {b.payment.deadlineAt && (
+                <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
+                  Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується
+                </div>
+              )}
+            </div>
+          )}
+          {b.payment?.status === 'paid' && (
+            <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>💳 Оплачено{b.payment.paidAmount ? ` ${b.payment.paidAmount} ₴` : ''}</div>
+          )}
+          {b.payment?.status === 'refunded' && (
+            <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>↩️ Кошти повернено</div>
+          )}
+          {b.status === 'cancelled' && b.cancelledBy === 'payment_timeout' && (
+            <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>Скасовано: оплата не надійшла вчасно</div>
+          )}
           {/* Підтвердження присутності — за 48 год до уроку (нагадування за 24 і 2 год ведуть сюди) */}
           {!isPast && b.status !== 'cancelled' && !b.studentConfirmed && hoursUntilLesson(b) > 0 && hoursUntilLesson(b) <= 48 && (
             <button data-testid={`confirm-${b.id}`} disabled={confirmingId === b.id} onClick={() => doConfirm(b)}
