@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const LAT = 50.454;
 const LON = 30.386;
-const CACHE_KEY = "weather7d:v1";
+const CACHE_KEY = "weather7d:v2";
 const TTL_MS = 60 * 60 * 1000;
 const URL = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
   + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
@@ -13,19 +13,19 @@ const URL = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${
 
 // Коди WMO → іконка і коротка назва
 export function weatherInfo(code) {
-  if (code == null) return { icon: "", label: "" };
-  if (code === 0) return { icon: "☀️", label: "ясно" };
-  if (code <= 2) return { icon: "🌤️", label: "мінлива хмарність" };
-  if (code === 3) return { icon: "☁️", label: "хмарно" };
-  if (code === 45 || code === 48) return { icon: "🌫️", label: "туман" };
-  if (code >= 51 && code <= 55) return { icon: "🌦️", label: "мряка" };
-  if (code === 56 || code === 57 || code === 66 || code === 67) return { icon: "🧊", label: "ожеледь" };
-  if (code >= 61 && code <= 65) return { icon: "🌧️", label: "дощ" };
-  if (code >= 71 && code <= 77) return { icon: "🌨️", label: "сніг" };
-  if (code >= 80 && code <= 82) return { icon: "🌧️", label: "злива" };
-  if (code === 85 || code === 86) return { icon: "🌨️", label: "снігопад" };
-  if (code >= 95) return { icon: "⛈️", label: "гроза" };
-  return { icon: "☁️", label: "" };
+  if (code == null) return { icon: "", kind: "", label: "" };
+  if (code === 0) return { icon: "☀️", kind: "sun", label: "ясно" };
+  if (code <= 2) return { icon: "🌤️", kind: "partly", label: "мінлива хмарність" };
+  if (code === 3) return { icon: "☁️", kind: "cloud", label: "хмарно" };
+  if (code === 45 || code === 48) return { icon: "🌫️", kind: "fog", label: "туман" };
+  if (code >= 51 && code <= 55) return { icon: "🌦️", kind: "rain", label: "мряка" };
+  if (code === 56 || code === 57 || code === 66 || code === 67) return { icon: "🧊", kind: "ice", label: "ожеледь" };
+  if (code >= 61 && code <= 65) return { icon: "🌧️", kind: "rain", label: "дощ" };
+  if (code >= 71 && code <= 77) return { icon: "🌨️", kind: "snow", label: "сніг" };
+  if (code >= 80 && code <= 82) return { icon: "🌧️", kind: "rain", label: "злива" };
+  if (code === 85 || code === 86) return { icon: "🌨️", kind: "snow", label: "снігопад" };
+  if (code >= 95) return { icon: "⛈️", kind: "storm", label: "гроза" };
+  return { icon: "☁️", kind: "cloud", label: "" };
 }
 
 const fmtT = (t) => {
@@ -46,6 +46,7 @@ function parse(data) {
     out[date] = {
       code,
       icon: info.icon,
+      kind: info.kind,
       label: info.label,
       max: Math.round(max),
       min: Math.round(min),

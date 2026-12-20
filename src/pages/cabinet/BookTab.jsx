@@ -11,6 +11,7 @@ import { getInitials, pluralize } from '../../utils/format'
 import { useToast } from '../../hooks/useToast'
 import { useCalendarSync, takeCalHint } from '../../hooks/useCalendarSync'
 import { useWeekWeather } from '../../utils/weather'
+import { WeatherIcon } from '../../utils/weatherIcon'
 import './BookTab.css'
 
 const FALLBACK_SERVICES = [
@@ -832,7 +833,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
           <div ref={timeSectionRef} className="section-title" style={{color:'var(--text)', fontSize:13, textAlign:'center'}}>
             2. Час ({selectedDate.toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long' })})
             {weather[formatDateYMD(selectedDate)] && (
-              <span data-testid="book-weather" style={{fontWeight:600,color:'var(--dim)'}}> · {weather[formatDateYMD(selectedDate)].icon} {weather[formatDateYMD(selectedDate)].rangeText}</span>
+              <span data-testid="book-weather" style={{fontWeight:600,color:'var(--dim)'}}> · <WeatherIcon kind={weather[formatDateYMD(selectedDate)].kind} size={13}/> {weather[formatDateYMD(selectedDate)].rangeText}</span>
             )}
           </div>
           {loading ? (

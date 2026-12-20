@@ -11,6 +11,7 @@ import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isP
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
 import { useWeekWeather } from '../../utils/weather'
+import { WeatherIcon } from '../../utils/weatherIcon'
 import './BookingsTab.css'
 import './BookTab.css'
 
@@ -673,7 +674,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 <div style={{fontSize:12,color:'var(--dim)',marginBottom: weather[next.date] ? 4 : 12}}>{next.durationHours || 1} год · Верховинна, 44</div>
                 {weather[next.date] && (
                   <div data-testid="next-weather" style={{fontSize:12,color:'var(--dim)',marginBottom:12}}>
-                    {weather[next.date].icon} {weather[next.date].label ? `${weather[next.date].label}, ` : ''}{weather[next.date].rangeText}
+                    <WeatherIcon kind={weather[next.date].kind} size={14}/> {weather[next.date].label ? `${weather[next.date].label}, ` : ''}{weather[next.date].rangeText}
                   </div>
                 )}
                 {next.status !== 'cancelled' && isFinite(hrs) && hrs <= 3 && (
