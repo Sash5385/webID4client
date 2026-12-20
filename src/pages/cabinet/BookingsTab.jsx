@@ -6,7 +6,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, sendStudentMessage } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, sendStudentMessage } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -393,6 +393,8 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const [confirmingId, setConfirmingId] = useState(null) // запис, присутність на якому саме підтверджується
   const [lateSent, setLateSent] = useState(null) // { id, min } — кому і на скільки вже повідомили про запізнення
   const [lateSending, setLateSending] = useState(false)
+  const [ratingDraft, setRatingDraft] = useState(null) // { id, text } — коментар до оцінки уроку, що редагується
+  const [ratingSaving, setRatingSaving] = useState(false)
   const [gReviewHidden, setGReviewHidden] = useState(() => googleReviewHidden(user?.uid))
   const weather = useWeekWeather()
 
@@ -521,15 +523,56 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             </div>
           )}
           {isPast && b.status === 'confirmed' && (
-            <div style={{marginTop:6,display:'flex',alignItems:'center',gap:4}}>
-              <span style={{fontSize:11,color:'var(--dim)',marginRight:2}}>Оцінка:</span>
+            <div style={{marginTop:6,display:'flex',alignItems:'center',gap:4,flexWrap:'wrap'}}>
+              <span style={{fontSize:11,color:'var(--dim)',marginRight:2}}>Оцінка уроку:</span>
               {[1,2,3,4,5].map(star => (
-                <span key={star} role="button" aria-label={`Оцінка ${star} з 5`}
-                  onClick={() => rateBooking(user.uid, b.id, star).catch(() => showToast('Не вдалося зберегти оцінку', 'error'))}
+                <span key={star} role="button" aria-label={`Оцінка ${star} з 5`} data-testid={`rate-${b.id}-${star}`}
+                  onClick={() => {
+                    rateBooking(user.uid, b.id, star).catch(() => showToast('Не вдалося зберегти оцінку', 'error'))
+                    // Після першої оцінки одразу пропонуємо коментар
+                    if (!b.rating && !b.ratingComment) setRatingDraft({ id: b.id, text: '' })
+                  }}
                   style={{fontSize:22,cursor:'pointer',lineHeight:1,padding:'4px 2px',minWidth:32,minHeight:32,display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',
                     color:(b.rating || 0) >= star ? '#fbbf24' : 'rgba(127,127,127,0.35)',transition:'color 0.15s'}}>★</span>
               ))}
             </div>
+          )}
+          {isPast && b.status === 'confirmed' && (b.rating >= 1 || b.ratingComment) && (
+            ratingDraft?.id === b.id ? (
+              <div data-testid={`rating-comment-${b.id}`} style={{marginTop:6}}>
+                <textarea value={ratingDraft.text} maxLength={500} rows={2} autoFocus
+                  onChange={e => setRatingDraft({ id: b.id, text: e.target.value })}
+                  placeholder="Що сподобалось, а що ні? Бачить лише інструктор"
+                  style={{width:'100%',boxSizing:'border-box',resize:'none',borderRadius:RAD.sm,padding:8,fontSize:16,fontFamily:'inherit',
+                    background:'rgba(0,0,0,0.2)',color:'var(--text)',border:'1px solid rgba(255,255,255,0.14)',outline:'none'}}/>
+                <div style={{display:'flex',gap:8,marginTop:6}}>
+                  <button data-testid={`rating-comment-save-${b.id}`} disabled={ratingSaving}
+                    onClick={async () => {
+                      setRatingSaving(true)
+                      try { await saveRatingComment(user.uid, b.id, ratingDraft.text); setRatingDraft(null); showToast('Дякуємо! Інструктор побачить') }
+                      catch { showToast('Не вдалося зберегти', 'error') }
+                      finally { setRatingSaving(false) }
+                    }}
+                    style={{padding:'7px 14px',borderRadius:RAD.sm,border:'none',background:'linear-gradient(145deg,#fbbf24,#d97706)',color:'#1f1300',fontSize:12,fontWeight:800,fontFamily:'inherit',cursor:'pointer'}}>
+                    {ratingSaving ? 'Зберігаю…' : 'Зберегти'}
+                  </button>
+                  <button onClick={() => setRatingDraft(null)}
+                    style={{padding:'7px 12px',borderRadius:RAD.sm,border:'1px solid rgba(255,255,255,0.12)',background:'transparent',color:'var(--dim)',fontSize:12,fontWeight:700,fontFamily:'inherit',cursor:'pointer'}}>
+                    Пізніше
+                  </button>
+                </div>
+              </div>
+            ) : b.ratingComment ? (
+              <div style={{marginTop:4,fontSize:11,color:'var(--dim)',lineHeight:1.45,wordBreak:'break-word'}}>
+                Ваш коментар (бачить лише інструктор): {b.ratingComment}{' '}
+                <span role="button" onClick={() => setRatingDraft({ id: b.id, text: b.ratingComment })} style={{color:'var(--text)',fontWeight:700,cursor:'pointer'}}>Змінити</span>
+              </div>
+            ) : (
+              <button data-testid={`rating-comment-add-${b.id}`} onClick={() => setRatingDraft({ id: b.id, text: '' })}
+                style={{marginTop:4,padding:0,border:'none',background:'none',color:'var(--dim)',fontSize:11,fontWeight:700,fontFamily:'inherit',cursor:'pointer',textDecoration:'underline'}}>
+                + Коментар до оцінки (бачить лише інструктор)
+              </button>
+            )
           )}
           {isPast && b.status === 'confirmed' && (b.reviewed ? (
             <div className="booking-meta" style={{ marginTop: 6 }}>

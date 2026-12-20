@@ -203,6 +203,12 @@ export async function rateBooking(uid, bookingId, rating) {
   await update(ref(db, `bookings/${uid}/${bookingId}`), { rating })
 }
 
+// Коментар до оцінки уроку — бачить лише інструктор (не публікується на сайті)
+export async function saveRatingComment(uid, bookingId, text) {
+  const t = (text || '').trim().slice(0, 500)
+  await update(ref(db, `bookings/${uid}/${bookingId}`), { ratingComment: t || null })
+}
+
 export async function saveStudentNote(uid, bookingId, note) {
   await update(ref(db, `bookings/${uid}/${bookingId}`), { studentNote: note || null })
 }
