@@ -669,14 +669,17 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                   <div style={{fontSize:11,color:'var(--dim)',fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Наступний урок</div>
                   {countdown && <div style={{fontSize:11,fontWeight:800,padding:'3px 9px',borderRadius:RAD.sm,color:'#6b9bff',background:'rgba(107,155,255,0.12)'}}>{countdown}</div>}
                 </div>
-                <div style={{fontSize:28,fontWeight:900,color:'var(--text)',lineHeight:1}}>{next.time}</div>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
+                  <div style={{fontSize:28,fontWeight:900,color:'var(--text)',lineHeight:1}}>{next.time}</div>
+                  {weather[next.date] && (
+                    <div data-testid="next-weather" style={{display:'flex',alignItems:'center',gap:6,fontSize:13,fontWeight:700,color:'var(--text)',minWidth:0}}>
+                      <WeatherIcon kind={weather[next.date].kind} size={22}/>
+                      <span style={{whiteSpace:'nowrap'}}>{weather[next.date].rangeText}</span>
+                    </div>
+                  )}
+                </div>
                 <div style={{fontSize:14,fontWeight:700,color:'var(--text)',margin:'4px 0 2px'}}>{d.getDate()} {getMonthShort(d.getMonth())}{next.serviceName ? ` · ${next.serviceName}` : ''}</div>
-                <div style={{fontSize:12,color:'var(--dim)',marginBottom: weather[next.date] ? 4 : 12}}>{next.durationHours || 1} год · Верховинна, 44</div>
-                {weather[next.date] && (
-                  <div data-testid="next-weather" style={{fontSize:12,color:'var(--dim)',marginBottom:12}}>
-                    <WeatherIcon kind={weather[next.date].kind} size={14}/> {weather[next.date].label ? `${weather[next.date].label}, ` : ''}{weather[next.date].rangeText}
-                  </div>
-                )}
+                <div style={{fontSize:12,color:'var(--dim)',marginBottom:12}}>{next.durationHours || 1} год · Верховинна, 44</div>
                 {next.status !== 'cancelled' && isFinite(hrs) && hrs <= 3 && (
                   <div data-testid="late-row" style={{marginBottom:12}}>
                     <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
