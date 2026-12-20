@@ -6,7 +6,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment, subscribeLessonPackages } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -402,6 +402,22 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     'already-paid': 'Урок уже оплачено',
     'not-required': 'Для цього уроку онлайн-оплата не потрібна',
   }
+  // Пакети уроків: залишок годин і купівля (ціни задає інструктор: admin_settings/payments/packages)
+  const [packages, setPackages] = useState({})
+  useEffect(() => (user?.uid ? subscribeLessonPackages(user.uid, setPackages) : undefined), [user?.uid])
+  const hoursLeft = Object.values(packages).filter(p => p?.status === 'active').reduce((sum, p) => sum + (Number(p.hoursLeft) || 0), 0)
+  const packageOffers = Object.entries(adminSettings.payments?.packages || {})
+    .map(([id, v]) => ({ id, hours: Number((/^h(\d+)$/.exec(id) || [])[1]) || 0, price: Math.round(Number(v?.price) || 0) }))
+    .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
+    .sort((a, b) => a.hours - b.hours)
+  const [buyingPkg, setBuyingPkg] = useState(null)
+  const buyPackage = async (o) => {
+    if (buyingPkg) return
+    setBuyingPkg(o.id)
+    try { window.location.assign(await requestLessonPayment({ packageId: o.id })) }
+    catch { showToast('Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setBuyingPkg(null) }
+  }
+
   const doPay = async (b) => {
     if (payingId) return
     setPayingId(b.id)
@@ -542,7 +558,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             </div>
           )}
           {b.payment?.status === 'paid' && (
-            <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>💳 Оплачено{b.payment.paidAmount ? ` ${b.payment.paidAmount} ₴` : ''}</div>
+            <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>💳 Оплачено{b.payment.method === 'package' ? ' з пакета' : b.payment.paidAmount ? ` ${b.payment.paidAmount} ₴` : ''}</div>
           )}
           {b.payment?.status === 'refunded' && (
             <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>↩️ Кошти повернено</div>
@@ -656,8 +672,29 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     return <div style={{textAlign:'center', padding:'60px'}}><div className="spinner" style={{margin:'0 auto'}}></div></div>
   }
 
+  const packagesOn = adminSettings.payments?.enabled === true && (packageOffers.length > 0 || hoursLeft > 0)
+
   return (
     <div className="fade-up">
+      {packagesOn && (
+        <div data-testid="packages-card" style={{marginBottom:12,padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)'}}>
+          <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+            <span style={{fontSize:14,fontWeight:800,color:'var(--text)'}}>Пакет уроків</span>
+            <span data-testid="packages-left" style={{fontSize:13,fontWeight:800,color:hoursLeft > 0 ? '#4caf50' : 'var(--dim)'}}>Залишок: {Math.round(hoursLeft * 100) / 100} год</span>
+          </div>
+          {hoursLeft > 0 && <div style={{fontSize:11,color:'var(--dim)',marginTop:3}}>Уроки оплачуються з пакета автоматично за добу до початку</div>}
+          {packageOffers.length > 0 && (
+            <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+              {packageOffers.map(o => (
+                <button key={o.id} data-testid={`buy-${o.id}`} disabled={!!buyingPkg} onClick={() => buyPackage(o)}
+                  style={{padding:'8px 10px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.55)',background:'rgba(251,191,36,0.14)',color:'var(--text)',fontFamily:'inherit',fontSize:12,fontWeight:800,cursor:'pointer',lineHeight:1.2,textAlign:'left'}}>
+                  {buyingPkg === o.id ? 'Відкриваю…' : <>{o.hours} год<br/><span style={{fontWeight:700,color:'var(--gold)'}}>{o.price} ₴</span></>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {upcoming.length === 0 && completed.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-emoji"><MetalIcon name="calendar" size={56}/></div>
