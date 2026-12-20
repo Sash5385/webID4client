@@ -30,6 +30,8 @@ function readVersion() {
 // whose service worker is serving a stale index.html can detect a new deploy,
 // tear down the SW + caches, and reload onto fresh code. Checks the version
 // immediately, then periodically (every 45s) and on tab-visible, so an
+// (Push SW на scope /firebase-push/ НЕ знімаємо: це вбило б підписку на пуші
+// після кожного деплою — він оновлюється сам, кеш сторінок він не тримає.)
 // already-open session also picks up a new deploy without a manual reload.
 function versionGuard() {
   let version = ''
@@ -61,7 +63,7 @@ try{var last=+(sessionStorage.getItem(key(v))||0);if(Date.now()-last<60000)retur
 applying=true;var ov=loud&&window.__updOverlay;var anim=ov?ov.show(v):Promise.resolve();
 function rl(){location.reload()}var d_=false;function done(){if(d_)return;d_=true;anim.then(rl,rl)}
 setTimeout(done,2500);
-if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))})
+if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){return (r.scope||"").indexOf("firebase-push")<0}).map(function(r){return r.unregister()}))})
 .then(function(){return window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):null}).then(done).catch(done)}else{done()}}
 function check(){try{fetch("/version.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
 if(d&&d.version&&d.version!==B){
