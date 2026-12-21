@@ -6,7 +6,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment, subscribeLessonPackages } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment, subscribeLessonPackages, refundMyPackage } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -433,6 +433,24 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
     .sort((a, b) => a.hours - b.hours)
   const [buyingPkg, setBuyingPkg] = useState(null)
+  // Повернення пакета учнем: сума як на сервері (lessonPayments.packageRefundAmount)
+  const pkgRefund = (p) => {
+    const hours = Number(p?.hours) || 0, left = Number(p?.hoursLeft) || 0, amount = Number(p?.amount) || 0
+    if (!hours || left <= 0 || amount <= 0) return 0
+    if (typeof p.usedValue === 'number') return Math.max(0, Math.floor(amount - p.usedValue))
+    return Math.floor((amount * Math.min(left, hours)) / hours)
+  }
+  const [refundAsk, setRefundAsk] = useState(null) // id пакета, для якого показано підтвердження
+  const [refundBusy, setRefundBusy] = useState(false)
+  const REFUND_ERR = { 'nothing-to-refund': 'Повертати нічого: проведені уроки вже покривають суму пакета', 'not-active': 'Пакет уже повернено' }
+  const doRefund = async (id) => {
+    if (refundBusy) return
+    setRefundBusy(true)
+    try { const amt = await refundMyPackage(id); showToast(`Повернення ${amt} ₴ оформлено, гроші надійдуть на картку`) }
+    catch (e) { showToast(REFUND_ERR[e.message] || 'Не вдалося оформити повернення. Спробуйте ще раз', 'error') }
+    finally { setRefundBusy(false); setRefundAsk(null) }
+  }
+  const activePackages = Object.entries(packages).filter(([, p]) => p?.status === 'active' && (Number(p.hoursLeft) || 0) > 0)
   // Повернулись зі сторінки банку кнопкою «Назад» (сторінка з кешу) — знімаємо «Зачекайте…»
   useEffect(() => {
     const onShow = (e) => { if (e.persisted) { setBuyingPkg(null); setPayingId(null) } }
@@ -705,6 +723,28 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                   <span style={{fontWeight:700,color:'var(--gold)'}}>{buyingPkg === o.id ? 'Зачекайте…' : `${o.price} ₴`}</span>
                 </button>
               ))}
+            </div>
+          )}
+          {activePackages.map(([id, p]) => {
+            const amt = pkgRefund(p)
+            const btn = {width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer'}
+            return (
+              <div key={id} style={{marginTop:10,paddingTop:10,borderTop:'1px solid rgba(251,191,36,0.25)'}}>
+                <div style={{fontSize:12,color:'var(--text)',fontWeight:700}}>Пакет {p.hours} год · лишилось {p.hoursLeft} год</div>
+                {amt > 0 && (refundAsk === id ? (
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:8}}>
+                    <button data-testid={`refund-no-${id}`} disabled={refundBusy} onClick={() => setRefundAsk(null)} style={{...btn,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Ні</button>
+                    <button data-testid={`refund-yes-${id}`} disabled={refundBusy} onClick={() => doRefund(id)} style={{...btn,border:'1px solid rgba(229,57,53,0.6)',background:'rgba(229,57,53,0.14)',color:'var(--text)'}}>{refundBusy ? 'Зачекайте…' : `Так, повернути ${amt} ₴`}</button>
+                  </div>
+                ) : (
+                  <button data-testid={`refund-${id}`} onClick={() => setRefundAsk(id)} style={{...btn,marginTop:8,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Повернути пакет · {amt} ₴</button>
+                ))}
+              </div>
+            )
+          })}
+          {(packageOffers.length > 0 || activePackages.length > 0) && (
+            <div data-testid="packages-refund-rule" style={{fontSize:11,color:'var(--dim)',marginTop:8,lineHeight:1.4}}>
+              Пакет можна повернути будь-коли кнопкою «Повернути пакет». Проведені уроки тоді рахуються за звичайною ціною, решта суми одразу повертається на картку, а години пакета обнуляються.
             </div>
           )}
         </div>
