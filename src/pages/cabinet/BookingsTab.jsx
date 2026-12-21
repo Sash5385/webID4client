@@ -553,7 +553,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               </button>
               {b.payment.deadlineAt && (
                 <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
-                  Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується
+                  {b.payment.optional ? 'Можна оплатити онлайн до початку уроку' : <>Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується</>}
                 </div>
               )}
             </div>
@@ -673,7 +673,9 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     return <div style={{textAlign:'center', padding:'60px'}}><div className="spinner" style={{margin:'0 auto'}}></div></div>
   }
 
-  const packagesOn = adminSettings.payments?.enabled === true && (packageOffers.length > 0 || hoursLeft > 0)
+  // Режим оплати: off | optional | required (старі налаштування — лише enabled)
+  const payModeOn = ['optional', 'required'].includes(adminSettings.payments?.mode) || (adminSettings.payments?.mode == null && adminSettings.payments?.enabled === true)
+  const packagesOn = hoursLeft > 0 || (payModeOn && packageOffers.length > 0)
 
   return (
     <div className="fade-up">
