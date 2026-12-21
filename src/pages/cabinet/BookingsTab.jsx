@@ -707,6 +707,11 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               ))}
             </div>
           )}
+          {packageOffers.length > 0 && (
+            <div data-testid="packages-refund-rule" style={{fontSize:11,color:'var(--dim)',marginTop:8,lineHeight:1.4}}>
+              Пакет можна повернути. Проведені уроки тоді рахуються за звичайною ціною, решта суми повертається на картку.
+            </div>
+          )}
         </div>
       )}
       {upcoming.length === 0 && completed.length === 0 ? (
