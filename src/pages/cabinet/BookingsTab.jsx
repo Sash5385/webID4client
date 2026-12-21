@@ -577,7 +577,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               </button>
               {b.payment?.deadlineAt && (
                 <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
-                  {b.payment.optional ? 'Можна оплатити онлайн до початку уроку' : <>Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується</>}
+                  {(b.payment.optional === true || (b.payment.optional == null && payOptional)) ? 'Можна оплатити онлайн до початку уроку' : <>Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується</>}
                 </div>
               )}
             </div>

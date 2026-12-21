@@ -1099,7 +1099,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             )}
             {/* Онлайн-оплата «за бажанням»: запропонувати одразу після запису (не оплатив — урок лишається) */}
             {successData.type === 'booking' && successData.bookingId && adminSettings.payments?.mode === 'optional' ? (
-              <div className="dialog-actions" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
+              <div className="dialog-actions" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop: calHint && !calSubscribed ? 8 : undefined}}>
                 <button className="dialog-btn secondary" data-testid="success-close" style={{width:'100%'}} onClick={() => setSuccessData(null)}>Пізніше</button>
                 <button className="dialog-btn primary" data-testid="pay-now" style={{width:'100%'}} disabled={payingNow} onClick={async () => {
                   setPayingNow(true)
@@ -1108,7 +1108,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 }}>{payingNow ? 'Зачекайте…' : '💳 Оплатити зараз'}</button>
               </div>
             ) : (
-              <div className="dialog-actions">
+              <div className="dialog-actions" style={{marginTop: calHint && successData.type === 'booking' && !calSubscribed ? 8 : undefined}}>
                 <button className="dialog-btn primary" data-testid="success-close" onClick={() => setSuccessData(null)}>Закрити</button>
               </div>
             )}
