@@ -433,6 +433,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
     .sort((a, b) => a.hours - b.hours)
   const [buyingPkg, setBuyingPkg] = useState(null)
+  // Повернулись зі сторінки банку кнопкою «Назад» (сторінка з кешу) — знімаємо «Зачекайте…»
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) { setBuyingPkg(null); setPayingId(null) } }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
   const buyPackage = async (o) => {
     if (buyingPkg) return
     setBuyingPkg(o.id)
@@ -545,13 +551,13 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             </button>
           ))}
           {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
-          {!isPast && b.status !== 'cancelled' && b.payment?.status === 'awaiting' && (
+          {!isPast && b.status !== 'cancelled' && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && b.createdBy !== 'admin' && b.source !== 'finddrive' && (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0))) > 0)) && (
             <div style={{marginTop:6}}>
               <button data-testid={`pay-${b.id}`} disabled={payingId === b.id} onClick={() => doPay(b)}
                 style={{maxWidth:'100%',boxSizing:'border-box',textAlign:'left',lineHeight:1.25,padding:'9px 12px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.6)',background:'rgba(251,191,36,0.16)',color:'var(--text)',fontWeight:800,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>
-                💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment.amount || ''} ₴`}
+                💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment?.amount || (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0)))} ₴`}
               </button>
-              {b.payment.deadlineAt && (
+              {b.payment?.deadlineAt && (
                 <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
                   {b.payment.optional ? 'Можна оплатити онлайн до початку уроку' : <>Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується</>}
                 </div>
@@ -676,22 +682,27 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   // Режим оплати: off | optional | required (старі налаштування — лише enabled)
   const payModeOn = ['optional', 'required'].includes(adminSettings.payments?.mode) || (adminSettings.payments?.mode == null && adminSettings.payments?.enabled === true)
   const packagesOn = hoursLeft > 0 || (payModeOn && packageOffers.length > 0)
+  const payOptional = adminSettings.payments?.mode === 'optional'
+  const pkgN = packageOffers.length
+  const pkgCols = pkgN <= 3 ? Math.max(pkgN, 1) : pkgN % 3 === 0 ? 3 : pkgN % 2 === 0 ? 2 : 3
 
   return (
     <div className="fade-up">
       {packagesOn && (
-        <div data-testid="packages-card" style={{marginBottom:12,padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)'}}>
+        <div data-testid="packages-card" style={{margin:'12px 0',padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)',boxSizing:'border-box'}}>
           <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <span style={{fontSize:14,fontWeight:800,color:'var(--text)'}}>Пакет уроків</span>
             <span data-testid="packages-left" style={{fontSize:13,fontWeight:800,color:hoursLeft > 0 ? '#4caf50' : 'var(--dim)'}}>Залишок: {Math.round(hoursLeft * 100) / 100} год</span>
           </div>
           {hoursLeft > 0 && <div style={{fontSize:11,color:'var(--dim)',marginTop:3}}>Уроки оплачуються з пакета автоматично за добу до початку</div>}
           {packageOffers.length > 0 && (
-            <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+            // Кнопки на всю ширину й однакові: рівні колонки (4 → 2×2, 6 → 3×2), однакова висота
+            <div style={{display:'grid',gridTemplateColumns:`repeat(${pkgCols}, minmax(0, 1fr))`,gap:8,marginTop:10}}>
               {packageOffers.map(o => (
                 <button key={o.id} data-testid={`buy-${o.id}`} disabled={!!buyingPkg} onClick={() => buyPackage(o)}
-                  style={{padding:'8px 10px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.55)',background:'rgba(251,191,36,0.14)',color:'var(--text)',fontFamily:'inherit',fontSize:12,fontWeight:800,cursor:'pointer',lineHeight:1.2,textAlign:'left'}}>
-                  {buyingPkg === o.id ? 'Відкриваю…' : <>{o.hours} год<br/><span style={{fontWeight:700,color:'var(--gold)'}}>{o.price} ₴</span></>}
+                  style={{width:'100%',minHeight:56,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.55)',background:'rgba(251,191,36,0.14)',color:'var(--text)',fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer',lineHeight:1.25,textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',opacity:buyingPkg && buyingPkg !== o.id ? 0.5 : 1}}>
+                  <span>{o.hours} год</span>
+                  <span style={{fontWeight:700,color:'var(--gold)'}}>{buyingPkg === o.id ? 'Зачекайте…' : `${o.price} ₴`}</span>
                 </button>
               ))}
             </div>
