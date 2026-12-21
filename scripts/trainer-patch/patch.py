@@ -45,6 +45,10 @@ rep('let D1=rs.triangulateShape(X.map(Y1=>new L1(Y1.x,Y1.z)),[]);',
 rep('this.cfg.traffic.streetCarsPerLane','Math.min(15,this.cfg.traffic.streetCarsPerLane)',2)
 # шум шин утричі тихіший
 rep('this.roadGain.gain.setTargetAtTime(n?Math.min(.3,a*.012*p):0,','this.roadGain.gain.setTargetAtTime(n?Math.min(.1,a*.004*p):0,')
+# 14. бордюрні заокруглення на гострих примиканнях: радіус зменшується, а не пропускається
+rep('let _1=5.5/Math.tan(g1/2);if(_1>14)return!1;','let rr_=Math.min(5.5,14*Math.tan(g1/2));if(rr_<1.5)return!1;let _1=rr_/Math.tan(g1/2);')
+rep('ae=5.5/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae','ae=rr_/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae')
+rep('Ae.push({x:oe.x+Math.cos(W2)*5.5,z:oe.z+Math.sin(W2)*5.5})','Ae.push({x:oe.x+Math.cos(W2)*rr_,z:oe.z+Math.sin(W2)*rr_})')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
