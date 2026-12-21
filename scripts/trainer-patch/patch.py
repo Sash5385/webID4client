@@ -64,6 +64,8 @@ rep('return k;let Z=k.pts.map(Y=>[Y[0],Y[1]]);','return k;let Z=FiL(k.pts.map(Y=
 rep('let _1=5.5/Math.tan(g1/2);if(_1>14)return!1;','let rr_=Math.min(5.5,14*Math.tan(g1/2));if(rr_<1.5)return!1;let _1=rr_/Math.tan(g1/2);')
 rep('ae=5.5/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae','ae=rr_/Math.sin(g1/2),oe={x:J.x+H1/Y1*ae')
 rep('Ae.push({x:oe.x+Math.cos(W2)*5.5,z:oe.z+Math.sin(W2)*5.5})','Ae.push({x:oe.x+Math.cos(W2)*rr_,z:oe.z+Math.sin(W2)*rr_})')
+# 15. після перестроювання покажчик не вимикається сам — учень вимикає його сам (як у реальному авто)
+rep('this.lane=t.target,this.sig===t.sign&&(this.sig=0),this.change=null','this.lane=t.target,this.change=null',2)
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
