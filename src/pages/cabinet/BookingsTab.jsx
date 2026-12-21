@@ -618,7 +618,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           {cancelConfirmId === b.id ? (
             <div className="grid-2">
               <button className="cal-add-btn card-btn" onClick={() => setCancelConfirmId(null)}>Ні</button>
-              <button className="cal-add-btn card-btn" data-testid="cancel-yes" style={{ color: '#e53935', borderColor: 'rgba(229,57,53,0.5)' }} onClick={() => handleCancel(b)}>Так, скасувати</button>
+              <button className="cal-add-btn card-btn card-btn--danger" data-testid="cancel-yes" onClick={() => handleCancel(b)}>Так, скасувати</button>
             </div>
           ) : (
             <div className="grid-4">
@@ -634,7 +634,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 style={rescheduleLocked ? { opacity: 0.4 } : undefined}>
                 <MetalIcon name="swap" size={22}/><span>Перенести</span>
               </button>
-              <button className="cal-add-btn card-btn card-btn--col" data-testid="cancel-btn"
+              <button className="cal-add-btn card-btn card-btn--col card-btn--danger" data-testid="cancel-btn"
                 title={cancelLocked ? `Скасування доступне не пізніше ніж за ${changeWindowHours} год` : 'Скасувати'}
                 onClick={() => handleCancel(b)} disabled={cancelLocked}
                 style={cancelLocked ? { opacity: 0.4 } : undefined}>
@@ -664,7 +664,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               />
               <div className="grid-2">
                 <button className="cal-add-btn card-btn" onClick={()=>setNoteOpenId(null)}>Скасувати</button>
-                <button className="cal-add-btn card-btn" style={{color:'#63d37b',borderColor:'rgba(99,211,120,0.45)'}} onClick={()=>{saveStudentNote(user.uid,b.id,noteDraft.trim()).catch(dbFail('bookings:note','Нотатку не збережено. Перевірте інтернет.'));setNoteOpenId(null);}}>Зберегти</button>
+                <button className="cal-add-btn card-btn card-btn--ok" onClick={()=>{saveStudentNote(user.uid,b.id,noteDraft.trim()).catch(dbFail('bookings:note','Нотатку не збережено. Перевірте інтернет.'));setNoteOpenId(null);}}>Зберегти</button>
               </div>
             </div>
           )}
@@ -700,7 +700,8 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const pkgCols = pkgN <= 3 ? Math.max(pkgN, 1) : pkgN % 3 === 0 ? 3 : pkgN % 2 === 0 ? 2 : 3
 
   return (
-    <div className="fade-up">
+    // neo — неоморф-ефект (поки лише у вкладці «Записи»)
+    <div className="fade-up neo">
       {packagesOn && (
         <div data-testid="packages-card" style={{margin:'12px 0',padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)',boxSizing:'border-box'}}>
           <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
