@@ -694,6 +694,20 @@ export async function requestLessonPayment(target) {
   return j.pageUrl
 }
 
+// Учень повертає пакет сам: одразу, сума — проведені уроки за звичайною ціною, решта назад
+export async function refundMyPackage(packageId) {
+  const u = auth.currentUser
+  if (!u) throw new Error('no-auth')
+  const r = await fetch('/api/package-refund', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+    body: JSON.stringify({ packageId }),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || !j.ok) throw new Error(j.error || 'refund')
+  return j.amount
+}
+
 // Куплені пакети уроків учня (пише лише сервер): { id: { hours, hoursLeft, status, ... } }
 export function subscribeLessonPackages(uid, callback) {
   const r = ref(db, `lessonPackages/${uid}`)

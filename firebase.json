@@ -9,6 +9,11 @@
     ],
     "rewrites": [
       {
+        "source": "/api/package-refund",
+        "function": "refundMyPackage",
+        "region": "europe-west1"
+      },
+      {
         "source": "/api/lesson-pay",
         "function": "createLessonInvoice",
         "region": "europe-west1"
