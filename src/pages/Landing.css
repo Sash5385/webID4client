@@ -1228,3 +1228,4 @@
 
 /* 3D-тренажер під статистикою: на всю ширину, з відступом від карток */
 .footer-install-btn.hero-trainer-btn { width: 100%; margin: 14px 0 0; }
+.hero-trainer-img { display: block; width: 100%; height: auto; aspect-ratio: 1376 / 768; object-fit: cover; margin: 14px 0 0; border-radius: var(--r-md); cursor: pointer; }
