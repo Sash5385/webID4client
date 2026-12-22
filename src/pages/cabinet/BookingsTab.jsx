@@ -786,8 +786,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const pkgCols = pkgN <= 3 ? Math.max(pkgN, 1) : pkgN % 3 === 0 ? 3 : pkgN % 2 === 0 ? 2 : 3
 
   return (
-    // neo — неоморф-ефект (поки лише у вкладці «Записи»)
-    <div className="fade-up neo">
+    <div className="fade-up">
       {packagesOn && (
         <div data-testid="packages-card" style={{margin:'12px 0',padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)',boxSizing:'border-box'}}>
           <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
