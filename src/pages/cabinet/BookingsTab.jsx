@@ -920,7 +920,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               {(showAllCompleted ? doneList : doneList.slice(0, 10)).map(b => renderCard(b, true))}
               {cancelledList.length > 0 && (
                 <button onClick={() => setShowCancelled(v => !v)} style={{
-                  display:'block', width:'100%', marginTop:8, padding:'10px 16px',
+                  display:'block', width:'100%', marginTop:8, marginBottom:12, padding:'10px 16px',
                   borderRadius:RAD.md, border:'1px solid rgba(255,255,255,0.1)',
                   background:'rgba(255,255,255,0.04)', color:'var(--dim)',
                   fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
@@ -931,7 +931,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 <button
                   onClick={() => setShowAllCompleted(v => !v)}
                   style={{
-                    display:'block', width:'100%', marginTop:8, padding:'10px 16px',
+                    display:'block', width:'100%', marginTop:8, marginBottom:12, padding:'10px 16px',
                     borderRadius:RAD.md, border:'1px solid rgba(255,255,255,0.1)',
                     background:'rgba(255,255,255,0.04)', color:'var(--dim)',
                     fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',

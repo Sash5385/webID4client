@@ -9,7 +9,11 @@ import { applyUiScale, readScale, applyPalette, readPalette } from './hooks/useT
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/fog.css'
+import './styles/neo.css'
 import './styles/palettes.css'
+
+// Неоморф для всього клієнта (styles/neo.css)
+document.documentElement.classList.add('neo-ui')
 
 initErrorReporter()
 initDeadClickWatch() // «натиснув — нічого не сталося» → звіт у «Помилки»
