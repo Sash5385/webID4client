@@ -10,6 +10,8 @@ import { lunchForDate, isBlockedByLunchOn } from '../../utils/lunch'
 import { getInitials, pluralize } from '../../utils/format'
 import { useToast } from '../../hooks/useToast'
 import { useCalendarSync, takeCalHint } from '../../hooks/useCalendarSync'
+import { useWeekWeather } from '../../utils/weather'
+import { WeatherIcon } from '../../utils/weatherIcon'
 import './BookTab.css'
 
 const FALLBACK_SERVICES = [
@@ -51,6 +53,7 @@ function timeToMin(t) {
 }
 
 export default function BookTab({ user, profile, bookingsData, notifParams }) {
+  const weather = useWeekWeather() // погода на 7 днів біля обраної дати
   const { showToast, ToastEl } = useToast()
   // Підказка «Додати уроки в календар» на екрані успішного запису (поки учень не підписався)
   const { calSubscribed, calLoaded, calBusy, syncCal, prefetchCal, calToken } = useCalendarSync(user?.uid, showToast)
@@ -831,6 +834,9 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
         <>
           <div ref={timeSectionRef} className="section-title" style={{color:'var(--text)', fontSize:13, textAlign:'center'}}>
             2. Час ({selectedDate.toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long' })})
+            {weather[formatDateYMD(selectedDate)] && (
+              <span data-testid="book-weather" style={{fontWeight:600,color:'var(--dim)'}}> · <WeatherIcon kind={weather[formatDateYMD(selectedDate)].kind} size={13}/> {weather[formatDateYMD(selectedDate)].rangeText}</span>
+            )}
           </div>
           {loading ? (
             <div style={{textAlign:'center', padding:'24px'}}><div className="spinner" style={{margin:'0 auto'}}></div></div>
@@ -1099,7 +1105,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             )}
             {/* Онлайн-оплата «за бажанням»: запропонувати одразу після запису (не оплатив — урок лишається) */}
             {successData.type === 'booking' && successData.bookingId && adminSettings.payments?.mode === 'optional' ? (
-              <div className="dialog-actions" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
+              <div className="dialog-actions" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop: calHint && !calSubscribed ? 8 : undefined}}>
                 <button className="dialog-btn secondary" data-testid="success-close" style={{width:'100%'}} onClick={() => setSuccessData(null)}>Пізніше</button>
                 <button className="dialog-btn primary" data-testid="pay-now" style={{width:'100%'}} disabled={payingNow} onClick={async () => {
                   setPayingNow(true)
@@ -1108,7 +1114,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 }}>{payingNow ? 'Зачекайте…' : '💳 Оплатити зараз'}</button>
               </div>
             ) : (
-              <div className="dialog-actions">
+              <div className="dialog-actions" style={{marginTop: calHint && successData.type === 'booking' && !calSubscribed ? 8 : undefined}}>
                 <button className="dialog-btn primary" data-testid="success-close" onClick={() => setSuccessData(null)}>Закрити</button>
               </div>
             )}
