@@ -193,3 +193,48 @@
 .booking-meta { font-size: 12px; }
 .booking-status { font-size: 12px; }
 .status-pending { background: rgba(247,201,72,0.15); color: var(--gold); }
+
+/* Майбутній урок — варіант 3: шапка (дата + час/ціна), під нею на всю ширину оплата й дії */
+.booking-card--stack { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; }
+.booking-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.booking-head--inline { display: contents; }
+.booking-full { display: flex; flex-direction: column; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.card-btn { width: 100%; min-height: 44px; box-sizing: border-box; border-radius: var(--r-sm); font-family: inherit; text-decoration: none; }
+.card-btn--col { flex-direction: column; gap: 4px; min-height: 60px; padding: 8px 4px !important; font-size: 11px !important; }
+.card-btn--danger { --mc: #c62828; }
+.card-btn--ok { --mc: #2e7d32; }
+.card-btn--col span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.card-btn:disabled { cursor: default; }
+
+/* ─── Неоморф (вкладка «Записи») ───────────────────────────────────
+   Картки й кнопки — того ж кольору, що й поверхня, об'єм дають дві тіні:
+   світла зверху-зліва і темна знизу-справа; натиснута кнопка — вдавлена. */
+.neo { --neo-bg: var(--surface); --neo-hi: rgba(255,255,255,0.07); --neo-lo: rgba(0,0,0,0.62); }
+[data-theme="light"] .neo { --neo-hi: rgba(255,255,255,0.95); --neo-lo: rgba(150,160,180,0.55); }
+body .neo .booking-card {
+  background: var(--neo-bg) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border: 1px solid transparent !important;
+  box-shadow: 7px 7px 16px var(--neo-lo), -6px -6px 14px var(--neo-hi) !important;
+  margin: 0 4px 16px;
+}
+body .neo .booking-date {
+  background: var(--neo-bg); border-color: transparent;
+  box-shadow: inset 3px 3px 7px var(--neo-lo), inset -3px -3px 7px var(--neo-hi);
+}
+body .neo .cal-add-btn {
+  background: var(--neo-bg) !important;
+  color: var(--mc, var(--text)) !important;
+  text-shadow: none;
+  box-shadow: 4px 4px 9px var(--neo-lo), -3px -3px 8px var(--neo-hi) !important;
+}
+body .neo .cal-add-btn::before { content: none !important; }
+body .neo .cal-add-btn:active:not(:disabled) {
+  transform: none; filter: none;
+  box-shadow: inset 3px 3px 7px var(--neo-lo), inset -3px -3px 7px var(--neo-hi) !important;
+}
+[data-theme="light"] .neo .card-btn--danger { --mc: #c62828; }
+body:not([data-theme="light"]) .neo .card-btn--danger { --mc: #ef5350; }
+body:not([data-theme="light"]) .neo .card-btn--ok { --mc: #66bb6a; }
