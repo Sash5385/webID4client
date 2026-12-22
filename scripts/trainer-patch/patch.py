@@ -248,7 +248,7 @@ rep('if(k.data.centreLine==="double")for(let g1 of[-1,1])x4(R,h1,-X+g1*X*.5,Ge,_
 rep('let X=Math.hypot(Y.x-Z.x,Y.z-Z.z),e1=(Y.x-Z.x)/X,n1=(Y.z-Z.z)/X;for(let J=0;J<X-.2;J+=.9){let j=Math.min(J+.5,X);Q1({x:Z.x+e1*J,z:Z.z+n1*J},{x:Z.x+e1*j,z:Z.z+n1*j},.4,_e,Z1.mark)}}',
  'let X=Math.hypot(Y.x-Z.x,Y.z-Z.z),e1=(Y.x-Z.x)/X,n1=(Y.z-Z.z)/X,eg_=h.edge(k.edge),pa_=eg_?h.pose(eg_,k.s,0).a:Math.atan2(n1,-e1),fx_=-Math.sin(pa_),fz_=Math.cos(pa_);for(let J=.15;J+.5<=X;J+=.85){let P_={x:Z.x+e1*(J+.25),z:Z.z+n1*(J+.25)},A_={x:P_.x+fx_*.6,z:P_.z+fz_*.6},dx=A_.x-P_.x,dz=A_.z-P_.z,L=Math.hypot(dx,dz)||1,j=-dz/L*.25,hh=dx/L*.25;R.quadUp({x:P_.x-j,z:P_.z-hh},{x:P_.x+j,z:P_.z+hh},{x:A_.x+j*.05,z:A_.z+hh*.05},{x:A_.x-j*.05,z:A_.z-hh*.05},_e,Z1.mark)}}'
  '{let yl_=F1.color(15909376);for(let X of f.busStops){let e1=h.edge(X.edge);if(!e1)continue;let pr=e1.ref.project(X.x,X.z),J=e1.n*e1.W;if(pr.d<J/2)continue;let bay=BayN_[X.name]&&/mrii_n/.test(e1.id),s0=bay?pr.s-11:pr.s-14,s1=bay?pr.s+11:pr.s+6,d0=bay?J+3.1-.15:J-.15,d1=bay?J+3.1-1:J-1,P=[];P.push([s0,d0]);for(let t=s0+.75,i=1;t<s1;t+=1.5,i++)P.push([t,i%2?d1:d0]);P.push([s1,d0]);for(let i=0;i<P.length-1;i++){let a=h.pose(e1,P[i][0],P[i][1]),b=h.pose(e1,P[i+1][0],P[i+1][1]);Q1({x:a.x,z:a.z},{x:b.x,z:b.z},.12,(bay?Qe+.008:_e+1e-3),yl_)}}}')
-# 31. реалістичність: водії з характером (швидкість, дистанція, затримка на зелений, різкі перестроювання), пішоходи (з телефоном, що біжать на кінець зеленого), звук міста (гул, птахи, далекі сигнали, сигнал ззаду на зеленому, лежачий, сирена з напрямком), хитавиця камери (гальмування, поворот, лежачий; вимикається), сонце й фари засліплюють, ореоли ліхтарів у тумані, склоочисники в салоні, голуби, собаки, кур'єри на самокатах, відчинені двері припаркованих авто, ями на асфальті
+# 31. реалістичність: водії з характером (швидкість, дистанція, затримка на зелений; покажчик перед перестроюванням — не менше 3 миготінь, 2 с), пішоходи (з телефоном, що біжать на кінець зеленого), звук міста (гул, птахи, далекі сигнали, сигнал ззаду на зеленому, лежачий, сирена з напрямком), хитавиця камери (гальмування, поворот, лежачий; вимикається), сонце й фари засліплюють, ореоли ліхтарів у тумані, склоочисники в салоні, голуби, собаки, кур'єри на самокатах, відчинені двері припаркованих авто, ями на асфальті
 RLJS=r"""function Pf_(c){return c.pf_||(c.pf_=.86+No(c.id*7+3)%1000/1000*.3)}
 var SwK_="trainer.sway",SwOn_=!0;try{SwOn_=localStorage.getItem(SwK_)!=="0"}catch{}
 setTimeout(()=>{let b=document.getElementById("sway"),L=()=>{b&&(b.textContent="Хитавиця: "+(SwOn_?"Увімк":"Вимк"))};L(),b&&b.addEventListener("click",()=>{SwOn_=!SwOn_;try{localStorage.setItem(SwK_,SwOn_?"1":"0")}catch{}L()})},0);
@@ -285,7 +285,6 @@ rep('RfU_(),B2&&w2==="high"?','RfU_(),RlU_(),B2&&w2==="high"?')
 rep('x=p.kind==="lane"&&!P?c.v0:Math.min(c.v0,this.cfg.traffic.ringV)','x=p.kind==="lane"&&!P?c.v0*Pf_(c):Math.min(c.v0,this.cfg.traffic.ringV)')
 rep('c.v*Vn.T/Math.sqrt(w)','c.v*Vn.T/Pf_(c)/Math.sqrt(w)')
 rep('c.acc=c.v<=0&&L<0?0:L','(c.v<.3&&L>.2?(c.rd_==null&&(c.rd_=this.t+.3+No(c.id+17)%100/100*1.3/Pf_(c)),this.t<c.rd_&&(L=0)):c.v>1.5&&(c.rd_=null)),c.acc=c.v<=0&&L<0?0:L')
-rep('e.lcSig>=g.signalS&&','e.lcSig>=g.signalS*(Pf_(e)>1.11?.35:1)&&')
 # пішоходи: з телефоном ідуть повільніше; на кінці зеленого хтось перебігає; частіше переходять не по переходу
 rep('this.placeOnLine(d),this.list.push(d)}}spawnJaywalker(e,t,n){','No(d.id)%5===1&&e.kind!=="signal"&&(d.v*=.75),this.placeOnLine(d),this.list.push(d)}}spawnJaywalker(e,t,n){')
 rep('this.lastWalk.set(a.id,o)}else{','!o&&this.lastWalk.get(a.id)&&this.rng.next()<.3&&(this.spawn(a,1,0),(q_=>{q_.v=3.1,q_.run_=1})(this.list[this.list.length-1])),this.lastWalk.set(a.id,o)}else{')
@@ -314,6 +313,55 @@ rep('for(let q_ of[-.3,.34])p(.6,.012,.02,q_,.885,-1,f,this.group,-.12,q_<0?.1:.
  'window.__ckw=[];for(let q_ of[-.3,.34]){let g_=new Ce(.6,.012,.02);g_.translate(.3,0,0),this.geos.push(g_);let w_=new J1(g_,f);w_.position.set(q_-.3,.885,-1),w_.rotation.set(-.12,0,q_<0?.1:.06),w_.userData.b=q_<0?.1:.06,w_.castShadow=!1,this.group.add(w_),window.__ckw.push(w_)}}')
 # ями на асфальті (у дощ — з водою)
 rep('float cr=vn_(p*.5)+vn_(p*1.7)*.3;','vec2 hc=floor(p/23.);if(hs_(hc+5.7)>.86){vec2 ho=(hc+.5+(vec2(hs_(hc+1.9),hs_(hc+8.3))-.5)*.6)*23.;float hr=length((p-ho)*vec2(1.,1.35))+(vn_(p*3.)-.5)*.22;if(hr<.55)diffuseColor.rgb*=hr>.44?.58:mix(.5,.68,vn_(p*6.))*mix(1.,.55,uWet);}float cr=vn_(p*.5)+vn_(p*1.7)*.3;')
+# 32. несподівані ситуації у випадковому порядку (повільний транспорт, ДТП з аварійним знаком, дитина з м'ячем, ожеледиця/глибока калюжа, авто в «сліпій зоні», мотоцикліст ззаду, сутінки — увімкнути фари), голос інспектора українською, схема проїзду з помилками на екрані результату
+LTO=esc("Не ввімкнено ближнє світло фар у темну пору доби")
+EVJS=(r"""Un.severity.lightsOff="minor";Xn.lightsOff="%s";var HlOn_=X2!=="day",HlK_=0;
+function HlL_(){let b=document.getElementById("lights");b&&(b.textContent="Фари: "+(HlOn_?"Увімк":"Вимк"))}function HlT_(){HlOn_=!HlOn_,HlL_()}
+setTimeout(()=>{HlL_();let b=document.getElementById("lights");b&&b.addEventListener("click",HlT_);addEventListener("keydown",e=>{e.code==="KeyL"&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||"")&&HlT_()})},0);
+var VoOn_=!0;try{VoOn_=localStorage.getItem("trainer.voice")!=="0"}catch{}
+setTimeout(()=>{let b=document.getElementById("voice"),L=()=>{b&&(b.textContent="Голос інспектора: "+(VoOn_?"Увімк":"Вимк"))};L(),b&&b.addEventListener("click",()=>{VoOn_=!VoOn_;try{localStorage.setItem("trainer.voice",VoOn_?"1":"0")}catch{}VoOn_||window.speechSynthesis&&speechSynthesis.cancel(),L()})},0);
+var VoS_={m:null,act:"",near:"",nf:0,toast:"",v:null};
+function VoSay_(t,pr){let S=window.speechSynthesis;if(!S||!VoOn_||D2.muted||!t)return;let V=VoS_;V.v===null&&(V.v=(S.getVoices()||[]).find(v=>/^uk/i.test(v.lang))||!1);pr&&S.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="uk-UA",V.v&&(u.voice=V.v),u.rate=1.02,u.volume=.9,S.speak(u)}
+window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{VoS_.v=null});
+function VoU_(){let m=E1,V=VoS_;if(!m||I1)return;if(V.m!==m){V.m=m,V.act="",V.near="",V.nf=0,V.toast="";return}if(m.result)return;let n=document.getElementById("next"),tx=n?n.textContent.replace(/^Далі:\s*/,""):"",pa=tx.split(" · "),act=pa[0]||"",dm=parseInt((pa[1]||"").replace(/\D/g,""))||0;
+if(act&&act!==V.act){V.act=act,V.near="";VoSay_(dm>150?act+", через "+Math.round(dm/50)*50+" метрів":act)}else if(act&&dm>0&&dm<=110&&V.near!==act){V.near=act;VoSay_("Через сто метрів — "+act.charAt(0).toLowerCase()+act.slice(1))}
+if(m.faults&&m.faults.length>V.nf){let f=m.faults[m.faults.length-1];V.nf=m.faults.length;VoSay_((f.severity==="serious"?"Груба помилка. ":"Помилка. ")+(f.message||""),!0)}
+let T=document.getElementById("toast"),tt=T&&T.offsetParent!==null?T.textContent:"";tt&&tt!==V.toast&&tt.length<160&&VoSay_(tt);V.toast=tt}
+var PtR_={m:null,p:[],t:-1,done:null};
+function MapU_(){let m=E1;if(!m||I1)return;let R=PtR_;R.m!==m&&(R.m=m,R.p=[],R.t=-1,R.done=null);let P=m.player;!m.result&&m.t-R.t>.5&&P&&(R.t=m.t,R.p.push([P.x,P.z]));
+let res=document.getElementById("result");if(!m.result||!res||res.hidden||R.done===m.result||R.p.length<3)return;R.done=m.result;let old=document.getElementById("resMap_");old&&old.remove();
+let W=300,H=190,c=document.createElement("canvas");c.width=W*2,c.height=H*2,c.id="resMap_",c.style.cssText="width:100%;max-width:"+W+"px;height:auto;display:block;margin:8px auto;border-radius:10px;background:#1b2330";let x=c.getContext("2d");x.scale(2,2);
+let F=(m.faults||[]).filter(f=>f.x!=null),xs=R.p.map(q=>q[0]).concat(F.map(f=>f.x)),zs=R.p.map(q=>q[1]).concat(F.map(f=>f.z)),x0=Math.min(...xs),x1_=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),k=Math.min((W-24)/Math.max(1,x1_-x0),(H-24)/Math.max(1,z1-z0)),ox=(W-(x1_-x0)*k)/2,oz=(H-(z1-z0)*k)/2,pt=(a,b)=>[ox+(a-x0)*k,oz+(b-z0)*k];
+x.lineWidth=3,x.lineJoin="round",x.strokeStyle="#5aa9ff",x.beginPath(),R.p.forEach((q,i)=>{let[a,b]=pt(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)}),x.stroke();let[sa,sb]=pt(R.p[0][0],R.p[0][1]);x.fillStyle="#3ecf6e",x.beginPath(),x.arc(sa,sb,5,0,7),x.fill();
+F.forEach((f,i)=>{let[a,b]=pt(f.x,f.z);x.fillStyle=f.severity==="serious"?"#ff4d4d":"#ffb020",x.beginPath(),x.arc(a,b,8,0,7),x.fill(),x.fillStyle="#111",x.font="bold 10px sans-serif",x.textAlign="center",x.textBaseline="middle",x.fillText(String(i+1),a,b+.5)});
+x.fillStyle="#cfd6e0",x.font="10px sans-serif",x.textAlign="left",x.fillText("Схема проїзду: ● старт, цифри — помилки за порядком",8,H-6);let L=document.getElementById("resList");L&&L.insertAdjacentElement("afterend",c)}
+var EvS_={m:null};
+function EvLane_(m,e){return Math.max(0,Math.min(e.n-1,Math.round(m.d/e.W-.5)))}
+function EvCar_(m,e,L,s,v){if(s<5||s>e.length-20)return null;let n=m.traffic.cars.length;try{if(!m.traffic.addCar(e,L,s,v,m.body(),3))return null}catch{return null}let c=m.traffic.cars[m.traffic.cars.length-1];return m.traffic.cars.length>n?c:null}
+function EvStatic_(m,e,L,s,a0){let d=m.net.laneD(e,L),p=m.net.pose(e,s,d);return{id:8e6+(EvS_.k=(EvS_.k||0)+1),legs:[{path:e.ref,kind:"lane",edge:e,lane:L,s0:0}],leg:0,s,v:0,v0:0,len:4.5,color:Pt(e7,EvS_.k),x:p.x,z:p.z,a:p.a+a0,braking:!1,kind:"broken",hazard:!0,turn:0,off:0,offT:0,lcSig:0,acc:0,leadId:-1,plan:null,commit:!1,home:L,merge:!1}}
+var EvBall_=null,EvSlip_=null;
+function EvRun_(m,k){let e=m.edge,rem=e.length-m.s,L=EvLane_(m,e),lrn=i4!=="exam",H=(t)=>lrn&&m.hint&&m.hint("ev:"+k+":"+m.t.toFixed(0),t);
+if(k==="slow"){if(rem<200)return!1;let c=EvCar_(m,e,L,m.s+75,5);if(!c)return!1;c.v0=5,c.v=5,c.pf_=1,c.hazard=!0;H("Попереду повільний транспорт. Обганяйте лише там, де дозволено, без перетину суцільної.");return!0}
+if(k==="acc"){if(e.n<2||rem<220)return!1;let R=e.n-1,s=m.s+120,A=EvStatic_(m,e,R,s,.18),B=EvStatic_(m,e,R,s+5.4,-.12);A.tri_=1,m.traffic.cars.push(A,B),EvS_.acc={e,ids:[A.id,B.id]};H("Попереду ДТП у правому ряду. Завчасно перестройтеся з покажчиком.");return!0}
+if(k==="kid"){if(rem<80||!m.peds||!m.peds.spawnJaywalker)return!1;let p;try{p=m.peds.spawnJaywalker(e,m.s+40,null)}catch{return!1}if(!p)return!1;p.child_=1,p.v=p.speed=2.1;EvS_.kid=p;return!0}
+if(k==="slip"){let ice=n2==="snow"||n2==="ice"||typeof SeaV_=="function"&&SeaV_()==="winter"&&n2!=="rain",pud=n2==="rain";if(!ice&&!pud||rem<150)return!1;let s0=m.s+70,len=ice?24:12,W=e.n*e.W,g=new ve;for(let t=0;t<len;t+=2){let p=m.net.pose(e,s0+t+1,W/2),q=new J1(new y2(W,2.05),new be({color:ice?14217727:1580062,transparent:!0,opacity:ice?.4:.62,depthWrite:!1}));q.rotation.set(-Math.PI/2,0,-p.a),q.position.set(p.x,.03,p.z),g.add(q)}ge.add(g),EvSlip_={m,e,s0,s1:s0+len,ice,g};H(ice?"Ожеледиця попереду! Без різких дій кермом і гальмом.":"Глибока калюжа — на швидкості можливе аквапланування. Знизьте швидкість.");return!0}
+if(k==="blind"||k==="moto"){let ad=[L-1,L+1].filter(x=>x>=0&&x<e.n);if(!ad.length||rem<160)return!1;let A=ad[Math.floor(Math.random()*ad.length)],c=k==="blind"?EvCar_(m,e,A,m.s-7,Math.max(m.v,6)):EvCar_(m,e,A,m.s-45,Math.min(19,m.v+7));if(!c)return!1;c.pf_=1,c.v0=k==="blind"?Math.max(6,m.v*1.04):Math.min(19,m.v+8);if(k==="moto")c.id=19*(4e5+(EvS_.k=(EvS_.k||0)+1))+7;H(k==="blind"?"У «сліпій зоні» "+(A<L?"ліворуч":"праворуч")+" авто — дивіться в дзеркала перед перестроюванням.":"Ззаду швидко наближається мотоцикліст — перевірте дзеркала.");return!0}
+if(k==="dusk"){if(X2!=="day"||n2==="fog")return!1;let h=HlOn_;X2="evening",T4(w2),HlOn_=h,HlL_(),EvS_.dusk=m.t;m.hint&&m.hint("ev:dusk","Сутеніє. Увімкніть ближнє світло фар (кнопка «Фари» в налаштуваннях або клавіша L).");return!0}return!1}
+/dbg=1/.test(location.search)&&(window.__ev=k=>EvRun_(E1,k),window.__ptr=()=>PtR_);function EvU_(){let m=E1;if(!m||I1||!m.net||!m.traffic)return;let S=EvS_;if(S.m!==m){S.acc&&S.m&&S.m.traffic&&(S.m.traffic.cars=S.m.traffic.cars.filter(c=>!S.acc.ids.includes(c.id)));EvSlip_&&(ge.remove(EvSlip_.g),EvSlip_=null);S.m=m,S.next=m.t+50+Math.random()*60,S.bag=[],S.acc=null,S.kid=null,S.dusk=null,S.dk=0;return}
+let lv=typeof Sit=="object"&&Sit.ev!=null?Sit.ev:1;
+if(!m.result&&lv>0&&m.mode==="edge"&&m.edge&&m.t>S.next&&!(m.__em&&m.__em.list&&m.__em.list.length)&&!(m.__bus&&m.__bus.list&&m.__bus.list.length)){S.bag.length||(S.bag=["slow","acc","kid","slip","blind","moto","dusk"].sort(()=>Math.random()-.5));let ok=!1;for(let i=0;i<S.bag.length&&!ok;i++)EvRun_(m,S.bag[i])&&(S.bag.splice(i,1),ok=!0);S.next=m.t+(ok?lv>1?35+Math.random()*35:75+Math.random()*80:12)}
+if(S.acc&&m.edge!==S.acc.e){let I=S.acc.ids;m.traffic.cars=m.traffic.cars.filter(c=>!I.includes(c.id)),S.acc=null}
+if(EvSlip_){let Z=EvSlip_,on=Z.m===m&&m.mode==="edge"&&m.edge===Z.e&&m.s>Z.s0-2&&m.s<Z.s1+2,g=N5[n2];if(on){let v=Math.abs(m.v);g=Math.min(g,Z.ice?.2:v>12?.32:.75),m.setGrip(g),Z.in=1}else Z.in&&(m.setGrip(g),Z.in=0);(Z.m!==m||m.edge!==Z.e&&!Z.in)&&(ge.remove(Z.g),EvSlip_=null)}
+let K=S.kid;if(K&&!K.done&&K.line){EvBall_||(EvBall_=new J1(new y4(.11,10,8),new De({color:15022389})),ge.add(EvBall_));let l=K.line,u=(K.u||0)+1.4;EvBall_.visible=!0,EvBall_.position.set(l.ax+l.ux*u,.11,l.az+l.uz*u),EvBall_.rotation.x+=.2}else EvBall_&&(EvBall_.visible=!1);
+let dT=Math.max(0,Math.min(1,m.t-(S.lt??m.t)));S.lt=m.t;if(X2==="evening"||X2==="night"){!HlOn_&&Math.abs(m.v)>2?S.dk+=dT:S.dk=0;S.dk>15&&!S.lf&&!m.result&&(S.lf=1,m.fault("lightsOff"))}else S.lf=0}
+""").replace("%s",LTO,1)
+rep('function AsW_(u){',EVJS+'function AsW_(u){')
+rep('function RlU_(){GlU_(),PgU_(),CkW_()}','function RlU_(){GlU_(),PgU_(),CkW_(),EvU_(),VoU_(),MapU_()}')
+# фари учня керуються кнопкою/клавішею L (за замовчуванням увімкнені в темну пору)
+rep('this.player.setNight(this.night,!1)','this.player.setNight(HlOn_,!1)')
+rep('Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),T4(w2)})','Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),T4(w2),HlOn_=X2!=="day",HlL_()})')
+# дитина менша (масштаб як у дітей)
+rep('b=c%11===0,w=b?.7','b=c%11===0||h.child_,w=b?.7')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
