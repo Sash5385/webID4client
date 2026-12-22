@@ -1290,3 +1290,6 @@ a.devby { text-decoration: none; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .devby b { animation: none; }
 }
+
+/* 3D-тренажер під статистикою: на всю ширину, з відступом від карток */
+.footer-install-btn.hero-trainer-btn { width: 100%; margin: 14px 0 0; }

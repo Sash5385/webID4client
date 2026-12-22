@@ -270,6 +270,8 @@ export default function Landing({ user, profile }) {
                   <div className="stat-lbl">учнів</div>
                 </div>
               </div>
+              {/* 3D-тренажер — одразу під «20 років досвіду», на всю ширину */}
+              <button className="footer-install-btn hero-trainer-btn" onClick={() => nav('/trainer')}>🚦 3D-тренажер маршрутів</button>
             </div>
           </section>
 
@@ -596,7 +598,6 @@ export default function Landing({ user, profile }) {
         {/* FOOTER */}
         <div className="footer">
           <button className="footer-cta" onClick={goAuth}>🚗 Записатись зараз</button>
-          <button className="footer-install-btn" onClick={() => nav('/trainer')}>🚦 3D-тренажер маршрутів</button>
           {installPrompt && !installed && (
             <button className="footer-install-btn" onClick={handleInstallClick}>📲 Встановити додаток</button>
           )}
