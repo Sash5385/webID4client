@@ -1230,5 +1230,10 @@
 }
 
 /* 3D-тренажер під статистикою: на всю ширину, з відступом від карток */
-.footer-install-btn.hero-trainer-btn { width: 100%; margin: 14px 0 0; }
-.hero-trainer-img { display: block; width: 100%; height: auto; aspect-ratio: 1376 / 768; object-fit: cover; margin: 14px 0 0; border-radius: var(--r-md); cursor: pointer; }
+.hero-trainer-card { position: relative; display: block; width: 100%; height: 112px; margin: 14px 0 0; padding: 0; border: 0; border-radius: var(--r-md); overflow: hidden; cursor: pointer; background: #1b2233; box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; -webkit-tap-highlight-color: transparent; }
+.hero-trainer-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+.hero-trainer-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,12,24,.35) 0%, rgba(8,12,24,0) 60%); }
+.hero-trainer-label { position: absolute; left: 10px; bottom: 10px; z-index: 1; padding: 6px 12px; border-radius: var(--r-full); background: rgba(8,12,24,.72); color: #fff; font-size: 17px; font-weight: 800; letter-spacing: .3px; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.hero-trainer-card:hover { filter: brightness(1.06); }
+.hero-trainer-card:active { transform: scale(.97) translateY(1px); box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12); filter: brightness(.92); }
+.hero-trainer-card:focus-visible { outline: 2px solid #6aa8ff; outline-offset: 2px; }
