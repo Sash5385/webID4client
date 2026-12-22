@@ -683,6 +683,44 @@ export async function getCalendarState(uid) {
     return { token: t.exists() ? t.val() : null, fetchedAt: f.exists() ? f.val() : null }
   } catch { return { token: null, fetchedAt: null } }
 }
+// ─── ОНЛАЙН-ОПЛАТА УРОКУ (Monobank) ───
+// Функція createLessonInvoice (/api/lesson-pay) створює рахунок і повертає посилання на сторінку оплати банку.
+// Помилки сервера: too-early, deadline-passed, already-paid, not-required, bank.
+// target — id запису або { packageId } для купівлі пакета уроків.
+export async function requestLessonPayment(target) {
+  const u = auth.currentUser
+  if (!u) throw new Error('no-auth')
+  const r = await fetch('/api/lesson-pay', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+    body: JSON.stringify(typeof target === 'object' ? target : { bookingId: target }),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || !j.pageUrl) throw new Error(j.error || 'pay')
+  return j.pageUrl
+}
+
+// Учень повертає пакет сам: одразу, сума — проведені уроки за звичайною ціною, решта назад
+export async function refundMyPackage(packageId) {
+  const u = auth.currentUser
+  if (!u) throw new Error('no-auth')
+  const r = await fetch('/api/package-refund', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+    body: JSON.stringify({ packageId }),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok || !j.ok) throw new Error(j.error || 'refund')
+  return j.amount
+}
+
+// Куплені пакети уроків учня (пише лише сервер): { id: { hours, hoursLeft, status, ... } }
+export function subscribeLessonPackages(uid, callback) {
+  const r = ref(db, `lessonPackages/${uid}`)
+  const handler = onValue(r, snap => callback(snap.val() || {}), () => callback({}))
+  return () => off(r, 'value', handler)
+}
+
 export async function requestCalendarToken(reset = false) {
   const u = auth.currentUser
   if (!u) throw new Error('no-auth')

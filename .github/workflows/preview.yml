@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Канал превʼю (окремий, щоб не перетерти чуже превʼю). Порожньо — client-preview"
-        required: false
-        default: "client-preview"
+        description: 'Назва каналу превʼю (щоб не затерти інше превʼю)'
+        type: string
+        default: 'client-preview'
 
 jobs:
   e2e:
