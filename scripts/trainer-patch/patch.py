@@ -321,11 +321,19 @@ setTimeout(()=>{HlL_();let b=document.getElementById("lights");b&&b.addEventList
 var VoOn_=!0;try{VoOn_=localStorage.getItem("trainer.voice")!=="0"}catch{}
 setTimeout(()=>{let b=document.getElementById("voice"),L=()=>{b&&(b.textContent="Голос інспектора: "+(VoOn_?"Увімк":"Вимк"))};L(),b&&b.addEventListener("click",()=>{VoOn_=!VoOn_;try{localStorage.setItem("trainer.voice",VoOn_?"1":"0")}catch{}VoOn_||window.speechSynthesis&&speechSynthesis.cancel(),L()})},0);
 var VoS_={m:null,act:"",near:"",nf:0,toast:"",v:null};
-function VoSay_(t,pr){let S=window.speechSynthesis;if(!S||!VoOn_||D2.muted||!t)return;let V=VoS_;V.v===null&&(V.v=(S.getVoices()||[]).find(v=>/^uk/i.test(v.lang))||!1);pr&&S.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="uk-UA",V.v&&(u.voice=V.v),u.rate=1.02,u.volume=.9,S.speak(u)}
+// Голос: спершу записані фрази (voice/<fnv>.mp3, Google TTS), інакше — синтез браузера
+function VoH_(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return("0000000"+h.toString(16)).slice(-8)}
+var VoIx_=null,VoB_={},VoQ_=[],VoP_=null,VoG_=0;fetch("voice/index.json").then(r=>r.ok?r.json():null).then(j=>{VoIx_=j&&j.clips||{}}).catch(()=>{VoIx_={}});
+function VoBuf_(h){let c=D2.ctx;if(!c)return Promise.reject();return VoB_[h]||(VoB_[h]=fetch("voice/"+h+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).catch(e=>{delete VoB_[h];throw e}))}
+function VoNext_(){if(VoP_||!VoQ_.length)return;let it=VoQ_.shift(),g=VoG_;VoP_=Promise.all(it.map(VoBuf_)).then(bs=>{let c=D2.ctx;if(g!==VoG_||!c||!VoOn_||D2.muted)return;let gn=c.createGain();gn.gain.value=.95,gn.connect(c.destination);let t0=c.currentTime+.03,last=null;for(let b of bs){let n=c.createBufferSource();n.buffer=b,n.connect(gn),n.start(t0),t0+=b.duration+.06,last=n;VoNode_.push(n)}return new Promise(ok=>{last?last.onended=ok:ok()})}).catch(()=>{}).then(()=>{VoP_=null,VoNode_=[],VoNext_()})}
+var VoNode_=[];
+function VoSay_(t,pr,parts){if(!VoOn_||D2.muted||!t)return;let S=window.speechSynthesis;
+if(VoIx_&&D2.ctx){let P=(parts||[t]).map(x=>VoH_(x.trim()));if(P.every(h=>VoIx_[h])){if(pr){VoG_++,VoQ_.length=0;for(let n of VoNode_)try{n.stop()}catch{}VoNode_=[],VoP_=null}VoQ_.length>2&&VoQ_.shift(),VoQ_.push(P),VoNext_();return}}
+if(!S)return;let V=VoS_;V.v===null&&(V.v=(S.getVoices()||[]).find(v=>/^uk/i.test(v.lang))||!1);pr&&S.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="uk-UA",V.v&&(u.voice=V.v),u.rate=1.02,u.volume=.9,S.speak(u)}
 window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{VoS_.v=null});
 function VoU_(){let m=E1,V=VoS_;if(!m||I1)return;if(V.m!==m){V.m=m,V.act="",V.near="",V.nf=0,V.toast="";return}if(m.result)return;let n=document.getElementById("next"),tx=n?n.textContent.replace(/^Далі:\s*/,""):"",pa=tx.split(" · "),act=pa[0]||"",dm=parseInt((pa[1]||"").replace(/\D/g,""))||0;
-if(act&&act!==V.act){V.act=act,V.near="";VoSay_(dm>150?act+", через "+Math.round(dm/50)*50+" метрів":act)}else if(act&&dm>0&&dm<=110&&V.near!==act){V.near=act;VoSay_("Через сто метрів — "+act.charAt(0).toLowerCase()+act.slice(1))}
-if(m.faults&&m.faults.length>V.nf){let f=m.faults[m.faults.length-1];V.nf=m.faults.length;VoSay_((f.severity==="serious"?"Груба помилка. ":"Помилка. ")+(f.message||""),!0)}
+if(act&&act!==V.act){V.act=act,V.near="";{let N=Math.round(dm/50)*50;dm>150&&N<=3e3?VoSay_(act+", через "+N+" метрів",!1,[act,"через "+N+" метрів"]):VoSay_(act)}}else if(act&&dm>0&&dm<=110&&V.near!==act){V.near=act;VoSay_("Через сто метрів — "+act.charAt(0).toLowerCase()+act.slice(1),!1,["Через сто метрів",act])}
+if(m.faults&&m.faults.length>V.nf){let f=m.faults[m.faults.length-1];V.nf=m.faults.length;{let a=f.severity==="serious"?"Груба помилка.":"Помилка.";VoSay_(a+" "+(f.message||""),!0,f.message?[a,f.message]:[a])}}
 let T=document.getElementById("toast"),tt=T&&T.offsetParent!==null?T.textContent:"";tt&&tt!==V.toast&&tt.length<160&&VoSay_(tt);V.toast=tt}
 var PtR_={m:null,p:[],t:-1,done:null};
 function MapU_(){let m=E1;if(!m||I1)return;let R=PtR_;R.m!==m&&(R.m=m,R.p=[],R.t=-1,R.done=null);let P=m.player;!m.result&&m.t-R.t>.5&&P&&(R.t=m.t,R.p.push([P.x,P.z]));
