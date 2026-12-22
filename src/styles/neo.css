@@ -43,3 +43,33 @@ html.neo-ui body[data-theme="light"] .card-btn--ok { --mc: #2e7d32; }
 
 /* відступи: картки не прилипають одна до одної й до країв */
 html.neo-ui .booking-card { margin: 0 4px 16px; }
+
+/* ─── Єдиний стиль вікон і кнопок ─────────────────────────────────────
+   Усі вікна однакові: один фон, скруглення 20, без рамки, неоморф-тінь,
+   однакові відступи. Кнопки: вторинні прозорі з тінню, головна — акцент. */
+html.neo-ui { --neo-win: rgba(255,255,255,0.05); }
+html.neo-ui body[data-theme="light"] { --neo-win: var(--surface); }
+html.neo-ui.neo-ui body[data-theme] :is(.neo-win,.booking-card,.empty-state,.user-banner,.profile-section,.profile-banner,.cal-card,.stat-card,.progress-hero,.notif-card,.review-card,.phone-card) {
+  background: var(--neo-win) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-radius: var(--r-lg) !important;
+}
+html.neo-ui .neo-win {
+  padding: 14px 16px; margin: 0 4px 16px; box-sizing: border-box;
+  border: 1px solid transparent;
+  box-shadow: 7px 7px 16px var(--neo-lo), -6px -6px 14px var(--neo-hi);
+}
+html.neo-ui .neo-btn {
+  width: 100%; min-height: 44px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 12px; border: 0; border-radius: var(--r-md);
+  background: var(--neo-bg); color: var(--mc, var(--text));
+  font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1.25; text-align: center;
+  text-decoration: none; cursor: pointer;
+  box-shadow: 4px 4px 9px var(--neo-lo), -3px -3px 8px var(--neo-hi);
+}
+html.neo-ui .neo-btn:active:not(:disabled) { box-shadow: inset 3px 3px 7px var(--neo-lo), inset -3px -3px 7px var(--neo-hi); }
+html.neo-ui .neo-btn:disabled { opacity: .6; cursor: default; }
+html.neo-ui .neo-btn--primary { background: var(--accent); color: var(--on-accent, #fff); }
+/* кнопки календаря й плитки дій — те саме скруглення, що й решта кнопок */
+html.neo-ui.neo-ui body[data-theme] .cal-add-btn { border-radius: var(--r-md) !important; min-height: 44px; }

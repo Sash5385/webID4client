@@ -683,8 +683,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
           {!isPast && b.status !== 'cancelled' && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && b.createdBy !== 'admin' && b.source !== 'finddrive' && (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0))) > 0)) && (
             <div>
-              <button data-testid={`pay-${b.id}`} disabled={payingId === b.id} onClick={() => doPay(b)}
-                style={{width:'100%',minHeight:44,boxSizing:'border-box',textAlign:'center',lineHeight:1.25,padding:'9px 12px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.6)',background:'rgba(251,191,36,0.16)',color:'var(--text)',fontWeight:800,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>
+              <button data-testid={`pay-${b.id}`} className="neo-btn neo-btn--primary" disabled={payingId === b.id} onClick={() => doPay(b)}>
                 💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment?.amount || (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0)))} ₴`}
               </button>
               {b.payment?.deadlineAt && (
@@ -696,8 +695,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           )}
           {/* Підтвердження присутності — за 48 год до уроку (нагадування за 24 і 2 год ведуть сюди) */}
           {!isPast && b.status !== 'cancelled' && !b.studentConfirmed && hoursUntilLesson(b) > 0 && hoursUntilLesson(b) <= 48 && (
-            <button data-testid={`confirm-${b.id}`} disabled={confirmingId === b.id} onClick={() => doConfirm(b)}
-              style={{width:'100%',minHeight:44,boxSizing:'border-box',justifyContent:'center',lineHeight:1.25,padding:'9px 10px',borderRadius:RAD.sm,border:'1px solid rgba(76,175,80,0.5)',background:'rgba(76,175,80,0.14)',color:'var(--text)',fontWeight:700,fontSize:13,cursor:'pointer',fontFamily:'inherit',display:'inline-flex',alignItems:'center',gap:6}}>
+            <button data-testid={`confirm-${b.id}`} className="neo-btn card-btn--ok" disabled={confirmingId === b.id} onClick={() => doConfirm(b)}>
               <MetalIcon name="check" size={16}/>{confirmingId === b.id ? 'Підтверджую…' : 'Підтверджую, буду'}
             </button>
           )}
@@ -788,7 +786,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   return (
     <div className="fade-up">
       {packagesOn && (
-        <div data-testid="packages-card" style={{margin:'12px 0',padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)',boxSizing:'border-box'}}>
+        <div data-testid="packages-card" className="neo-win" style={{marginTop:12}}>
           <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
             <span style={{fontSize:14,fontWeight:800,color:'var(--text)'}}>Пакет уроків</span>
             <span data-testid="packages-left" style={{fontSize:13,fontWeight:800,color:hoursLeft > 0 ? '#4caf50' : 'var(--dim)'}}>Залишок: {Math.round(hoursLeft * 100) / 100} год</span>
@@ -799,7 +797,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             <div style={{display:'grid',gridTemplateColumns:`repeat(${pkgCols}, minmax(0, 1fr))`,gap:8,marginTop:10}}>
               {packageOffers.map(o => (
                 <button key={o.id} data-testid={`buy-${o.id}`} disabled={!!buyingPkg} onClick={() => buyPackage(o)}
-                  style={{width:'100%',minHeight:56,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.55)',background:'rgba(251,191,36,0.14)',color:'var(--text)',fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer',lineHeight:1.25,textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',opacity:buyingPkg && buyingPkg !== o.id ? 0.5 : 1}}>
+                  className="neo-btn" style={{minHeight:56,flexDirection:'column',opacity:buyingPkg && buyingPkg !== o.id ? 0.5 : 1}}>
                   <span>{o.hours} год</span>
                   <span style={{fontWeight:700,color:'var(--gold)'}}>{buyingPkg === o.id ? 'Зачекайте…' : `${o.price} ₴`}</span>
                 </button>
@@ -808,17 +806,16 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           )}
           {activePackages.map(([id, p]) => {
             const amt = pkgRefund(p)
-            const btn = {width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer'}
             return (
-              <div key={id} style={{marginTop:10,paddingTop:10,borderTop:'1px solid rgba(251,191,36,0.25)'}}>
+              <div key={id} style={{marginTop:12}}>
                 <div style={{fontSize:12,color:'var(--text)',fontWeight:700}}>Пакет {p.hours} год · лишилось {p.hoursLeft} год</div>
                 {amt > 0 && (refundAsk === id ? (
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:8}}>
-                    <button data-testid={`refund-no-${id}`} disabled={refundBusy} onClick={() => setRefundAsk(null)} style={{...btn,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Ні</button>
-                    <button data-testid={`refund-yes-${id}`} disabled={refundBusy} onClick={() => doRefund(id)} style={{...btn,border:'1px solid rgba(229,57,53,0.6)',background:'rgba(229,57,53,0.14)',color:'var(--text)'}}>{refundBusy ? 'Зачекайте…' : `Так, повернути ${amt} ₴`}</button>
+                    <button data-testid={`refund-no-${id}`} disabled={refundBusy} onClick={() => setRefundAsk(null)} className="neo-btn">Ні</button>
+                    <button data-testid={`refund-yes-${id}`} disabled={refundBusy} onClick={() => doRefund(id)} className="neo-btn card-btn--danger">{refundBusy ? 'Зачекайте…' : `Так, повернути ${amt} ₴`}</button>
                   </div>
                 ) : (
-                  <button data-testid={`refund-${id}`} onClick={() => setRefundAsk(id)} style={{...btn,marginTop:8,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Повернути пакет · {amt} ₴</button>
+                  <button data-testid={`refund-${id}`} onClick={() => setRefundAsk(id)} className="neo-btn" style={{marginTop:8}}>Повернути пакет · {amt} ₴</button>
                 ))}
               </div>
             )
@@ -846,7 +843,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             const d = parseYMD(next.date)
             const countdown = !isFinite(hrs) ? '' : hrs <= 0 ? 'Триває зараз' : hrs < 1 ? 'Менше за годину' : hrs < 24 ? `Через ${Math.round(hrs)} год` : `Через ${Math.round(hrs / 24)} дн`
             return (
-              <div style={{borderRadius:RAD.lg,background:'linear-gradient(135deg,rgba(99,155,255,0.1) 0%,rgba(120,80,255,0.06) 100%)',border:'1px solid rgba(99,155,255,0.18)',padding:'16px',marginBottom:16}}>
+              <div className="neo-win">
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
                   <div style={{fontSize:11,color:'var(--dim)',fontWeight:700,textTransform:'uppercase',letterSpacing:1}}>Наступний урок</div>
                   {countdown && <div style={{fontSize:11,fontWeight:800,padding:'3px 9px',borderRadius:RAD.sm,color:'#6b9bff',background:'rgba(107,155,255,0.12)'}}>{countdown}</div>}
@@ -864,17 +861,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
                 <div style={{fontSize:12,color:'var(--dim)',marginBottom:12}}>{next.durationHours || 1} год · Верховинна, 44</div>
                 {next.status !== 'cancelled' && isFinite(hrs) && hrs <= 3 && (
                   <div data-testid="late-row" style={{marginBottom:12}}>
-                    <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-                      <span style={{fontSize:12,fontWeight:800,color:'var(--text)',marginRight:2}}>⏱ Запізнююсь</span>
+                    <div style={{fontSize:12,fontWeight:800,color:'var(--text)',marginBottom:8}}>⏱ Запізнююсь</div>
+                    <div style={{display:'grid',gridTemplateColumns:`repeat(${LATE_MINUTES.length}, minmax(0, 1fr))`,gap:8}}>
                       {LATE_MINUTES.map(min => {
                         const sent = lateSent?.id === next.id && lateSent.min === min
                         return (
-                          <button key={min} data-testid={`late-${min}`} disabled={lateSending} onClick={() => sendLate(next, min)} style={{
-                            padding:'7px 11px',borderRadius:RAD.sm,border:'1px solid rgba(255,255,255,0.12)',cursor:'pointer',fontFamily:'inherit',
-                            fontSize:12,fontWeight:800,
-                            background: sent ? 'rgba(76,175,80,0.18)' : 'rgba(251,191,36,0.1)',
-                            color: sent ? '#4caf50' : 'var(--text)',
-                          }}>{min} хв</button>
+                          <button key={min} data-testid={`late-${min}`} disabled={lateSending} onClick={() => sendLate(next, min)} className={`neo-btn${sent ? ' card-btn--ok' : ''}`} style={{minHeight:36,padding:'6px 4px',fontSize:12}}>{min} хв</button>
                         )
                       })}
                     </div>
@@ -891,18 +883,18 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             )
           })()}
           {showGoogleReview && (
-            <div data-testid="google-review-card" style={{borderRadius:RAD.lg,background:'rgba(251,191,36,0.08)',border:'1px solid rgba(251,191,36,0.3)',padding:'14px 16px',marginBottom:16}}>
+            <div data-testid="google-review-card" className="neo-win">
               <div style={{fontSize:14,fontWeight:800,color:'var(--text)',marginBottom:4}}>Подобаються уроки?</div>
               <div style={{fontSize:12,color:'var(--dim)',lineHeight:1.45,marginBottom:10}}>Залиште, будь ласка, відгук на Google Картах. Це допомагає іншим знайти інструктора.</div>
-              <div style={{display:'flex',gap:8}}>
+              <div className="grid-2">
                 <a data-testid="google-review-go" href={googleReviewUrl} target="_blank" rel="noopener noreferrer"
                   onClick={() => { setGoogleReviewState(user.uid, { done: true }); setGReviewHidden(true) }}
-                  style={{flex:1,textAlign:'center',padding:'9px 12px',borderRadius:RAD.sm,background:'linear-gradient(145deg,#fbbf24,#d97706)',color:'#1f1300',fontSize:13,fontWeight:800,textDecoration:'none'}}>
+                  className="neo-btn neo-btn--primary">
                   Залишити відгук
                 </a>
                 <button data-testid="google-review-later"
                   onClick={() => { setGoogleReviewState(user.uid, { snoozeUntil: Date.now() + 30 * 86400000 }); setGReviewHidden(true) }}
-                  style={{padding:'9px 12px',borderRadius:RAD.sm,border:'1px solid rgba(255,255,255,0.12)',background:'transparent',color:'var(--dim)',fontSize:13,fontWeight:700,fontFamily:'inherit',cursor:'pointer'}}>
+                  className="neo-btn">
                   Не зараз
                 </button>
               </div>
@@ -919,23 +911,13 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Завершені ({doneList.length})</div>
               {(showAllCompleted ? doneList : doneList.slice(0, 10)).map(b => renderCard(b, true))}
               {cancelledList.length > 0 && (
-                <button onClick={() => setShowCancelled(v => !v)} style={{
-                  display:'block', width:'100%', marginTop:8, marginBottom:12, padding:'10px 16px',
-                  borderRadius:RAD.md, border:'1px solid rgba(255,255,255,0.1)',
-                  background:'rgba(255,255,255,0.04)', color:'var(--dim)',
-                  fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
-                }}>{showCancelled ? '▲ Сховати скасовані' : `▼ Показати скасовані (${cancelledList.length})`}</button>
+                <button onClick={() => setShowCancelled(v => !v)} className="neo-btn" style={{margin:'8px 0 16px'}}>{showCancelled ? '▲ Сховати скасовані' : `▼ Показати скасовані (${cancelledList.length})`}</button>
               )}
               {showCancelled && cancelledList.map(b => renderCard(b, true))}
               {doneList.length > 10 && (
                 <button
                   onClick={() => setShowAllCompleted(v => !v)}
-                  style={{
-                    display:'block', width:'100%', marginTop:8, marginBottom:12, padding:'10px 16px',
-                    borderRadius:RAD.md, border:'1px solid rgba(255,255,255,0.1)',
-                    background:'rgba(255,255,255,0.04)', color:'var(--dim)',
-                    fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
-                  }}
+                  className="neo-btn" style={{margin:'8px 0 16px'}}
                 >
                   {showAllCompleted ? '▲ Сховати' : `▼ Показати всі (${doneList.length})`}
                 </button>
