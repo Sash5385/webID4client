@@ -116,3 +116,15 @@ html.neo-ui.neo-ui body[data-theme] :is(.contact-btn--call,.contact-btn--tg,.con
 html.neo-ui.neo-ui body[data-theme] :is(.chat-tab-btn,.cal-nav-btn,.edit-btn,.edit-cancel,.logout-btn,.school-btn,.theme-btn,.stat-btn,.contact-link,.chat-send-btn,.edit-save,.slot,.cal-day):active:not(:disabled) { box-shadow: var(--neo-in) !important; }
 .logout-btn { --mc: #ef5350; }
 html.neo-ui body[data-theme="light"] .logout-btn { --mc: #c62828; }
+
+/* ─── Вибрані / натиснуті стани: неоморф «вдавлено» замість старого градієнта й світіння ───
+   Вибраний день, слот, послуга, тривалість, плитка профілю — вдавлені, з кольором акценту. */
+html.neo-ui.neo-ui.neo-ui body[data-theme] :is(.cal-day.selected,.slot.selected,.svc-tile.selected,.dur-pill.active,.edit-tile.selected) {
+  background: var(--neo-win) !important;
+  color: var(--accent) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neo-in), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  font-weight: 900;
+}
+html.neo-ui.neo-ui.neo-ui body[data-theme] .cal-day.selected { border-radius: var(--r-md) !important; }
+html.neo-ui.neo-ui.neo-ui body[data-theme] :is(.cal-day,.slot,.svc-tile,.dur-pill,.edit-tile):active:not(.disabled):not(:disabled) { box-shadow: var(--neo-in) !important; transform: none; }
