@@ -370,6 +370,22 @@ rep('this.player.setNight(this.night,!1)','this.player.setNight(HlOn_,!1)')
 rep('Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),T4(w2)})','Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),T4(w2),HlOn_=X2!=="day",HlL_()})')
 # дитина менша (масштаб як у дітей)
 rep('b=c%11===0,w=b?.7','b=c%11===0||h.child_,w=b?.7')
+
+# ---- 33. Кільце: заїзди/з'їзди без «зубців» — асфальт між смугами, розмітка на дугах, крайова лінія до кільця
+RGJS=r"""{let rg=h.rings[0];if(rg&&rg.arms&&rg.arms.length){let G={};for(let c of h.connList){if(c.turn!=="entry"&&c.turn!=="exit")continue;let k=c.id.split(":");if(k.length<3||k[0]!==rg.id)continue;(G[k[1]]=G[k[1]]||[])[c.turn==="entry"?c.data.to.lane:c.data.from.lane]=c}
+let Qz=(k,Z,Y,X,e1)=>{let J=Math.hypot(Z.x-k.x,Z.z-k.z)||1,j=-(Z.z-k.z)/J*Y/2,h1=(Z.x-k.x)/J*Y/2;R.quadUp({x:k.x-j,z:k.z-h1},{x:k.x+j,z:k.z+h1},{x:Z.x+j,z:Z.z+h1},{x:Z.x-j,z:Z.z-h1},X,e1)},P=(c,t)=>c.path.pose(Math.max(0,Math.min(c.path.length,t*c.path.length))),N=36,rOut=rg.r+rg.laneWidth;
+for(let a in G){let L=G[a];if(!L[0]||!L[1])continue;let A=[],B=[];for(let i=0;i<=N;i++){A.push(P(L[0],i/N)),B.push(P(L[1],i/N))}
+// асфальт між смугами — без щілини там, де дуги розходяться
+for(let i=0;i<N;i++)m.quadUp({x:A[i].x,z:A[i].z},{x:B[i].x,z:B[i].z},{x:B[i+1].x,z:B[i+1].z},{x:A[i+1].x,z:A[i+1].z},Xe-.004,l.asph);
+// переривчаста між смугами (до краю кільця)
+let M=[];for(let i=0;i<=N;i++){let x=(A[i].x+B[i].x)/2,z=(A[i].z+B[i].z)/2;M.push({x,z,ii:Math.hypot(x-rg.cx,z-rg.cz)<rOut+.4})}
+let acc=0,on=!0,seg=0;for(let i=0;i<N;i++){let q=M[i],w=M[i+1],d=Math.hypot(w.x-q.x,w.z-q.z);acc+=d;on&&!q.ii&&!w.ii&&Qz(q,w,2*Ge,_e,Z1.mark);acc>=(on?3:3)&&(on=!on,acc=0)}
+// крайова права лінія вздовж зовнішньої смуги (від дороги до кільця)
+for(let i=0;i<N;i++){let q=B[i],w=B[i+1],dx=w.x-q.x,dz=w.z-q.z,d=Math.hypot(dx,dz)||1,ox=-dz/d*(rg.laneWidth/2-.2),oz=dx/d*(rg.laneWidth/2-.2),u={x:q.x+ox,z:q.z+oz},v={x:w.x+ox,z:w.z+oz};Math.hypot(u.x-rg.cx,u.z-rg.cz)>rOut+.3&&Math.hypot(v.x-rg.cx,v.z-rg.cz)>rOut+.3&&Qz(u,v,2*Ge,_e,Z1.mark)}}}}"""
+rep('for(let k of h.connList)Dn(m,S1(k.path.pts),1.9,Xe,l.asph);','for(let k of h.connList)Dn(m,S1(k.path.pts),1.9,Xe,l.asph);'+RGJS)
+# крайова лінія дороги — до самого кінця смуги, далі її веде дуга
+rep('k.ringEntry&&Y.push([k.length-14,k.length]),k.ringExit&&Y.push([0,14]);','k.ringEntry&&Y.push([k.length-1,k.length]),k.ringExit&&Y.push([0,1]);')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
