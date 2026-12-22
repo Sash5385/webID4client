@@ -6,7 +6,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, claimSlot, unclaimSlot, saveStudentNote, rateBooking, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment, subscribeLessonPackages, refundMyPackage } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -381,6 +381,34 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [upcoming])
 
+  // Онлайн-оплата уроку: ?pay=<id> — прокрутити до запису з кнопкою «Оплатити»; ?paid=<id> — повернення зі сторінки банку
+  const [payingId, setPayingId] = useState(null)
+  useEffect(() => {
+    const qs = new URLSearchParams(window.location.search)
+    const id = qs.get('pay') || qs.get('paid')
+    if (!id || !upcoming.some(b => b.id === id)) return
+    const el = document.getElementById(`bk-${id}`)
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [upcoming])
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).get('paid')) return
+    setToast({ msg: 'Дякуємо! Статус оплати оновиться за хвилину', type: 'success' })
+    const t = setTimeout(() => setToast(null), 3200)
+    return () => clearTimeout(t)
+  }, [])
+  const PAY_ERR = {
+    'too-early': 'Оплата відкриється за добу до уроку',
+    'deadline-passed': 'Час на оплату минув',
+    'already-paid': 'Урок уже оплачено',
+    'not-required': 'Для цього уроку онлайн-оплата не потрібна',
+  }
+  const doPay = async (b) => {
+    if (payingId) return
+    setPayingId(b.id)
+    try { window.location.assign(await requestLessonPayment(b.id)) }
+    catch (e) { showToast(PAY_ERR[e.message] || 'Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setPayingId(null) }
+  }
+
   const doConfirm = async (b) => {
     if (confirmingId) return
     setConfirmingId(b.id)
@@ -395,6 +423,47 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   }, [])
 
   const changeWindowHours = adminSettings.minChangeHours ?? 24
+
+  // Пакети уроків: залишок годин і купівля (ціни задає інструктор: admin_settings/payments/packages)
+  const [packages, setPackages] = useState({})
+  useEffect(() => (user?.uid ? subscribeLessonPackages(user.uid, setPackages) : undefined), [user?.uid])
+  const hoursLeft = Object.values(packages).filter(p => p?.status === 'active').reduce((sum, p) => sum + (Number(p.hoursLeft) || 0), 0)
+  const packageOffers = Object.entries(adminSettings.payments?.packages || {})
+    .map(([id, v]) => ({ id, hours: Number((/^h(\d+)$/.exec(id) || [])[1]) || 0, price: Math.round(Number(v?.price) || 0) }))
+    .filter(o => o.hours > 0 && o.hours % 5 === 0 && o.price > 0)
+    .sort((a, b) => a.hours - b.hours)
+  const [buyingPkg, setBuyingPkg] = useState(null)
+  // Повернення пакета учнем: сума як на сервері (lessonPayments.packageRefundAmount)
+  const pkgRefund = (p) => {
+    const hours = Number(p?.hours) || 0, left = Number(p?.hoursLeft) || 0, amount = Number(p?.amount) || 0
+    if (!hours || left <= 0 || amount <= 0) return 0
+    if (typeof p.usedValue === 'number') return Math.max(0, Math.floor(amount - p.usedValue))
+    return Math.floor((amount * Math.min(left, hours)) / hours)
+  }
+  const [refundAsk, setRefundAsk] = useState(null) // id пакета, для якого показано підтвердження
+  const [refundBusy, setRefundBusy] = useState(false)
+  const REFUND_ERR = { 'nothing-to-refund': 'Повертати нічого: проведені уроки вже покривають суму пакета', 'not-active': 'Пакет уже повернено' }
+  const doRefund = async (id) => {
+    if (refundBusy) return
+    setRefundBusy(true)
+    try { const amt = await refundMyPackage(id); showToast(`Повернення ${amt} ₴ оформлено, гроші надійдуть на картку`) }
+    catch (e) { showToast(REFUND_ERR[e.message] || 'Не вдалося оформити повернення. Спробуйте ще раз', 'error') }
+    finally { setRefundBusy(false); setRefundAsk(null) }
+  }
+  const activePackages = Object.entries(packages).filter(([, p]) => p?.status === 'active' && (Number(p.hoursLeft) || 0) > 0)
+  // Повернулись зі сторінки банку кнопкою «Назад» (сторінка з кешу) — знімаємо «Зачекайте…»
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) { setBuyingPkg(null); setPayingId(null) } }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+  const buyPackage = async (o) => {
+    if (buyingPkg) return
+    setBuyingPkg(o.id)
+    try { window.location.assign(await requestLessonPayment({ packageId: o.id })) }
+    catch { showToast('Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setBuyingPkg(null) }
+  }
+
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type })
@@ -417,7 +486,9 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     setCancelConfirmId(null)
     try {
       await cancelBooking(user.uid, booking.id)
-      showToast(`Урок ${booking.date} о ${booking.time} скасовано`)
+      showToast(booking.payment?.status === 'paid'
+        ? `Урок ${booking.date} о ${booking.time} скасовано. Щодо повернення оплати інструктор зв'яжеться з вами`
+        : `Урок ${booking.date} о ${booking.time} скасовано`)
     } catch (e) {
       showToast('Помилка: ' + e.message, 'error')
     }
@@ -497,6 +568,29 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               <span style={{display:'inline-flex',alignItems:'center',gap:5}}><MetalIcon name="edit" size={16}/>Залишити відгук</span>
             </button>
           ))}
+          {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
+          {!isPast && b.status !== 'cancelled' && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && b.createdBy !== 'admin' && b.source !== 'finddrive' && (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0))) > 0)) && (
+            <div style={{marginTop:6}}>
+              <button data-testid={`pay-${b.id}`} disabled={payingId === b.id} onClick={() => doPay(b)}
+                style={{maxWidth:'100%',boxSizing:'border-box',textAlign:'left',lineHeight:1.25,padding:'9px 12px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.6)',background:'rgba(251,191,36,0.16)',color:'var(--text)',fontWeight:800,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>
+                💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment?.amount || (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0)))} ₴`}
+              </button>
+              {b.payment?.deadlineAt && (
+                <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>
+                  {b.payment.optional ? 'Можна оплатити онлайн до початку уроку' : <>Оплатіть до {new Date(b.payment.deadlineAt).toLocaleString('uk', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, інакше урок скасується</>}
+                </div>
+              )}
+            </div>
+          )}
+          {b.payment?.status === 'paid' && (
+            <div className="booking-meta" style={{ color: '#4caf50', marginTop: 4 }}>💳 Оплачено{b.payment.method === 'package' ? ' з пакета' : b.payment.paidAmount ? ` ${b.payment.paidAmount} ₴` : ''}</div>
+          )}
+          {b.payment?.status === 'refunded' && (
+            <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>↩️ Кошти повернено</div>
+          )}
+          {b.status === 'cancelled' && b.cancelledBy === 'payment_timeout' && (
+            <div className="booking-meta" style={{ color: 'var(--dim)', marginTop: 4 }}>Скасовано: оплата не надійшла вчасно</div>
+          )}
           {/* Підтвердження присутності — за 48 год до уроку (нагадування за 24 і 2 год ведуть сюди) */}
           {!isPast && b.status !== 'cancelled' && !b.studentConfirmed && hoursUntilLesson(b) > 0 && hoursUntilLesson(b) <= 48 && (
             <button data-testid={`confirm-${b.id}`} disabled={confirmingId === b.id} onClick={() => doConfirm(b)}
@@ -603,8 +697,58 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     return <div style={{textAlign:'center', padding:'60px'}}><div className="spinner" style={{margin:'0 auto'}}></div></div>
   }
 
+  // Режим оплати: off | optional | required (старі налаштування — лише enabled)
+  const payModeOn = ['optional', 'required'].includes(adminSettings.payments?.mode) || (adminSettings.payments?.mode == null && adminSettings.payments?.enabled === true)
+  const packagesOn = hoursLeft > 0 || (payModeOn && packageOffers.length > 0)
+  const payOptional = adminSettings.payments?.mode === 'optional'
+  const pkgN = packageOffers.length
+  const pkgCols = pkgN <= 3 ? Math.max(pkgN, 1) : pkgN % 3 === 0 ? 3 : pkgN % 2 === 0 ? 2 : 3
+
   return (
     <div className="fade-up">
+      {packagesOn && (
+        <div data-testid="packages-card" style={{margin:'12px 0',padding:'12px 14px',borderRadius:RAD.md,border:'1px solid rgba(251,191,36,0.35)',background:'rgba(251,191,36,0.08)',boxSizing:'border-box'}}>
+          <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+            <span style={{fontSize:14,fontWeight:800,color:'var(--text)'}}>Пакет уроків</span>
+            <span data-testid="packages-left" style={{fontSize:13,fontWeight:800,color:hoursLeft > 0 ? '#4caf50' : 'var(--dim)'}}>Залишок: {Math.round(hoursLeft * 100) / 100} год</span>
+          </div>
+          {hoursLeft > 0 && <div style={{fontSize:11,color:'var(--dim)',marginTop:3}}>Уроки оплачуються з пакета автоматично за добу до початку</div>}
+          {packageOffers.length > 0 && (
+            // Кнопки на всю ширину й однакові: рівні колонки (4 → 2×2, 6 → 3×2), однакова висота
+            <div style={{display:'grid',gridTemplateColumns:`repeat(${pkgCols}, minmax(0, 1fr))`,gap:8,marginTop:10}}>
+              {packageOffers.map(o => (
+                <button key={o.id} data-testid={`buy-${o.id}`} disabled={!!buyingPkg} onClick={() => buyPackage(o)}
+                  style={{width:'100%',minHeight:56,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,border:'1px solid rgba(251,191,36,0.55)',background:'rgba(251,191,36,0.14)',color:'var(--text)',fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer',lineHeight:1.25,textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',opacity:buyingPkg && buyingPkg !== o.id ? 0.5 : 1}}>
+                  <span>{o.hours} год</span>
+                  <span style={{fontWeight:700,color:'var(--gold)'}}>{buyingPkg === o.id ? 'Зачекайте…' : `${o.price} ₴`}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {activePackages.map(([id, p]) => {
+            const amt = pkgRefund(p)
+            const btn = {width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 6px',borderRadius:RAD.sm,fontFamily:'inherit',fontSize:13,fontWeight:800,cursor:'pointer'}
+            return (
+              <div key={id} style={{marginTop:10,paddingTop:10,borderTop:'1px solid rgba(251,191,36,0.25)'}}>
+                <div style={{fontSize:12,color:'var(--text)',fontWeight:700}}>Пакет {p.hours} год · лишилось {p.hoursLeft} год</div>
+                {amt > 0 && (refundAsk === id ? (
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:8}}>
+                    <button data-testid={`refund-no-${id}`} disabled={refundBusy} onClick={() => setRefundAsk(null)} style={{...btn,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Ні</button>
+                    <button data-testid={`refund-yes-${id}`} disabled={refundBusy} onClick={() => doRefund(id)} style={{...btn,border:'1px solid rgba(229,57,53,0.6)',background:'rgba(229,57,53,0.14)',color:'var(--text)'}}>{refundBusy ? 'Зачекайте…' : `Так, повернути ${amt} ₴`}</button>
+                  </div>
+                ) : (
+                  <button data-testid={`refund-${id}`} onClick={() => setRefundAsk(id)} style={{...btn,marginTop:8,border:'1px solid var(--border)',background:'transparent',color:'var(--text)'}}>Повернути пакет · {amt} ₴</button>
+                ))}
+              </div>
+            )
+          })}
+          {(packageOffers.length > 0 || activePackages.length > 0) && (
+            <div data-testid="packages-refund-rule" style={{fontSize:11,color:'var(--dim)',marginTop:8,lineHeight:1.4}}>
+              Пакет можна повернути будь-коли кнопкою «Повернути пакет». Проведені уроки тоді рахуються за звичайною ціною, решта суми одразу повертається на картку, а години пакета обнуляються.
+            </div>
+          )}
+        </div>
+      )}
       {upcoming.length === 0 && completed.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-emoji"><MetalIcon name="calendar" size={56}/></div>
