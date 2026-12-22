@@ -271,6 +271,17 @@ export default function Landing({ user, profile }) {
                 </div>
               </div>
               {/* 3D-тренажер — одразу під «20 років досвіду», на всю ширину */}
+              {/* картинка тренажера — теж відкриває /trainer */}
+              <img
+                className="hero-trainer-img"
+                src="/trainer-hero.webp"
+                srcSet="/trainer-hero.webp 900w, /trainer-hero@2x.webp 1376w"
+                sizes="(max-width: 640px) 100vw, 600px"
+                width="900" height="502"
+                loading="lazy" decoding="async"
+                alt="Навчальний VW ID.4 зі знаком «Н» на круговому русі"
+                onClick={() => nav('/trainer')}
+              />
               <button className="footer-install-btn hero-trainer-btn" onClick={() => nav('/trainer')}>🚦 3D-тренажер маршрутів</button>
             </div>
           </section>
