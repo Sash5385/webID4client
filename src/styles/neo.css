@@ -80,7 +80,7 @@ html.neo-ui.neo-ui body[data-theme] .cal-add-btn { border-radius: var(--r-md) !i
 
 /* ─── Решта кабінету: чат, профіль, прогрес, запис, нижня панель ───── */
 /* вікна: той самий фон, скруглення й тінь */
-html.neo-ui.neo-ui body[data-theme] :is(.banner-card,.svc-tile,.chat-input-box,.history-msg-item,.unlock-card,.contact-phone-block,.edit-item,.botnav-inner) {
+html.neo-ui.neo-ui body[data-theme] :is(.banner-card,.svc-tile,.chat-input-box,.history-msg-item,.unlock-card,.contact-phone-block,.edit-item) {
   background: var(--neo-win) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   border-color: transparent !important;
@@ -128,3 +128,11 @@ html.neo-ui.neo-ui.neo-ui body[data-theme] :is(.cal-day.selected,.slot.selected,
 }
 html.neo-ui.neo-ui.neo-ui body[data-theme] .cal-day.selected { border-radius: var(--r-md) !important; }
 html.neo-ui.neo-ui.neo-ui body[data-theme] :is(.cal-day,.slot,.svc-tile,.dur-pill,.edit-tile):active:not(.disabled):not(:disabled) { box-shadow: var(--neo-in) !important; transform: none; }
+
+/* нижня панель — суцільна (не просвічує картки під нею), неоморф-тінь, з відступами від країв */
+html.neo-ui.neo-ui body[data-theme] .botnav-inner {
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg)) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-color: transparent !important;
+  box-shadow: var(--neo-out) !important;
+}
