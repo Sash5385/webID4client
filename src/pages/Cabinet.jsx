@@ -22,6 +22,7 @@ import { MetalIcon } from '../MetalIcon'
 import { useMosaicSwitch, MosaicOverlay } from '../mosaic'
 import './Cabinet.css'
 import '../styles/metal-buttons.css'
+import '../styles/neo.css'
 
 const TAB_COMPONENT_KEYS = ['book', 'bookings', 'progress', 'queue', 'chat', 'notifications', 'profile', 'settings']
 
@@ -47,6 +48,12 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
   const path = loc.pathname.replace('/cabinet', '').replace('/', '')
   const activeTab = path || 'book'
   const [displayedTab, mosaicPhase] = useMosaicSwitch(activeTab, 0.5)
+
+  // Неоморф для всього кабінету: клас на <html>, щоб діставав і до вікон у порталах
+  useEffect(() => {
+    document.documentElement.classList.add('neo-ui')
+    return () => document.documentElement.classList.remove('neo-ui')
+  }, [])
 
   // Невідомий шлях під /cabinet/* (раніше — <Route path="*" element={<Navigate .../>}/>)
   useEffect(() => {
