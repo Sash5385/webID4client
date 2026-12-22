@@ -17,6 +17,7 @@ import ChatTab from './cabinet/ChatTab'
 import NotifTab from './cabinet/NotifTab'
 import QueueTab from './cabinet/QueueTab'
 import ReviewModal from './cabinet/ReviewModal'
+import PushBanner from './cabinet/PushBanner'
 import { formatDateLabel } from '../utils/date'
 import { MetalIcon } from '../MetalIcon'
 import { useMosaicSwitch, MosaicOverlay } from '../mosaic'
@@ -58,7 +59,8 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
   const forceUpdate = async () => {
     try {
       const regs = await navigator.serviceWorker?.getRegistrations?.() || []
-      await Promise.all(regs.map(r => r.unregister()))
+      // Push SW (/firebase-push/) лишаємо — інакше зникає підписка на сповіщення
+      await Promise.all(regs.filter(r => !(r.scope || '').includes('firebase-push')).map(r => r.unregister()))
       if (window.caches) {
         const keys = await caches.keys()
         await Promise.all(keys.map(k => caches.delete(k)))
@@ -273,6 +275,9 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
           </div>
         )
       })}
+
+      {/* PUSH: кнопка дозволу (iOS вимагає натискання) */}
+      <PushBanner user={user} />
 
       {/* CONTENT */}
       <div

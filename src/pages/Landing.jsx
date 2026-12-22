@@ -5,6 +5,7 @@ import { useTheme } from '../hooks/useTheme'
 import { APP_VERSION } from '../version.js'
 import { getAdminServices, getUpcomingFreeSlots, subscribeApprovedReviews } from '../firebase/db'
 import { parseYMD, getDayName, getMonthShort, formatDateYMD } from '../utils/date'
+import PushBanner from './cabinet/PushBanner'
 import './Landing.css'
 
 const REVIEWS_URL = 'https://europe-west1-id4drive-booking-44182.cloudfunctions.net/getGoogleReviews'
@@ -205,7 +206,8 @@ export default function Landing({ user, profile }) {
   const forceUpdate = async () => {
     try {
       const regs = await navigator.serviceWorker?.getRegistrations?.() || []
-      await Promise.all(regs.map(r => r.unregister()))
+      // Push SW (/firebase-push/) лишаємо — інакше зникає підписка на сповіщення
+      await Promise.all(regs.filter(r => !(r.scope || '').includes('firebase-push')).map(r => r.unregister()))
       if (window.caches) {
         const keys = await caches.keys()
         await Promise.all(keys.map(k => caches.delete(k)))
@@ -240,6 +242,8 @@ export default function Landing({ user, profile }) {
       </header>
 
       <div className="container">
+        {/* Дозвіл сповіщень ще до входу (iOS — лише з натискання) */}
+        <PushBanner user={user} />
 
         {/* HERO + MAP */}
         <div className="hero-row">
