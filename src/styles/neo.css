@@ -1,35 +1,34 @@
-/* ─── Неоморф для всього кабінету учня ───────────────────────────────
-   Вмикається класом neo-ui на <html> (ставить Cabinet.jsx).
-   Вікна, картки й кнопки — кольору поверхні, об'єм дають дві тіні:
+/* ─── Неоморф для всього клієнта (лендинг + кабінет учня) ───────────────────────────────
+   Вмикається класом neo-ui на <html> (ставить main.jsx) — для всього клієнта: лендинг і кабінет.
+   Вікна й картки лишають фон своєї теми (скло, градієнт), кнопки — прозорі,
+   тобто кольору вікна під ними; об'єм дають дві тіні:
    світла зверху-зліва й темна знизу-справа; натиснута кнопка — вдавлена.
    Подвоєний .neo-ui — щоб перебити теми fog/palettes, які теж з !important. */
-html.neo-ui { --neo-bg: var(--surface); --neo-hi: rgba(255,255,255,0.07); --neo-lo: rgba(0,0,0,0.62); }
+html.neo-ui { --neo-bg: transparent; --neo-hi: rgba(255,255,255,0.07); --neo-lo: rgba(0,0,0,0.62); }
 html.neo-ui body[data-theme="light"] { --neo-hi: rgba(255,255,255,0.95); --neo-lo: rgba(150,160,180,0.55); }
 
 /* вікна й картки */
-html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"]) {
-  background: var(--neo-bg) !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  border: 1px solid transparent !important;
+html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"],.flow-card,.choice-tile,.pricing-bubble,.terms-item,.contact-row,.slot-chip,.reveal-tile,.landing-topbar) {
+  border-color: transparent !important;
   box-shadow: 7px 7px 16px var(--neo-lo), -6px -6px 14px var(--neo-hi) !important;
 }
 /* вкладені елементи (дата уроку, рядки інфо, пігулки тривалості) — вдавлені */
-html.neo-ui.neo-ui body[data-theme] :is(.booking-date,.dialog-info-row,.dur-pill) {
+html.neo-ui.neo-ui body[data-theme] :is(.booking-date,.dialog-info-row,.dur-pill,.feature-icon,.service-icon,.contact-ico,.terms-ico) {
   background: var(--neo-bg) !important;
   border-color: transparent !important;
   box-shadow: inset 3px 3px 7px var(--neo-lo), inset -3px -3px 7px var(--neo-hi) !important;
 }
 
 /* кнопки: вторинні — кольору поверхні, головні — кольору акценту */
-html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn,.pf-btn,.action-btn:not(.action-btn--metal),.cal-add-btn,.notif-clear-all,.chat-clear-btn) {
+html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn,.pf-btn,.action-btn:not(.action-btn--metal),.cal-add-btn,.notif-clear-all,.chat-clear-btn,.btn-login,.btn-school,.terms-btn,.footer-install-btn,.map-route-btn,.contact-icon-btn) {
   background: var(--neo-bg) !important;
   color: var(--mc, var(--text)) !important;
   text-shadow: none !important;
   box-shadow: 4px 4px 9px var(--neo-lo), -3px -3px 8px var(--neo-hi) !important;
 }
-html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn.primary) {
+html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn.primary,.hero-cta,.footer-cta,.next-slot-cta) {
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--on-accent, #fff) !important;
 }
 html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn,.pf-btn,.action-btn,.cal-add-btn,.notif-clear-all,.chat-clear-btn)::before { content: none !important; }
 html.neo-ui.neo-ui body[data-theme] :is(.btn-primary,.dialog-btn,.pf-btn,.action-btn:not(.action-btn--metal),.cal-add-btn,.notif-clear-all,.chat-clear-btn):active:not(:disabled) {
