@@ -26,8 +26,8 @@ def call(url, body=None):
 
 vs = call('https://texttospeech.googleapis.com/v1/voices?languageCode=uk-UA').get('voices', [])
 for v in vs: print('voice', v['name'], v.get('ssmlGender'))
-pick = None
-for pref in ('Chirp3-HD', 'Chirp-HD', 'Neural2', 'Wavenet', 'Standard'):
+pick = os.environ.get('TTS_VOICE') if any(v['name'] == os.environ.get('TTS_VOICE') for v in vs) else None
+for pref in ([] if pick else ('Chirp3-HD', 'Chirp-HD', 'Neural2', 'Wavenet', 'Standard')):
     c = [v for v in vs if pref in v['name']]
     m = [v for v in c if v.get('ssmlGender') == 'MALE']
     if m or c: pick = (m or c)[0]['name']; break
