@@ -1,0 +1,26 @@
+# Голос інспектора тренажера: озвучує scripts/tts/phrases.json через Google Cloud TTS і викладає mp3 як артефакт «voice».
+name: Голос інспектора (TTS)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/tts/**', '.github/workflows/tts.yml']
+permissions:
+  contents: read
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install google-auth requests
+      - run: python scripts/tts/gen.py scripts/tts/phrases.json out/voice
+        env:
+          GCP_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TTS_VOICE: uk-UA-Chirp3-HD-Charon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: out/voice
