@@ -1,9 +1,9 @@
 // Вставляється в бандл (patch.py, розділ 10). Не модуль — шматок коду в області видимості бандла.
 // Ситуації: 0 — ні, 1 — інколи (випадково), 2 — завжди
-var SitK="trainer.situations",Sit={em:1,off:1,reg:1};try{let v=JSON.parse(localStorage.getItem(SitK)||"{}");for(let k in Sit)(v[k]===0||v[k]===1||v[k]===2)&&(Sit[k]=v[k])}catch{}
-var SitN={em:"Спецтранспорт",off:"Несправний світлофор",reg:"Регулювальник"},SitV=["Ні","Інколи","Завжди"];
+var SitK="trainer.situations",Sit={em:1,off:1,reg:1,ev:1};try{let v=JSON.parse(localStorage.getItem(SitK)||"{}");for(let k in Sit)(v[k]===0||v[k]===1||v[k]===2)&&(Sit[k]=v[k])}catch{}
+var SitN={em:"Спецтранспорт",off:"Несправний світлофор",reg:"Регулювальник",ev:"Несподіванки"},SitV=["Ні","Інколи","Завжди"];
 function SitUI(){let P=document.getElementById("cfgPanel"),B=document.getElementById("sit"),bk=document.getElementById("sitBack");if(!P||!B||!bk)return;
-let items=Object.keys(Sit).map(k=>document.getElementById("sit_"+k)),lbl=()=>{for(let k in Sit){let b=document.getElementById("sit_"+k);b&&(b.textContent=SitN[k]+": "+SitV[Sit[k]])}B.textContent="Ситуації: "+Object.values(Sit).filter(v=>v>0).length+"/3 ▸"};
+let items=Object.keys(Sit).map(k=>document.getElementById("sit_"+k)),lbl=()=>{for(let k in Sit){let b=document.getElementById("sit_"+k);b&&(b.textContent=SitN[k]+": "+SitV[Sit[k]])}B.textContent="Ситуації: "+Object.values(Sit).filter(v=>v>0).length+"/"+Object.keys(Sit).length+" ▸"};
 // підменю: показуємо лише пункти ситуацій, решту ховаємо (панель не росте)
 let sub=on=>{for(let c of P.children)c.classList.contains("sitb")?c.hidden=!on:(c.hidden=on)};
 B.addEventListener("click",()=>sub(!0)),bk.addEventListener("click",()=>sub(!1));
