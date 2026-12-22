@@ -4,7 +4,7 @@ import { dbFail } from '../../errorReporter.js'
 import { MetalIcon } from '../../MetalIcon'
 import Hint from './Hint'
 import CalLegend from './CalLegend'
-import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability } from '../../firebase/db'
+import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, requestLessonPayment, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability } from '../../firebase/db'
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
 import { lunchForDate, isBlockedByLunchOn } from '../../utils/lunch'
 import { getInitials, pluralize } from '../../utils/format'
@@ -127,6 +127,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
   // Dialog state
   const [dialogSlot, setDialogSlot] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [payingNow, setPayingNow] = useState(false) // «Оплатити зараз» у вікні успішного запису
   const [successData, setSuccessData] = useState(null) // {type:'booking'|'queue', date, time, service, duration}
   const [studentNote, setStudentNote] = useState("")
 
@@ -393,8 +394,9 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       }
       // Якщо запис не вдалося створити (обрив мережі тощо), звільняємо щойно
       // зайняті слоти — інакше вони назавжди лишаться заблокованими без броні.
+      let newBookingId = null
       try {
-        await createBooking(user.uid, {
+        newBookingId = await createBooking(user.uid, {
           date: dateStr,
           time: startTime,
           serviceType: baseService.type,
@@ -423,7 +425,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       const hint = calLoaded && !calSubscribed && takeCalHint()
       if (hint && !calToken) prefetchCal()
       setCalHint(hint)
-      setSuccessData({ type: 'booking', date: formatDateYMD(selectedDate), time: startTime, service: bookedService, surcharge, fixedPrice, durationHours })
+      setSuccessData({ type: 'booking', bookingId: newBookingId, date: formatDateYMD(selectedDate), time: startTime, service: bookedService, surcharge, fixedPrice, durationHours })
     } catch (e) {
       showToast('Помилка: ' + e.message)
     } finally {
@@ -1095,9 +1097,21 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 <MetalIcon name="calendar" size={22}/> {calBusy ? 'Зачекайте…' : 'Додати уроки в календар телефону'}
               </button>
             )}
-            <div className="dialog-actions">
-              <button className="dialog-btn primary" data-testid="success-close" onClick={() => setSuccessData(null)}>Закрити</button>
-            </div>
+            {/* Онлайн-оплата «за бажанням»: запропонувати одразу після запису (не оплатив — урок лишається) */}
+            {successData.type === 'booking' && successData.bookingId && adminSettings.payments?.mode === 'optional' ? (
+              <div className="dialog-actions" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop: calHint && !calSubscribed ? 8 : undefined}}>
+                <button className="dialog-btn secondary" data-testid="success-close" style={{width:'100%'}} onClick={() => setSuccessData(null)}>Пізніше</button>
+                <button className="dialog-btn primary" data-testid="pay-now" style={{width:'100%'}} disabled={payingNow} onClick={async () => {
+                  setPayingNow(true)
+                  try { window.location.assign(await requestLessonPayment(successData.bookingId)) }
+                  catch { showToast('Не вдалося відкрити оплату. Оплатити можна в «Моїх записах»'); setPayingNow(false) }
+                }}>{payingNow ? 'Зачекайте…' : '💳 Оплатити зараз'}</button>
+              </div>
+            ) : (
+              <div className="dialog-actions" style={{marginTop: calHint && successData.type === 'booking' && !calSubscribed ? 8 : undefined}}>
+                <button className="dialog-btn primary" data-testid="success-close" onClick={() => setSuccessData(null)}>Закрити</button>
+              </div>
+            )}
           </div>
         </div>
       )}
