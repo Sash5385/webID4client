@@ -56,6 +56,33 @@ module.exports = function DETECT(withContrast) {
     const k = name(el) + ' + ' + name(sib); if (seen.has(k)) continue; seen.add(k)
     out.push(['ЗЛИПЛИСЬ', `${name(el)} ↔ ${name(sib)} [відступ ${Math.round(gapY > -1 && overlapX > 20 ? gapY : gapX)}px]`])
   }
+  // 4) кнопка не на всю ширину: одна в своєму рядку, але вужча за батька
+  const isBtn = el => (el.tagName === 'BUTTON' || (el.tagName === 'A' && isBox(el))) && visible(el)
+  for (const el of document.querySelectorAll('button, a')) {
+    if (!isBtn(el) || !isBox(el)) continue
+    const par = el.parentElement; if (!par) continue
+    const ps = css(par), pr = par.getBoundingClientRect(), r = el.getBoundingClientRect()
+    if (r.bottom < 0 || r.top > innerHeight || r.width < 60) continue
+    if (ps.display === 'contents' || ps.position === 'fixed' || el.closest('nav,.botnav-inner,[role="tablist"]')) continue
+    const sameRow = [...par.children].some(c => c !== el && visible(c) && (() => { const q = c.getBoundingClientRect(); return Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 4 })())
+    if (sameRow) continue
+    const inner = pr.width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
+    if (r.width < inner - 6) out.push(['НЕ НА ВСЮ ШИРИНУ', name(el) + ` [${Math.round(r.width)} з ${Math.round(inner)}px]`])
+  }
+  // 5) вікно чи кнопка впритул до лінії-розділювача над ним
+  for (const el of document.querySelectorAll('body *')) {
+    if (!isBox(el)) continue
+    let prev = el.previousElementSibling
+    while (prev && !visible(prev)) prev = prev.previousElementSibling
+    if (!prev) continue
+    const s = css(prev)
+    const line = (parseFloat(s.borderBottomWidth) > 0 && !/rgba\([^)]*,\s*0\)$/.test(s.borderBottomColor)) || prev.tagName === 'HR'
+    if (!line) continue
+    const a = prev.getBoundingClientRect(), b = el.getBoundingClientRect()
+    if (b.top > innerHeight || b.bottom < 0) continue
+    const gap = b.top - a.bottom
+    if (gap > -1 && gap < 6 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 20) out.push(['ВПРИТУЛ ДО ЛІНІЇ', name(el) + ` [відступ ${Math.round(gap)}px]`])
+  }
   if (document.documentElement.scrollWidth > vw + 1) out.push(['СТОРІНКА ШИРША ЗА ЕКРАН', `${document.documentElement.scrollWidth} > ${vw}`])
   if (withContrast) {
     // Наближено: колір тексту × прозорість предків над першим суцільним фоном (фото/blur не враховує)

@@ -74,8 +74,11 @@
 .notif-toolbar {
   display: flex;
   justify-content: center;
-  padding: 0 2px 4px;
+  /* правило: кнопка на всю ширину й не прилипає до лінії згори та до карток знизу */
+  padding: 12px 4px 0;
+  margin-bottom: 14px;
 }
+.notif-toolbar .notif-clear-all { width: 100%; min-height: 44px; }
 
 .notif-clear-all {
   background: none;
