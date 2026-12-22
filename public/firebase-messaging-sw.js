@@ -41,7 +41,9 @@ messaging.onBackgroundMessage((payload) => {
     vibrate: [200, 100, 200],
     data: { url, ...(payload.data || {}) },
   }
-  self.registration.showNotification(title, options)
+  // return: SDK чекає на цей проміс. Safari (iOS) вимагає, щоб кожен push показав
+  // сповіщення до завершення події, інакше після кількох «тихих» пушів забирає дозвіл.
+  return self.registration.showNotification(title, options)
 })
 
 self.addEventListener('notificationclick', (e) => {
