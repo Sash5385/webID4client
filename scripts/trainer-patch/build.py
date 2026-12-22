@@ -14,10 +14,13 @@ assert out.count(q)==1
 out=out.replace(q,q+'\n    <button class="mini" id="dens" aria-label="Щільність трафіку">Трафік: 100%</button>'
  '\n    <button class="mini" id="seas" aria-label="Пора року">Пора року: Авто</button>'
  '\n    <button class="mini" id="sway" aria-label="Хитавиця камери">Хитавиця: Увімк</button>'
+ '\n    <button class="mini" id="lights" aria-label="Фари (клавіша L)">Фари: Вимк</button>'
+ '\n    <button class="mini" id="voice" aria-label="Голос інспектора">Голос інспектора: Увімк</button>'
  '\n    <button class="mini" id="sit" aria-label="Ситуації на дорозі">Ситуації ▸</button>'
  '\n    <button class="mini sitb" id="sit_em" hidden>Спецтранспорт: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_off" hidden>Несправний світлофор: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_reg" hidden>Регулювальник: Інколи</button>'
+ '\n    <button class="mini sitb" id="sit_ev" hidden>Несподіванки: Інколи</button>'
  '\n    <button class="mini sitb" id="sitBack" hidden>‹ Назад</button>')
 open(os.path.join(repo,'public/trainer/index.html'),'w',encoding='utf8').write(out)
 for f in ('_orig.js','_new.js'):os.remove(os.path.join(here,f))
