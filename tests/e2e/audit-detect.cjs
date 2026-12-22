@@ -64,6 +64,7 @@ module.exports = function DETECT(withContrast) {
     const ps = css(par), pr = par.getBoundingClientRect(), r = el.getBoundingClientRect()
     if (r.bottom < 0 || r.top > innerHeight || r.width < 60) continue
     if (ps.display === 'contents' || ps.position === 'fixed' || el.closest('nav,.botnav-inner,[role="tablist"]')) continue
+    if (ownText(par)) continue // кнопка всередині рядка тексту (напр. «Редагувати» в повідомленні) — не окрема
     const sameRow = [...par.children].some(c => c !== el && visible(c) && (() => { const q = c.getBoundingClientRect(); return Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 4 })())
     if (sameRow) continue
     const inner = pr.width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
