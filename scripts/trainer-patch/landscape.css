@@ -47,3 +47,13 @@
 #etm_ { margin-left: 6px; font-variant-numeric: tabular-nums; }
 #etm_[hidden] { display: none; }
 .cmp_ { margin: 6px 0 8px; font-size: 13px; opacity: .85; }
+/* панель налаштувань: непрозора картка під дзеркалами, одна колонка, кнопки на всю ширину й однакові */
+html body #cfgPanel:not([hidden]) { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; left: max(8px, env(safe-area-inset-left, 0px)) !important; top: 136px !important; bottom: 8px !important; width: min(250px, calc(50vw - 16px)); max-height: none !important; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px; box-sizing: border-box; background: #121722; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 6 !important; grid-template-columns: none; }
+html body #cfgPanel .mini { width: 100%; min-height: 34px; height: auto !important; padding: 6px 10px; box-sizing: border-box; text-align: left; white-space: normal; line-height: 1.2; background: #232b3a !important; color: #f2f5fa !important; border: 1px solid rgba(255,255,255,.14) !important; opacity: 1 !important; transform: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none; flex: 0 0 auto; }
+html body #cfgPanel .mini.armed { background: #3b82f6 !important; color: #fff !important; }
+/* iPhone/iPad: розмиття фону над WebGL змушує Safari перемальовувати шари щокадру — вимикаємо, фон робимо щільнішим */
+@supports (-webkit-touch-callout: none) {
+  html body * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html body #speedfx { display: none !important; }
+  html body .mini, html body #pad > .k { background-color: rgba(20,25,36,.92); }
+}

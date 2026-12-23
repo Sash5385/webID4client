@@ -133,9 +133,9 @@ let tb=Math.random()<.35?1:0,o={id:9e5+B.k++,legs:[{path:e.ref,kind:"lane",edge:
 m.traffic.cars.push(o),B.list.push(o);break}}
 for(let o of B.list){let b=o.bus,e=b.e;if(m.edge!==e||m.mode!=="edge"){b.gone=!0;continue}let rear=o.s-6-(m.s+(m.cfg.car.length||4.4)/2);
 if(b.st==="wait"&&rear<b.trig+45&&m.peds&&m.peds.list){let dr=m.net.pose(e,o.s-4.3,b.d0+1.45);for(let q of m.peds.list){if(q.kind!=="stop"||q.brd===0)continue;let dx=dr.x-q.x,dz=dr.z-q.z,L=Math.hypot(dx,dz);if(L>11)continue;if(L<.45){q.brd=0,q.x=1e6;continue}let st=Math.min(L,1.25*dt);q.x+=dx/L*st,q.z+=dz/L*st,q.a=Math.atan2(dx,-dz),q.speed=1.25,q.brd=1}}if(b.st==="wait"&&rear<b.trig&&rear>-3)b.st="sig",b.t=0,o.turn=-1,m.hint&&m.hint("bus:"+o.id,"%s");
-if(b.st==="sig"&&(b.t+=dt)>1.6)b.st="go",o.braking=!1;
-if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),gp=(s1,v1,L1)=>{let g=s1-o.s-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))};Math.abs(m.d-dd0)<2.2&&m.s>o.s&&gp(m.s,m.v,2.2);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;let q=e.ref.project(c.x,c.z);q.s>o.s&&q.s-o.s<46&&Math.abs(q.d-dd0)<1.7&&gp(q.s,c.v||0,(c.len||4.4)/2)}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
-if(k>=1&&b.st==="go")b.st="run",o.turn=0;
+if(b.st==="sig"&&(b.t+=dt)>1.6){let blk=m.traffic.cars.some(c=>{if(c===o||c.kind==="parked")return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;return Math.abs(q.d-b.dR)<1.9&&ds>-22&&ds<9});blk||(b.st="go",o.braking=!1)}
+if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),nb=(x,z,v1,L1,hw1)=>{let q=e.ref.project(x,z),ds=q.s-o.s,lat=Math.abs(q.d-dd0);if(ds>0&&ds<46&&lat<2.1){let g=ds-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))}else if(Math.abs(ds)<6+L1+1.2&&lat<1.25+hw1+.7)cap=0};nb(m.x,m.z,m.v,2.2,.95);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95)}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
+if(k>=1&&b.st==="go")b.st="run",o.turn=0;for(let c of m.traffic.cars){if(c===o||c.kind==="parked"||c.kind==="bus")continue;let q=e.ref.project(c.x,c.z),ds=q.s-o.s,L1=(c.len||4.4)/2;if(ds<0&&ds>-(6+L1+1.5)&&Math.abs(q.d-dd)<1.25+(c.hw||.95)+.2){c.v=Math.min(c.v||0,o.v);let lg=c.legs&&c.legs[c.leg];if(lg&&lg.edge===e&&typeof c.s==="number"){let ov=6+L1+1.5+ds;ov>0&&(c.s-=ov)}}}
 if(b.st==="go"&&!b.f&&k>.08){let inR=Math.abs(m.d-b.dR)<1.7;inR&&m.v>1.5&&rear<3.5&&rear>-11&&(b.f=!0,m.fault("busYield"))}
 if(o.s>e.length-8)b.gone=!0}}
 if(B.list.some(o=>o.bus.gone)){let G=new Set(B.list.filter(o=>o.bus.gone).map(o=>o.id));m.traffic.cars=m.traffic.cars.filter(c=>!G.has(c.id)),B.list=B.list.filter(o=>!G.has(o.id))}}
@@ -418,6 +418,20 @@ rep('function AsW_(u){',W1JS+'function AsW_(u){')
 rep('Ee("laneL",()=>E1.changeLane(-1));Ee("laneR",()=>E1.changeLane(1));','Ee("laneL",()=>MrLn_(-1));Ee("laneR",()=>MrLn_(1));')
 rep('KeyA:()=>E1.changeLane(-1),KeyD:()=>E1.changeLane(1)','KeyA:()=>MrLn_(-1),KeyD:()=>MrLn_(1)')
 rep('function RlU_(){GlU_(),PgU_(),CkW_(),EvU_(),VoU_(),MapU_()}','function RlU_(){GlU_(),PgU_(),CkW_(),EvU_(),VoU_(),MapU_(),W1U_()}')
+
+
+# 35. Навчальний режим: серйозні помилки не зупиняють проїзд; зіткнення — «мабуть, іспит не складено :)»
+LRJS=r"""var LrnTxt_="\u041C\u0430\u0431\u0443\u0442\u044C, \u0456\u0441\u043F\u0438\u0442 \u043D\u0435 \u0441\u043A\u043B\u0430\u0434\u0435\u043D\u043E :)";
+// повторне зіткнення з тим самим у навчальному режимі — не частіше ніж раз на 3 с
+function LrnD_(m,e){if(m.cfg.mode!=="learn"||m.cfg.severity[e]!=="serious")return!1;m.__lr||(m.__lr={});let t=m.__lr[e];if(t!=null&&m.t-t<3)return!0;m.__lr[e]=m.t;return!1}
+function LrnS_(m,n,t){let hit=n.code==="crash"||n.code==="pedestrianHit";if(m.cfg.mode!=="learn"){m.finish(!1,hit?t+" \u2014 "+LrnTxt_.toLowerCase():t);return}
+n.learn=1;hit&&(m.v=0,m.hint&&m.hint("lrn:"+m.t.toFixed(1),"\uD83D\uDCA5 "+LrnTxt_))}
+"""
+rep('function AsW_(u){',LRJS+'function AsW_(u){')
+rep('fault(e,t=Xn[e]){if(this.result)return;let n=','fault(e,t=Xn[e]){if(this.result||LrnD_(this,e))return;let n=',2)
+rep('n.severity==="serious"?this.finish(!1,t):','n.severity==="serious"?LrnS_(this,n,t):',2)
+rep('finish(e,t){e&&this.minorCount>=','finish(e,t){e&&this.cfg.mode==="learn"&&this.faults.some(f=>f.severity==="serious")&&(e=!1,t="\u0404 \u0441\u0435\u0440\u0439\u043E\u0437\u043D\u0456 \u043F\u043E\u043C\u0438\u043B\u043A\u0438 \u2014 \u043D\u0430 \u0456\u0441\u043F\u0438\u0442\u0456 \u0446\u0435 \u043D\u0435\u0437\u0430\u043B\u0456\u043A");e&&this.minorCount>=',2)
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
