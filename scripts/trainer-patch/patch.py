@@ -452,14 +452,14 @@ rep('n.mode==="edge"&&n.edge&&(i=Math.min(i,t.net.edge(n.edge).data.speedKmh/3.6
 # знаки: «Обмеження швидкості» (3.29), «Кінець обмеження» (3.30), «Штучна нерівність» (1.11)
 rep('for(let k of f.signs){P.addGeometry(j3,ce(k.x,1.25,k.z,0,.08,2.5,.08),Z1.pole);let Z=-Math.sin(k.a)*.08,Y=Math.cos(k.a)*.08;',
  'let SgT={},Sgn=k=>{let key=k.kind+(k.v||"")+":"+(k.was||"");if(!SgT[key]){let cv=document.createElement("canvas");cv.width=cv.height=128;let c=cv.getContext("2d");c.lineJoin="round";'
- 'if(k.kind==="bump"){c.fillStyle="#fff";c.strokeStyle="#d21f1f";c.lineWidth=12;c.beginPath();c.moveTo(64,10);c.lineTo(120,112);c.lineTo(8,112);c.closePath();c.fill();c.stroke();c.fillStyle="#111";c.beginPath();c.moveTo(30,96);c.quadraticCurveTo(64,52,98,96);c.closePath();c.fill()}'
+ 'if(k.kind==="bump"||k.kind==="kids"){c.fillStyle="#fff";c.strokeStyle="#d21f1f";c.lineWidth=12;c.beginPath();c.moveTo(64,10);c.lineTo(120,112);c.lineTo(8,112);c.closePath();c.fill();c.stroke();c.fillStyle="#111";if(k.kind==="kids"){for(let [x,y,r] of [[50,50,8],[80,58,7]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillRect(x-r*.8,y+r,r*1.6,r*2.6);c.fillRect(x-r*.8,y+r*3.6,r*.6,r*2.2);c.fillRect(x+r*.2,y+r*3.6,r*.6,r*2.2)}c.fillRect(56,64,18,4)}else{c.beginPath();c.moveTo(30,96);c.quadraticCurveTo(64,52,98,96);c.closePath();c.fill()}}'
  'else{c.fillStyle="#fff";c.beginPath();c.arc(64,64,60,0,7);c.fill();if(k.kind==="speed"){c.strokeStyle="#d21f1f";c.lineWidth=14;c.beginPath();c.arc(64,64,52,0,7);c.stroke()}else{c.strokeStyle="#222";c.lineWidth=3;c.beginPath();c.arc(64,64,58,0,7);c.stroke()}'
  'c.fillStyle="#111";c.font="bold "+(k.kind==="speed"?60:52)+"px Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(String(k.kind==="speed"?k.v:k.was),64,68);'
  'if(k.kind==="speedEnd"){c.strokeStyle="#333";c.lineWidth=6;for(let o of[-14,0,14]){c.beginPath();c.moveTo(24+o,104+o);c.lineTo(104+o,24+o);c.stroke()}}}'
  'let tx=new i3(cv);tx.colorSpace="srgb";SgT[key]=new be({map:tx,transparent:!0,toneMapped:!1})}'
  'let m=new J1(new y2(.75,.75),SgT[key]);m.position.set(k.x-Math.sin(k.a)*.1,2.65,k.z+Math.cos(k.a)*.1),m.rotation.y=-k.a,g.add(m);'
  'let bk=new J1(new y2(.72,.72),new be({color:9474192,side:1}));bk.position.copy(m.position),bk.rotation.y=-k.a,g.add(bk)};'
- 'for(let k of f.signs){P.addGeometry(j3,ce(k.x,1.25,k.z,0,.08,2.5,.08),Z1.pole);if(k.kind==="speed"||k.kind==="speedEnd"||k.kind==="bump"){Sgn(k);continue}let Z=-Math.sin(k.a)*.08,Y=Math.cos(k.a)*.08;')
+ 'for(let k of f.signs){P.addGeometry(j3,ce(k.x,1.25,k.z,0,.08,2.5,.08),Z1.pole);if(k.kind==="speed"||k.kind==="speedEnd"||k.kind==="bump"||k.kind==="kids"){Sgn(k);continue}let Z=-Math.sin(k.a)*.08,Y=Math.cos(k.a)*.08;')
 # лежачі: жовто-чорні смуги поперек смуг руху
 rep('let G=[],we=[];for(let k of f.signals)',
  'for(let e of h.edgeList){let b=e.data.bumps;if(!b)continue;let W=e.n*e.W,n_=Math.max(2,Math.round(W/.6));for(let s of b)for(let i=0;i<n_;i++){let p=h.pose(e,s,(i+.5)*W/n_);P.addGeometry(We,ce(p.x,Xe+.035,p.z,-p.a,W/n_,.07,.6),F1.color(i%2?1710618:16101888))}}'
@@ -624,5 +624,33 @@ s=s[:_k]+'inLane(e,t,n,s,i,a){let o=e.legs[e.leg],l=null,d=1/0,fw_=DnF>1.5,sa_=M
 rep('if(c.kind!=="car")continue;this.laneLogic(c,t,l,d);','if(c.kind!=="car")continue;(!(DnF>1.5)||(c.id+this.fr_)%2===0)&&this.laneLogic(c,DnF>1.5?2*t:t,l,d);')
 # dbg: доступ до моделей для скріншотів
 rep('{let L=e.__em?e.__em.list','DbgF_&&!window.__tg&&(window.__tg=this.group,window.__mdl={EmMesh,BusM_});{let L=e.__em?e.__em.list')
+
+# 36. Хвиля 2: зони «Діти» 30 км/год, повтор небезпечного моменту, парктронік
+W2JS=r"""function KdH_(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0)/4294967296}
+// точка й курс на осьовій ребра на відстані s
+function KdP_(e,s){let P=e.ref&&(e.ref.pts||e.ref);if(!Array.isArray(P)||P.length<2)return null;let acc=0;for(let i=1;i<P.length;i++){let a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc+L>=s||i===P.length-1){let u=L?Math.min(1,Math.max(0,(s-acc)/L)):0,dx=(b[0]-a[0])/(L||1),dz=(b[1]-a[1])/(L||1),w=(e.median||0)+(e.lanes||1)*(e.laneWidth||3.5)+.7;return{x:a[0]+dx*L*u-dz*w,z:a[1]+dz*L*u+dx*w,a:Math.atan2(dx,-dz)}}acc+=L}return null}
+// зони біля шкіл/дитсадків: детерміновано 1–2 на маршрут, на довгих вулицях без власних обмежень
+function KdZ_(D){if(!D||D.__kd||!D.edges)return;D.__kd=1;let C=D.edges.filter(e=>e.kind==="street"&&e.length>=600&&!(e.speedZones&&e.speedZones.length)&&(e.speedKmh||50)>30).sort((a,b)=>KdH_(D.id+a.id)-KdH_(D.id+b.id)).slice(0,2);
+for(let e of C){let s0=Math.round(e.length*(.3+KdH_(e.id)*.3)),s1=s0+220;if(s1>e.length-40)continue;let near=(e.features||[]).some(f=>f.s>s0-35&&f.s<s0+5||f.s>s1-5&&f.s<s1+25);if(near)continue;
+e.speedZones=(e.speedZones||[]).concat([[s0,s1,30]]),e.kidsZ=[s0,s1];let p1=KdP_(e,s0-6),p2=KdP_(e,s0),p3=KdP_(e,s1);p1&&D.signs.push({kind:"kids",edge:e.id,s:s0-6,x:p1.x,z:p1.z,a:p1.a}),p2&&D.signs.push({kind:"speed",v:30,was:e.speedKmh||50,edge:e.id,s:s0,x:p2.x,z:p2.z,a:p2.a}),p3&&D.signs.push({kind:"speedEnd",v:e.speedKmh||50,was:30,edge:e.id,s:s1,x:p3.x,z:p3.z,a:p3.a})}}
+var RpS_={m:null,fr:[],acc:0,last:null,nf:0,on:!1,bt:0};
+function RpRec_(m,dt){let R=RpS_;if(R.m!==m||m.t<R.lt-.5)R.m=m,R.fr=[],R.last=null,R.nf=0,R.acc=0;R.lt=m.t;if(R.on||m.result&&R.nf===m.faults.length)return;R.acc+=dt;if(R.acc>=.1&&!m.result){R.acc=0;let c=[];for(let o of m.traffic.cars)c.push([o,o.x,o.z,o.a]);R.fr.push({x:m.x,z:m.z,a:m.a,v:m.v,c});R.fr.length>80&&R.fr.shift()}
+if(m.faults.length>R.nf){for(let i=R.nf;i<m.faults.length;i++){let f=m.faults[i];(f.severity==="serious"||f.code==="crash"||f.code==="pedestrianHit"||f.code==="oncomingYield"||f.code==="busYield"||f.code==="emergencyYield")&&(R.last={fr:R.fr.slice(-60),msg:f.message,t:m.t},R.bt=performance.now()+9e3)}R.nf=m.faults.length}}
+// програвання: пауза, позиції з запису, потім відновлення стану
+function RpPlay_(){let R=RpS_,m=E1;if(!m||!R.last||R.on||!R.last.fr.length)return;let F=R.last.fr,sv={x:m.x,z:m.z,a:m.a,v:m.v,c:m.traffic.cars.map(o=>[o,o.x,o.z,o.a])},ph=h3,res=document.getElementById("result"),rh=res&&res.hidden;R.on=!0,h3=!0,res&&(res.hidden=!0);let lb=document.createElement("div");lb.className="rpl_",lb.textContent="\u23EA "+R.last.msg;document.body.appendChild(lb);let i=0,t0=performance.now();
+let st=()=>{let k=Math.min(F.length-1,Math.floor((performance.now()-t0)/1e3*10*.6));let f=F[k];m.x=f.x,m.z=f.z,m.a=f.a,m.v=f.v;for(let q of f.c)q[0].x=q[1],q[0].z=q[2],q[0].a=q[3];if(k<F.length-1&&R.on)requestAnimationFrame(st);else setTimeout(()=>{m.x=sv.x,m.z=sv.z,m.a=sv.a,m.v=sv.v;for(let q of sv.c)q[0].x=q[1],q[0].z=q[2],q[0].a=q[3];h3=ph,res&&(res.hidden=rh),lb.remove(),R.on=!1},700)};st()}
+var PkT_=0;
+var W2T_=0;function W2U_(){let m=E1;if(!m||I1)return;let n_=performance.now(),dt_=W2T_?Math.min(.25,(n_-W2T_)/1e3):0;W2T_=n_;h3||RpRec_(m,dt_);
+let b=document.getElementById("rpb_");if(b){let sh=!!RpS_.last&&!RpS_.on&&(m.result?!document.getElementById("result").hidden:performance.now()<RpS_.bt);b.hidden=!sh;b.classList.toggle("inres_",!!m.result)}
+if(m.mode==="edge"&&m.edge&&m.edge.data&&m.edge.data.kidsZ){let z=m.edge.data.kidsZ,d=z[0]-m.s;d>0&&d<70&&m.hint("kids:"+m.edge.id+":"+z[0],"\u041E\u0431\u0435\u0440\u0435\u0436\u043D\u043E, \u0434\u0456\u0442\u0438! \u041F\u043E\u043F\u0435\u0440\u0435\u0434\u0443 \u0437\u043E\u043D\u0430 30 \u043A\u043C/\u0433\u043E\u0434.")}
+// парктронік: на малій швидкості — сигнал, частішає ближче до перешкоди
+if(!m.result&&!h3&&Math.abs(m.v)<3&&D2.ctx&&!D2.muted&&localStorage.getItem("trainer.park")!=="0"){let fx=Math.sin(m.a),fz=-Math.cos(m.a),hl=(m.cfg.car.length||4.4)/2,best=9;for(let o of m.traffic.cars){let dx=o.x-m.x,dz=o.z-m.z,al=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(lat>2.2||Math.abs(al)>12)continue;let gap=Math.abs(al)-hl-(o.len||4.4)/2;(m.v>=-.05?al>0:al<0)&&gap<best&&(best=gap)}
+if(best<1.6){let n=performance.now(),iv=best<.35?120:150+best*260;n>PkT_&&(D2.tone(best<.35?2400:2000,.07,"square",.05),PkT_=n+iv)}}}
+setTimeout(function(){let st=document.getElementById("stage")||document.body;if(!document.getElementById("rpb_")){let b=document.createElement("button");b.id="rpb_",b.className="rpb_",b.hidden=!0,b.textContent="\u23EA \u041F\u043E\u0432\u0442\u043E\u0440 \u043C\u043E\u043C\u0435\u043D\u0442\u0443",b.setAttribute("data-testid","replay"),b.addEventListener("click",RpPlay_),document.body.appendChild(b)}window.addEventListener("keydown",e=>{e.code==="KeyR"&&!e.repeat&&RpPlay_()});DbgF_&&(window.__rp=RpS_)},0);
+"""
+rep('function AsW_(u){',W2JS+'function AsW_(u){')
+rep('for(let s of x.signs)D.signs.push(s);','for(let s of x.signs)D.signs.push(s);KdZ_(D);')
+rep('W1U_()}','W1U_(),W2U_()}')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
