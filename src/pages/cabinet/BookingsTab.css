@@ -202,8 +202,14 @@
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .card-btn { width: 100%; min-height: 44px; box-sizing: border-box; border-radius: var(--r-sm); font-family: inherit; text-decoration: none; }
-.card-btn--col { flex-direction: column; gap: 4px; min-height: 60px; padding: 8px 4px !important; font-size: 11px !important; }
+/* підвищена специфічність: metal-buttons.css задає .cal-add-btn padding/font-size з !important і вантажиться пізніше */
+.cal-add-btn.card-btn--col { flex-direction: column; gap: 4px; min-height: 60px; padding: 8px 2px !important; font-size: clamp(9px, 3vw, 12px) !important; letter-spacing: 0 !important; }
 .card-btn--danger { --mc: #c62828; }
 .card-btn--ok { --mc: #2e7d32; }
 .card-btn--col span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* Телефони до 400 px: 4 плитки в ряд не вміщують «Перенести»/«Скасувати» — рівна сітка 2×2, значок і підпис в один рядок */
+@media (max-width: 400px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-add-btn.card-btn--col { flex-direction: row; gap: 6px; min-height: 44px; padding: 8px 6px !important; font-size: 13px !important; }
+}
 .card-btn:disabled { cursor: default; }
