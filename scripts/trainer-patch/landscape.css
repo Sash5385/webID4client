@@ -66,3 +66,10 @@ html body #cfgPanel .mini.armed { background: #3b82f6 !important; color: #fff !i
 #hz_, #hrn_ { min-width: 30px; padding: 0 6px; }
 #hz_.armed { background: #f59e0b !important; color: #1a1205 !important; }
 @media (max-width: 380px) { #hrn_, #hz_ { display: none; } }
+/* хвиля 5: двірники в кабіні */
+#wip_ { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
+#wip_.on_ { display: block; }
+#wip_ .wb_ { position: absolute; bottom: 4%; width: 46%; height: 5px; background: #111; border-radius: 3px; transform-origin: 0 50%; animation: wipe_ 1.4s ease-in-out infinite; opacity: .9; }
+#wip_ .l_ { left: 8%; }
+#wip_ .r_ { left: 52%; animation-delay: .05s; }
+@keyframes wipe_ { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-85deg); } }
