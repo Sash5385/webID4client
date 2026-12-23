@@ -73,3 +73,7 @@ html body #cfgPanel .mini.armed { background: #3b82f6 !important; color: #fff !i
 #wip_ .l_ { left: 8%; }
 #wip_ .r_ { left: 52%; animation-delay: .05s; }
 @keyframes wipe_ { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-85deg); } }
+/* хвиля 6: спалах камери швидкості */
+#camf_ { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; }
+#camf_.on_ { animation: camf_ .45s ease-out; }
+@keyframes camf_ { 0% { opacity: .85; } 100% { opacity: 0; } }
