@@ -134,7 +134,7 @@ m.traffic.cars.push(o),B.list.push(o);break}}
 for(let o of B.list){let b=o.bus,e=b.e;if(m.edge!==e||m.mode!=="edge"){b.gone=!0;continue}let rear=o.s-6-(m.s+(m.cfg.car.length||4.4)/2);
 if(b.st==="wait"&&rear<b.trig+45&&m.peds&&m.peds.list){let dr=m.net.pose(e,o.s-4.3,b.d0+1.45);for(let q of m.peds.list){if(q.kind!=="stop"||q.brd===0)continue;let dx=dr.x-q.x,dz=dr.z-q.z,L=Math.hypot(dx,dz);if(L>11)continue;if(L<.45){q.brd=0,q.x=1e6;continue}let st=Math.min(L,1.25*dt);q.x+=dx/L*st,q.z+=dz/L*st,q.a=Math.atan2(dx,-dz),q.speed=1.25,q.brd=1}}if(b.st==="wait"&&rear<b.trig&&rear>-3)b.st="sig",b.t=0,o.turn=-1,m.hint&&m.hint("bus:"+o.id,"%s");
 if(b.st==="sig"&&(b.t+=dt)>1.6){let blk=b.bay&&m.traffic.cars.some(c=>{if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;return Math.abs(q.d-b.dR)<1.9&&ds>-22&&ds<9});blk||(b.st="go",o.braking=!1)}
-if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),nb=(x,z,v1,L1,hw1,cn)=>{let q=e.ref.project(x,z),ds=q.s-o.s,lat=Math.abs(q.d-dd0);cn&&ds>-3&&ds<24&&lat<4.8&&(cap=Math.min(cap,Math.max(0,(ds-6-L1-2)*.5)));if(ds>0&&ds<46&&lat<2.1){let g=ds-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))}else if(Math.abs(ds)<6+L1+1.2&&lat<1.25+hw1+.7&&(ds>0||lat>1.3))cap=0};nb(m.x,m.z,m.v,2.2,.95);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;{let lg=c.legs&&c.legs[c.leg];nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
+if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),rl=(b.stk||0)>10,nb=(x,z,v1,L1,hw1,cn)=>{let q=e.ref.project(x,z),ds=q.s-o.s,lat=Math.abs(q.d-dd0);cn&&!rl&&ds>-3&&ds<24&&lat<4.8&&(cap=Math.min(cap,Math.max(0,(ds-6-L1-2)*.5)));if(ds>0&&ds<46&&lat<2.1){let g=ds-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))}else if(!rl&&Math.abs(ds)<6+L1+1.2&&lat<1.25+hw1+.7&&(ds>0||lat>1.3))cap=0};nb(m.x,m.z,m.v,2.2,.95);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;{let lg=c.legs&&c.legs[c.leg];nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;b.stk=(b.st==="go"||b.st==="run")&&o.v<.1?(b.stk||0)+dt:0;b.stk>45&&(b.gone=!0);let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
 if(k>=1&&b.st==="go")b.st="run",o.turn=0;for(let c of m.traffic.cars){if(c===o||c.kind==="parked"||c.kind==="bus")continue;let q=e.ref.project(c.x,c.z),ds=q.s-o.s,L1=(c.len||4.4)/2;if(ds<0&&ds>-(6+L1+1.5)&&Math.abs(q.d-dd)<1.25+(c.hw||.95)+.2){c.v=Math.min(c.v||0,o.v);let lg=c.legs&&c.legs[c.leg];if(lg&&lg.edge===e&&typeof c.s==="number"){let ov=6+L1+1.5+ds;ov>0&&(c.s-=ov)}}}
 if(b.st==="go"&&!b.f&&k>.08){let inR=Math.abs(m.d-b.dR)<1.7;inR&&m.v>1.5&&rear<3.5&&rear>-11&&(b.f=!0,m.fault("busYield"))}
 if(o.s>e.length-8)b.gone=!0}}
@@ -694,6 +694,34 @@ rep('d.kind!=="parked"&&h.setSig(d.turn,s,d.hazard)','(d.kind!=="parked"||d.po_)
 rep('this.crowd.update(e,i.ped)','this.crowd.update(e,i.ped),PdX_(this,e,i.ped)')
 rep('this.player.setNight(HlOn_,!1),','this.player.setNight(HlOn_,!1),HbV_(this.player),')
 rep('W1U_(),W2U_()}','W1U_(),W2U_(),W4U_()}')
+
+
+# 39. Хвиля 5: ремонт дороги (конуси, знак 1.25, закрита права смуга), двірники в кабіні під час дощу/снігу
+W5JS=r"""var RwS_=null,RwM_=null;
+function RwTx_(){if(RwTx_.t)return RwTx_.t;let cv=document.createElement("canvas");cv.width=cv.height=128;let c=cv.getContext("2d");c.lineJoin="round",c.fillStyle="#fff",c.strokeStyle="#d21f1f",c.lineWidth=12,c.beginPath(),c.moveTo(64,10),c.lineTo(120,112),c.lineTo(8,112),c.closePath(),c.fill(),c.stroke(),c.fillStyle="#111",c.beginPath(),c.arc(58,52,7,0,7),c.fill(),c.save(),c.translate(58,62),c.rotate(.35),c.fillRect(-5,0,10,26),c.restore(),c.fillRect(70,70,6,26),c.beginPath(),c.moveTo(40,98),c.lineTo(86,98),c.lineTo(74,86),c.closePath(),c.fill();let t=new i3(cv);return t.colorSpace="srgb",RwTx_.t=new be({map:t,transparent:!0,toneMapped:!1})}
+function RwRun_(m,e,rem,H){if(e.n<2||rem<300)return!1;let R=e.n-1,s=m.s+150,len=18,O=EvStatic_(m,e,R,s,0);O.len=len,O.rw_=1,O.hazard=!1,m.traffic.cars.push(O);let g=new ve,dR=m.net.laneD(e,R),W=e.W||3.5,cm=new De({color:16737826,flatShading:!0}),wm=new be({color:15790320}),cg=new Ye(.03,.17,.55,10),wg=new Ye(.1,.13,.09,10),cone=(ss,dd)=>{let p=m.net.pose(e,ss,dd),c=new J1(cg,cm);c.position.set(p.x,.3,p.z),g.add(c);let w=new J1(wg,wm);w.position.set(p.x,.36,p.z),g.add(w)};
+// звуження: конуси навскіс від краю смуги до її лівої межі, далі вздовж
+for(let k=0;k<=6;k++){let u=k/6;cone(s-len/2-24+u*24,dR+W*.5-u*W*.9)}for(let t=0;t<=len+4;t+=3)cone(s-len/2+t,dR-W*.42);
+{let p=m.net.pose(e,s-2,dR),b=new J1(new Ce(W*.8,.5,.12),new De({color:16777215})),b2=new J1(new Ce(W*.8,.14,.13),new De({color:14031391}));b.position.set(p.x,.5,p.z),b.rotation.y=-p.a,b2.position.set(p.x,.55,p.z),b2.rotation.y=-p.a,g.add(b,b2);let k1=new J1(new Ce(1.2,.25,1.8),new De({color:4210752}));let p2=m.net.pose(e,s+3,dR);k1.position.set(p2.x,.15,p2.z),k1.rotation.y=-p2.a,g.add(k1)}
+{let p=m.net.pose(e,s-len/2-70,e.n*W+.9),pl=new J1(new Ce(.08,2.4,.08),new De({color:9474192}));pl.position.set(p.x,1.2,p.z),g.add(pl);let sg=new J1(new y2(.8,.8),RwTx_());sg.position.set(p.x,2.2,p.z),sg.rotation.y=-p.a+Math.PI,g.add(sg)}
+ge.add(g),RwS_={m,e,id:O.id,g,s0:s-len/2-30,s1:s+len/2+2};H("\u041F\u043E\u043F\u0435\u0440\u0435\u0434\u0443 \u0434\u043E\u0440\u043E\u0436\u043D\u0456 \u0440\u043E\u0431\u043E\u0442\u0438 \u2014 \u043F\u0440\u0430\u0432\u0430 \u0441\u043C\u0443\u0433\u0430 \u0437\u0430\u043A\u0440\u0438\u0442\u0430. \u0417\u0430\u0432\u0447\u0430\u0441\u043D\u043E \u043F\u0435\u0440\u0435\u0441\u0442\u0440\u043E\u0439\u0442\u0435\u0441\u044F \u043B\u0456\u0432\u043E\u0440\u0443\u0447.");return!0}
+// двірники: накладка лише в кабіні під час дощу чи снігу
+var WpT_=0;function W5U_(){let m=E1,Z=RwS_;if(Z&&(Z.m!==m||!m||m.edge!==Z.e&&m.mode==="edge"&&(m.edge?.id!==Z.e.id))){ge.remove(Z.g),Z.m&&Z.m.traffic&&(Z.m.traffic.cars=Z.m.traffic.cars.filter(c=>c.id!==Z.id)),RwS_=null}
+let w=document.getElementById("wip_");if(!w){w=document.createElement("div"),w.id="wip_",w.innerHTML='<i class="wb_ l_"></i><i class="wb_ r_"></i>',(document.getElementById("stage")||document.body).appendChild(w)}let on=!!m&&!I1&&j2==="cockpit"&&(n2==="rain"||n2==="snow");w.classList.toggle("on_",on)}
+"""
+rep('function AsW_(u){',W5JS+'function AsW_(u){')
+rep('if(k==="acc"){','if(k==="work")return RwRun_(m,e,rem,H);if(k==="acc"){')
+rep('"slow","acc","kid","slip","blind","moto","dusk"','"slow","acc","kid","slip","blind","moto","dusk","work"')
+rep('h.group.visible=f*f+u*u<i.car*i.car','h.group.visible=!d.rw_&&f*f+u*u<i.car*i.car')
+rep('W1U_(),W2U_(),W4U_()}','W1U_(),W2U_(),W4U_(),W5U_()}')
+
+
+# 40. Антизатор: голова черги, що стоїть понад 60 с (будь-яке авто — понад 120 с), тихо зникає подалі від учня
+JAMJS=r"""function JamStep_(m,dt){if(m.result||!m.traffic||!m.traffic.cars||!(dt>0))return;let rm=null;for(let c of m.traffic.cars){if(c.kind==="parked"||c.kind==="broken"||c.bus||c.rw_||c.tri_)continue;if(Math.abs(c.v||0)<.1){c.jt_=(c.jt_||0)+dt;let lim=c.leadId<0?60:120;if(c.jt_>lim&&Math.hypot(c.x-m.x,c.z-m.z)>25)(rm||(rm=new Set)).add(c.id)}else c.jt_=0}
+rm&&(m.traffic.cars=m.traffic.cars.filter(c=>!rm.has(c.id)),DbgF_&&(window.__jam=(window.__jam||0)+rm.size))}
+"""
+rep('function AsW_(u){',JAMJS+'function AsW_(u){')
+rep('BusStep(this,t),TxStep_(this,t)','BusStep(this,t),TxStep_(this,t),JamStep_(this,t)')
 
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
