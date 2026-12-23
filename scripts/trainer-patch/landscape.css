@@ -57,3 +57,8 @@ html body #cfgPanel .mini.armed { background: #3b82f6 !important; color: #fff !i
   html body #speedfx { display: none !important; }
   html body .mini, html body #pad > .k { background-color: rgba(20,25,36,.92); }
 }
+/* хвиля 2: кнопка повтору й підпис під час повтору */
+.rpb_ { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 8px 14px; border: 0; border-radius: 10px; background: #1d4ed8; color: #fff; font: 700 14px system-ui, sans-serif; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+.rpb_.inres_ { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; }
+.rpb_[hidden] { display: none; }
+.rpl_ { position: fixed; left: 50%; top: calc(60px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; padding: 6px 12px; border-radius: 10px; background: rgba(180,20,20,.92); color: #fff; font: 700 13px system-ui, sans-serif; max-width: 90vw; text-align: center; }
