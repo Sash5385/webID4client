@@ -909,5 +909,15 @@ if(WtR_&&n2==="clear"&&!S.wh&&m.t>4){S.wh=1;m.hint("wet","\u041F\u0456\u0441\u04
 """
 rep('function AsW_(u){',W10JS+'function AsW_(u){')
 rep('W8U_(),W9U_()}','W8U_(),W9U_(),W10U_()}')
+# 65. Хвиля 11: безпечний інтервал при обʼїзді велосипедиста й на маршрутах (раніше перевірявся лише в режимі «вулиця»);
+# сліпа зона: увімкнено покажчик, а в сусідній смузі з того боку позаду-збоку авто, якого не видно в дзеркалі — підказка озирнутися
+W11JS=r"""var W11S_={m:null};DbgF_&&(window.__w11u=()=>W11U_());
+function W11U_(){let m=E1;if(!m||I1||h3)return;let S=W11S_;if(S.m!==m)S.m=m,S.bs=new Set;if(m.result||m.mode!=="edge"||!m.edge)return;
+let cw=m.cfg.car.width/2,hl=m.cfg.car.length/2,clr=m.cfg.rules&&m.cfg.rules.closeOvertakeClear||1;
+if(m.riders&&m.riders.list)for(let o of m.riders.list){if(o.done||m.closePassed.has(o.id))continue;let oe=o.edge&&o.edge.id||o.edge;if(oe!==m.edge.id||typeof o.s!="number"||typeof o.d!="number")continue;if(Math.abs(o.s-m.s)>hl+(o.len||1.8)/2||m.v<(o.v||0)+.3)continue;if(Math.abs(o.d-m.d)-cw-(o.width||.6)/2<clr){m.closePassed.add(o.id),m.fault("closeOvertake");break}}
+let sg=m.change?m.change.sign:m.sig;if(!sg||!m.traffic||m.v<4||m.t<(S.bn||0))return;let fx=Math.sin(m.a),fz=-Math.cos(m.a),rx=Math.cos(m.a),rz=Math.sin(m.a);for(let c of m.traffic.cars){if(c.kind==="parked"||c.kind==="broken"||S.bs.has(c.id))continue;let dx=c.x-m.x,dz=c.z-m.z,al=dx*fx+dz*fz,lt=(dx*rx+dz*rz)*sg,da=Math.abs(((c.a-m.a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);if(da<.4&&al>-hl-5&&al<-hl+2.5&&lt>2&&lt<5.2){S.bs.add(c.id);S.bn=m.t+90;m.hint("bs:"+c.id,sg<0?"\u041B\u0456\u0432\u043E\u0440\u0443\u0447 \u0443 \u0441\u043B\u0456\u043F\u0456\u0439 \u0437\u043E\u043D\u0456 \u0430\u0432\u0442\u043E \u2014 \u0443 \u0434\u0437\u0435\u0440\u043A\u0430\u043B\u0456 \u0439\u043E\u0433\u043E \u043C\u0430\u0439\u0436\u0435 \u043D\u0435 \u0432\u0438\u0434\u043D\u043E. \u041E\u0437\u0438\u0440\u043D\u0456\u0442\u044C\u0441\u044F \u043F\u0435\u0440\u0435\u0434 \u043F\u0435\u0440\u0435\u0441\u0442\u0440\u043E\u044E\u0432\u0430\u043D\u043D\u044F\u043C.":"\u041F\u0440\u0430\u0432\u043E\u0440\u0443\u0447 \u0443 \u0441\u043B\u0456\u043F\u0456\u0439 \u0437\u043E\u043D\u0456 \u0430\u0432\u0442\u043E \u2014 \u0443 \u0434\u0437\u0435\u0440\u043A\u0430\u043B\u0456 \u0439\u043E\u0433\u043E \u043C\u0430\u0439\u0436\u0435 \u043D\u0435 \u0432\u0438\u0434\u043D\u043E. \u041E\u0437\u0438\u0440\u043D\u0456\u0442\u044C\u0441\u044F \u043F\u0435\u0440\u0435\u0434 \u043F\u0435\u0440\u0435\u0441\u0442\u0440\u043E\u044E\u0432\u0430\u043D\u043D\u044F\u043C.");break}}}
+"""
+rep('function AsW_(u){',W11JS+'function AsW_(u){')
+rep('W9U_(),W10U_()}','W9U_(),W10U_(),W11U_()}')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
