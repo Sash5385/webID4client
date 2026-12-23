@@ -757,5 +757,25 @@ S.g0||(S.g0=n);if(n-S.g0>3&&n>S.nx){S.nx=n+6;if(D2.tone&&!D2.muted){D2.tone(415,
 rep('function AsW_(u){',W8JS+'function AsW_(u){')
 rep('W6U_(),W7U_()}','W6U_(),W7U_(),W8U_()}')
 
+# 50. Інтерфейс: аварійка на F (Z — поворот ліворуч в оригіналі), R не запускає повтор у маневрах, результат відкривається з початку,
+# ремінь не лягає на дзеркала (і зсуває підказку), «Повтор моменту» не перекриває пульт, двірники — на склі над панеллю
+rep('window.addEventListener("keydown",e=>{e.code==="KeyZ"&&!e.repeat&&HzT_()})','window.addEventListener("keydown",e=>{e.code==="KeyF"&&!e.repeat&&HzT_()})')
+rep('"\\u0410\\u0432\\u0430\\u0440\\u0456\\u0439\\u043A\\u0430 (Z)"','"\\u0410\\u0432\\u0430\\u0440\\u0456\\u0439\\u043A\\u0430 (F)"')
+rep('window.addEventListener("keydown",e=>{e.code==="KeyR"&&!e.repeat&&RpPlay_()})','window.addEventListener("keydown",e=>{e.code==="KeyR"&&!e.repeat&&!I1&&RpPlay_()})')
+rep('x1("result").hidden=!1,vS(r)}','x1("result").hidden=!1,UiRs_(),vS(r)}')
+rep('b.hidden=!sh;b.classList.toggle("inres_",!!m.result)}','b.hidden=!sh;b.classList.toggle("inres_",!!m.result);UiRp_(b,sh&&!m.result)}')
+rep('b&&(b.hidden=!!m.result||S.belt&&m.t-S.t0>8);','b&&(b.hidden=!!m.result||S.belt&&m.t-S.t0>8,UiBl_(b));')
+rep('if(!m||I1){b&&(b.hidden=!0);return}','if(!m||I1){b&&(b.hidden=!0,UiBl_(b));return}')
+rep('(document.getElementById("stage")||document.body).appendChild(w)}let on=','(c_=>c_&&c_.parentNode?c_.after(w):document.body.appendChild(w))(document.getElementById("c"))}let on=')
+UIJS=r"""// картка результату: щоразу з початку (інакше лишається прокрутка з минулої спроби й не видно заголовка)
+function UiRs_(){let c=document.querySelector("#result .card");c&&(c.scrollTop=0)}
+// «Повтор моменту» під час їзди — над нижнім краєм сцени (вище ряду «Налаштування / Маршрут», якщо він унизу), а не поверх кнопок пульта
+function UiRp_(b,on){if(!on){b.style.bottom&&(b.style.bottom="");return}let st=document.getElementById("stage");if(!st)return;let r=st.getBoundingClientRect(),c=document.getElementById("cfg"),q=c&&c.getBoundingClientRect(),lo=q&&q.top>r.top+r.height/2;b.style.bottom=Math.max(8,Math.round(innerHeight-r.bottom+(lo?40:12)))+"px"}
+// ремінь: під дзеркалами, що над ним; підказку зсуваємо нижче, якщо ремінь її перекриває
+function UiBl_(b){let t=document.getElementById("toast");if(b.hidden){t&&t.style.marginTop&&(t.style.marginTop="");return}let r=b.getBoundingClientRect(),y=0;for(let id of["mirL","mirC","mirR"]){let e=document.getElementById(id);if(!e)continue;let q=e.getBoundingClientRect();q.width&&q.height&&q.right>r.left&&q.left<r.right&&(y=Math.max(y,q.bottom))}
+let tp=y?Math.round(y+6)+"px":"";b.style.top!==tp&&(b.style.top=tp,r=b.getBoundingClientRect());if(!t)return;let tr=t.getBoundingClientRect(),m0=parseFloat(t.style.marginTop)||0,need=Math.round(r.bottom+6-(tr.top-m0));let mt=need>0&&tr.right>r.left&&tr.left<r.right?need+"px":"";t.style.marginTop!==mt&&(t.style.marginTop=mt)}
+"""
+rep('function AsW_(u){',UIJS+'function AsW_(u){')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
