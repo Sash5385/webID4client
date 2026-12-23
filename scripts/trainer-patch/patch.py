@@ -747,5 +747,15 @@ let cv=S.cv||(S.cv=document.querySelector("canvas")),Z=S.z,on=!1;if(Z&&m.mode===
 rep('function AsW_(u){',W7JS+'function AsW_(u){')
 rep('W5U_(),W6U_()}','W5U_(),W6U_(),W7U_()}')
 
+
+# 43. Хвиля 8: якщо учень стоїть на зеленому понад 3 с, а позаду авто — йому сигналять
+W8JS=r"""var GhS_={m:null};function GhX_(S,n,r){S.r=r;S.bad||(S.bad=n);n-S.bad>.6&&(S.g0=0)}DbgF_&&(window.__gh=GhS_);function W8U_(){let m=E1;if(!m||I1||h3)return;let S=GhS_,n=performance.now()/1e3;if(S.m!==m)S.m=m,S.g0=0,S.nx=0;if(m.result||m.mode!=="edge"||!m.edge||Math.abs(m.v)>.3||typeof m.light!="function"){GhX_(S,n,1);return}
+let hl=m.cfg.car.length/2,f=(m.edge.features||[]).find(x=>x.kind==="signal"&&x.stop-(m.s+hl)>-1&&x.stop-(m.s+hl)<22),st=null;try{st=f&&m.light(f.ctrl,f.group)}catch{}if(st!=="green"){GhX_(S,n,2);return}
+let fx=Math.sin(m.a),fz=-Math.cos(m.a),rx=Math.cos(m.a),rz=Math.sin(m.a),ah=!1,bh=!1;for(let c of m.traffic.cars){if(c.kind==="parked")continue;let dx=c.x-m.x,dz=c.z-m.z,al=dx*fx+dz*fz,lt=Math.abs(dx*rx+dz*rz);if(lt<1.6){al>0&&al<14&&(ah=!0);al<0&&al>-14&&Math.abs(c.v||0)<.5&&(bh=!0)}}if(ah||!bh){GhX_(S,n,ah?3:4);return}S.r=5,S.bad=0;
+S.g0||(S.g0=n);if(n-S.g0>3&&n>S.nx){S.nx=n+6;if(D2.tone&&!D2.muted){D2.tone(415,.18,"square",.09);setTimeout(()=>D2.tone(415,.32,"square",.09),240)}m.hint("gh:"+Math.floor(m.t/6),"\u0417\u0435\u043B\u0435\u043D\u0438\u0439! \u0412\u0430\u043C \u0441\u0438\u0433\u043D\u0430\u043B\u044F\u0442\u044C \u2014 \u0440\u0443\u0448\u0430\u0439\u0442\u0435.")}}
+"""
+rep('function AsW_(u){',W8JS+'function AsW_(u){')
+rep('W6U_(),W7U_()}','W6U_(),W7U_(),W8U_()}')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
