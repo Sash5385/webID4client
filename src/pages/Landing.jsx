@@ -38,7 +38,6 @@ const STATIC_REVIEWS = [
   { name: 'Пшик Вероніка', initials: 'ПВ', color: 'linear-gradient(165deg,#c084fc,#7c3aed)', date: '21 січня 2026', text: 'Дякую дуже Олександру за професіоналізм, холодний розум, спокій та супер класне навчання! Навчалась з нуля, здала практику з другого разу. Завдячую вам! ☺️' },
   { name: 'Ірина', initials: 'ІР', color: 'linear-gradient(165deg,#ff7a5c,#ff5a3c)', date: '9 квітня 2026', text: 'Олександр, дуже Вам дякую за кожен урок! За кожне пояснення! За спокійну атмосферу! Доходило не зразу, але завдяки вашим зусиллям — я здала!' },
   { name: 'Ірина Леснік', initials: 'ІЛ', color: 'linear-gradient(165deg,#2dd4bf,#0d9488)', date: '6 лютого 2026', text: 'Олександре, щиро дякую вам за урок водіння! Дуже приємно навчатися з таким спокійним, уважним і підтримуючим інструктором. Завдяки вам з\'являється впевненість за кермом і бажання рухатися далі. Дякую за терпіння, пояснення й позитивну атмосферу — це дуже цінно' },
-  { name: 'Ірина', initials: 'ІР', color: 'linear-gradient(165deg,#ff7a5c,#ff5a3c)', date: '9 квітня 2026', text: 'Комфортно. Спокійно. Ви справжній професіонал' },
   { name: 'Марчук Вікторія', initials: 'МВ', color: 'linear-gradient(165deg,#fb923c,#ea580c)', date: '3 лютого 2026', text: 'Чудовий інструктор. Все чітко та зрозуміло пояснює. Дуже ввічливий' },
   { name: 'Лящинська Світлана', initials: 'ЛС', color: 'linear-gradient(165deg,#5b9bff,#2563eb)', date: '10 лютого 2026', text: 'Благодаря Вам, сегодня у меня на 0,001% лучше получилось, и я стала чуть меньше бояться' },
 ]
@@ -242,9 +241,6 @@ export default function Landing({ user, profile }) {
       </header>
 
       <div className="container">
-        {/* Дозвіл сповіщень ще до входу (iOS — лише з натискання) */}
-        <PushBanner user={user} />
-
         {/* HERO + MAP */}
         <div className="hero-row">
           <section className="hero">
@@ -286,33 +282,13 @@ export default function Landing({ user, profile }) {
             </div>
           </section>
 
-          <section className="lsection hero-map-section">
-            <div className="lsection-title">Як доїхати</div>
-            <h2>Місце зустрічі</h2>
-            <div className="map-card">
-              <iframe
-                className="map-iframe"
-                src="https://www.google.com/maps?q=Верховинна+44,+Київ&output=embed"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Карта"
-              ></iframe>
-              <div className="map-overlay">
-                <div className="map-pin">📍</div>
-                <div>
-                  <div className="contact-label">Адреса</div>
-                  <div className="contact-val">Верховинна, 44</div>
-                </div>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=Верховинна+44,+Київ" target="_blank" rel="noreferrer" className="map-route-btn">Маршрут</a>
-              </div>
-            </div>
-          </section>
         </div>
 
-        {/* SERVICES */}
+        {/* SERVICES + PRICES — одразу після героблоку */}
         <Reveal>
         <section className="lsection">
-          <div className="lsection-title">Послуги</div>
+          <div className="lsection-title">Послуги і ціни</div>
+          <h2>Скільки коштує урок</h2>
           <div className="services">
             <div className="service-card" onClick={goRegister}>
               <div className="service-icon ico-school">🎓</div>
@@ -320,7 +296,13 @@ export default function Landing({ user, profile }) {
                 <div className="service-title">Автошкола</div>
                 <div className="service-desc">Повний курс, 40 годин, документи</div>
               </div>
-              <div className="service-arrow">→</div>
+              {schoolService ? (
+                <div className="service-price" style={{ '--c': colorOfService(schoolService.colorId) }}>
+                  <div className="service-price-num">{schoolService.price} ₴</div>
+                  <div className="service-price-lbl">за годину</div>
+                  {schoolService2h && <div className="service-price-lbl">2 год — <b>{schoolService2h.price} ₴</b></div>}
+                </div>
+              ) : <div className="service-arrow">→</div>}
             </div>
             <div className="service-card" onClick={goRegister}>
               <div className="service-icon ico-private">🚙</div>
@@ -328,39 +310,17 @@ export default function Landing({ user, profile }) {
                 <div className="service-title">Приватні уроки</div>
                 <div className="service-desc">Індивідуально, гнучкий графік, 1 або 2 години</div>
               </div>
-              <div className="service-arrow">→</div>
+              {privateService ? (
+                <div className="service-price" style={{ '--c': colorOfService(privateService.colorId) }}>
+                  <div className="service-price-num">{privateService.price} ₴</div>
+                  <div className="service-price-lbl">за годину</div>
+                  {privateService2h && <div className="service-price-lbl">2 год — <b>{privateService2h.price} ₴</b></div>}
+                </div>
+              ) : <div className="service-arrow">→</div>}
             </div>
           </div>
         </section>
         </Reveal>
-
-        {/* PRICING */}
-        {(schoolService || privateService) && (
-          <Reveal>
-          <section className="lsection">
-            <div className="lsection-title">Ціни</div>
-            <h2>Скільки коштує урок</h2>
-            <div className="pricing-bubbles">
-              {schoolService && (
-                <div className="pricing-bubble" style={{ '--c': colorOfService(schoolService.colorId) }}>
-                  <div className="pricing-bubble-icon">🎓</div>
-                  <div className="pricing-bubble-lbl">Автошкола</div>
-                  <div className="pricing-bubble-num">{schoolService.price}<span>₴/год</span></div>
-                  {schoolService2h && <div className="pricing-bubble-sub">2 год — <b>{schoolService2h.price}₴</b></div>}
-                </div>
-              )}
-              {privateService && (
-                <div className="pricing-bubble" style={{ '--c': colorOfService(privateService.colorId) }}>
-                  <div className="pricing-bubble-icon">🚙</div>
-                  <div className="pricing-bubble-lbl">Приватні</div>
-                  <div className="pricing-bubble-num">{privateService.price}<span>₴/год</span></div>
-                  {privateService2h && <div className="pricing-bubble-sub">2 год — <b>{privateService2h.price}₴</b></div>}
-                </div>
-              )}
-            </div>
-          </section>
-          </Reveal>
-        )}
 
         {/* NEAREST SLOTS */}
         {nearestSlot && (
@@ -377,7 +337,7 @@ export default function Landing({ user, profile }) {
                   ? `Ще ${upcomingSlots.length - 1} вільних варіантів цього тижня`
                   : 'Встигни записатись, поки є місце'}
               </div>
-              <button className="next-slot-cta" onClick={() => goBookSlot(nearestSlot.date, nearestSlot.time)}>📅 Забронювати</button>
+              <button className="next-slot-cta" onClick={() => goBookSlot(nearestSlot.date, nearestSlot.time)}>📅 Записатись на урок</button>
             </div>
 
             {upcomingSlots.length > 1 && (
@@ -401,6 +361,11 @@ export default function Landing({ user, profile }) {
           </section>
           </Reveal>
         )}
+
+        {/* Дозвіл сповіщень — після розкладу, щоб не відволікати від запису (iOS — лише з натискання) */}
+        <div className="landing-push">
+          <PushBanner user={user} />
+        </div>
 
         {/* FEATURES */}
         <Reveal>
@@ -511,6 +476,33 @@ export default function Landing({ user, profile }) {
         </div>
         </Reveal>
 
+        {/* MAP — нижче, перед контактами */}
+        <Reveal>
+        <section className="lsection map-section">
+          <div className="lsection-title">Як доїхати</div>
+          <h2>Місце зустрічі</h2>
+          <div className="map-card">
+            <iframe
+              className="map-iframe"
+              src="https://www.google.com/maps?q=Верховинна+44,+Київ&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Карта"
+            ></iframe>
+            <div className="map-overlay">
+              <div className="map-overlay-row">
+                <div className="map-pin">📍</div>
+                <div>
+                  <div className="contact-label">Адреса</div>
+                  <div className="contact-val">Київ, вул. Верховинна, 44</div>
+                </div>
+              </div>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=Верховинна+44,+Київ" target="_blank" rel="noreferrer" className="map-route-btn">🧭 Прокласти маршрут</a>
+            </div>
+          </div>
+        </section>
+        </Reveal>
+
         {/* CONTACTS */}
         <Reveal>
         <section className="lsection">
@@ -531,13 +523,6 @@ export default function Landing({ user, profile }) {
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.28-.14-1.64-.81-1.9-.9-.25-.1-.44-.14-.62.14-.18.28-.72.9-.88 1.09-.16.19-.32.21-.6.07-.28-.14-1.18-.44-2.25-1.39-.83-.74-1.39-1.66-1.56-1.94-.16-.28-.02-.43.12-.57.13-.12.28-.32.42-.48.14-.16.18-.28.28-.46.09-.18.05-.34-.02-.48-.07-.14-.62-1.5-.85-2.05-.22-.54-.45-.47-.62-.47-.16 0-.35-.02-.53-.02s-.48.07-.73.34c-.25.28-.96.94-.96 2.3 0 1.35.98 2.66 1.12 2.84.14.18 1.93 2.94 4.67 4.13.65.28 1.16.45 1.56.57.65.21 1.25.18 1.72.11.52-.08 1.64-.67 1.87-1.32.23-.65.23-1.2.16-1.32-.07-.12-.25-.19-.53-.33z"/><path d="M12.04 2C6.48 2 2 6.48 2 12.04c0 1.85.5 3.58 1.37 5.06L2 22l5.08-1.33A10.02 10.02 0 0012.04 22C17.6 22 22 17.52 22 12.04 22 6.48 17.6 2 12.04 2zm0 18.16c-1.7 0-3.28-.46-4.64-1.26l-.33-.2-3.42.9.91-3.34-.22-.34a8.15 8.15 0 01-1.28-4.38c0-4.5 3.66-8.16 8.16-8.16 4.5 0 8.16 3.66 8.16 8.16 0 4.5-3.66 8.16-8.16 8.16z"/></svg>
               </a>
             </div>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=Верховинна+44,+Київ" target="_blank" rel="noreferrer" className="contact-row">
-              <div className="contact-ico loc">📍</div>
-              <div style={{flex:1}}>
-                <div className="contact-label">Адреса</div>
-                <div className="contact-val">Київ, вул. Верховинна, 44</div>
-              </div>
-            </a>
           </div>
         </section>
         </Reveal>
@@ -608,7 +593,7 @@ export default function Landing({ user, profile }) {
 
         {/* FOOTER */}
         <div className="footer">
-          <button className="footer-cta" onClick={goAuth}>🚗 Записатись зараз</button>
+          <button className="footer-cta" onClick={goAuth}>📅 Записатись на урок</button>
           {installPrompt && !installed && (
             <button className="footer-install-btn" onClick={handleInstallClick}>📲 Встановити додаток</button>
           )}
