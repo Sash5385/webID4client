@@ -810,5 +810,74 @@ rep('function RwRun_(m,e,rem,H){if(e.n<2||rem<300)return!1;let R=e.n-1,s=m.s+150
  'function RwRun_(m,e,rem,H){if(e.n<2||rem<300||!EvFree_(m,e,m.s+150-9-35,m.s+150+9+8))return!1;let R=e.n-1,s=m.s+150,len=18,')
 rep('if(k==="acc"){if(e.n<2||rem<220)return!1;','if(k==="acc"){if(e.n<2||rem<220||!EvFree_(m,e,m.s+120-12,m.s+120+14))return!1;')
 
+
+# 55. Ремонт дороги: перешкода закритої смуги — від початку звуження конусів (AI не зупиняється серед конусів); авто, що зʼявилося всередині зони, — прибирається.
+# «Застібка» перед будь-якою нерухомою перешкодою в смузі (аварійне авто, ДТП, ремонт) і там, де смуга закінчується (злиття): авто в сусідній смузі пропускає того, хто стоїть з покажчиком (AI чи учня) — інакше в густому потоці черга стоїть вічно
+rep('let R=e.n-1,s=m.s+150,len=18,O=EvStatic_(m,e,R,s,0);O.len=len,','let R=e.n-1,s=m.s+150,len=18,O=EvStatic_(m,e,R,s-7.5,0);O.len=len+19,')
+rep(',s0:s-len/2-30,s1:s+len/2+2};',',s0:s-len/2-30,s1:s+len/2+2,sc:s,R};')
+RWJS=r"""function RwStep_(m,dt){if(m.result||!m.traffic||!m.traffic.cars||!(dt>0))return;let Z=RwS_&&RwS_.m===m?RwS_:null,cs=m.traffic.cars,es=(c,e)=>{let l=c.legs&&c.legs[c.leg];return l&&l.kind==="lane"&&l.edge&&l.edge.id===e?(l.s0||0)+c.s:null},rm=null,W=[],St=new Map;
+for(let c of cs)if(c.kind==="broken"){let l=c.legs&&c.legs[c.leg];l&&l.kind==="lane"&&l.edge&&St.set(c.id,c)}
+// авто, що зʼявилося всередині закритої зони ремонту (далеко від учня), — прибираємо
+if(Z){let a0=Z.sc-26;for(let c of cs){if(c.kind!=="car"||c.rw_)continue;let x=es(c,Z.e.id);x!=null&&c.legs[c.leg].lane===Z.R&&x>a0-2&&x<Z.sc+13&&Math.hypot(c.x-m.x,c.z-m.z)>60&&(rm||(rm=new Set)).add(c.id)}}
+{
+// хто стоїть перед нерухомою перешкодою (аварійне авто, ДТП, ремонт) з покажчиком: AI-авто чи учень
+for(let c of cs){if(c.kind!=="car"||c.bus||!(c.v<2)||c.off!==c.offT||!c.turn)continue;let l=c.legs[c.leg];if(!l||l.kind!=="lane"||!l.edge||!(St.has(c.leadId)||c.merge&&c.leadId<0&&c.v<.5&&l.path.length-c.s<30))continue;let t=l.lane+(c.turn<0?-1:1);t>=0&&t<l.edge.n&&W.push([l.edge.id,t,(l.s0||0)+c.s,c.len])}
+if(m.mode==="edge"&&m.edge&&!m.change&&m.sig&&Math.abs(m.v)<2){let t=m.lane+(m.sig<0?-1:1);if(t>=0&&t<m.edge.n){let nx=m.steps&&m.steps[m.stepIdx+1];if(nx&&nx.kind==="edge"&&m.edge.length-m.s<40&&Math.abs(m.v)<.5)W.push([m.edge.id,t,m.s,m.cfg.car.length]);else for(let o of St.values()){let x=es(o,m.edge.id);if(x!=null&&o.legs[o.leg].lane===m.lane&&x-m.s>0&&x-m.s<(o.len||4.5)/2+40){W.push([m.edge.id,t,m.s,m.cfg.car.length]);break}}}}
+// перший позаду в сусідній смузі плавно зупиняється й пропускає («застібка»)
+for(let [e,t,x,L] of W){let F=null,fx=-1e9;for(let c of cs){if(c.kind!=="car"||c.bus||c.off!==c.offT)continue;let y=es(c,e);if(y==null||c.legs[c.leg].lane!==t)continue;y<x-(L+c.len)/2-4&&y>x-45&&y>fx&&(F=c,fx=y)}F&&(F.v=Math.max(0,F.v-6*dt),F.braking=!0)}}
+rm&&(m.traffic.cars=cs.filter(c=>!rm.has(c.id)))}
+"""
+rep('function AsW_(u){',RWJS+'function AsW_(u){')
+rep('TxStep_(this,t),JamStep_(this,t)','TxStep_(this,t),JamStep_(this,t),RwStep_(this,t)')
+# зіткнення з огородженням ремонту — окремий текст (а не «авто на аварійці»)
+rep('t.kind==="broken"?"\\u0417\\u0456\\u0442\\u043A\\u043D\\u0435\\u043D\\u043D\\u044F \\u0437 \\u0430\\u0432\\u0442\\u043E\\u043C\\u043E\\u0431\\u0456\\u043B\\u0435\\u043C \\u043D\\u0430 \\u0430\\u0432\\u0430\\u0440\\u0456\\u0439\\u0446\\u0456"','t.rw_?"Наїзд на огородження дорожніх робіт":t.kind==="broken"?"\\u0417\\u0456\\u0442\\u043A\\u043D\\u0435\\u043D\\u043D\\u044F \\u0437 \\u0430\\u0432\\u0442\\u043E\\u043C\\u043E\\u0431\\u0456\\u043B\\u0435\\u043C \\u043D\\u0430 \\u0430\\u0432\\u0430\\u0440\\u0456\\u0439\\u0446\\u0456"',2)
+
+# 56. Несподіванки (ДТП, ремонт, повільне авто…) — лише до точки повороту маршруту на цьому ребрі, а не до кінця ребра (інакше конуси/ДТП стоять за поворотом, а підказка просить перестроїтись)
+rep('function EvRun_(m,k){let e=m.edge,rem=e.length-m.s,','function EvRun_(m,k){let e=m.edge,xc=m.expectedConn&&m.expectedConn(),rem=(xc&&xc.fromEdge&&xc.fromEdge.id===e.id&&xc.fromS<e.length?xc.fromS:e.length)-m.s,')
+
+# 57. Таксі зупиняється з аварійкою плавно (~4,5 м/с²), а не миттєво з будь-якої швидкості
+rep('c.v=0,c.braking=!0,c.hazard=!0;if(m.t>T.end)','T.vv=Math.max(0,(T.vv??c.v)-4.5*dt),c.v=Math.min(c.v,T.vv),c.braking=!0,c.hazard=!0;if(m.t>T.end)')
+rep('T.car=c,T.end=m.t+7+Math.random()*6;break}','T.car=c,T.vv=null,T.end=m.t+7+Math.random()*6;break}')
+
+# 58. Спецтранспорт не проїжджає крізь авто, велосипедистів і пішоходів: гальмує перед ними; AI-авто бачать його (не перестроюються під нього) і звільняють ліву смугу
+EMXJS=r"""function EmB_(m,L){let E=m.__em;if(!E||!E.list||!E.list.length)return L;for(let v of E.list)L.push({id:v.id,box:{x:v.x,z:v.z,a:v.a,hl:v.len/2,hw:1.1},v:v.v,kind:"car"});return L}
+function EmObs_(m,e,v,d0){let best=null,ck=(x,z,hl,sp,lat,c)=>{if(Math.abs(x-v.x)>75||Math.abs(z-v.z)>75)return;let q=e.ref.project(x,z),ds=q.s-v.s;if(ds<=0||ds>70||Math.abs(q.d-d0)>lat)return;
+// авто попереду в лівій смузі поступається — повертається праворуч
+if(c&&c.kind==="car"&&!c.bus&&e.n>1&&c.home===0&&ds<60){let l_=c.legs[c.leg];l_&&l_.kind==="lane"&&l_.edge&&l_.edge.id===e.id&&l_.lane===0&&(c.home=1)}let g=ds-v.len/2-hl-2;(!best||g<best[0])&&(best=[g,sp])};
+for(let c of m.traffic.cars)ck(c.x,c.z,(c.len||4.4)/2,c.kind==="car"||c.bus?Math.max(0,c.v||0):0,1.1+(c.hw||.9)+.2,c);
+for(let h of(m.riders&&m.riders.list||[]))ck(h.x,h.z,(h.len||1.8)/2,Math.max(0,h.v||0),1.1+(h.width||.6)/2+.2,null);
+for(let h of(m.peds&&m.peds.list||[]))ck(h.x,h.z,.3,0,1.7,null);return best}
+"""
+rep('function AsW_(u){',EMXJS+'function AsW_(u){')
+rep('this.riders.bodies(),this.ghost()','EmB_(this,this.riders.bodies()),this.ghost()',2)
+# повернення в «свою» смугу — лише якщо така смуга є на поточному ребрі
+rep('else if(e.home!==l&&!u){let _=(e.home>l?1:-1)*d;','else if(e.home!==l&&e.home<o.n&&!u){let _=(e.home>l?1:-1)*d;')
+rep('for(let v of E.list){let lim=1/0,pv=17;prev&&(lim=prev.s-prev.len/2-v.len/2-4,pv=prev.v);','for(let v of E.list){let lim=1/0,pv=17;prev&&(lim=prev.s-prev.len/2-v.len/2-4,pv=prev.v);{let o_=EmObs_(m,e,v,d0);o_&&o_[0]<lim&&(lim=o_[0],pv=o_[1])}')
+
+# 59. Автобус не проїжджає крізь припарковані/аварійні авто у правому ряду: обʼїжджає їх лівою смугою (якщо вона вільна), інакше зупиняється перед ними
+BOXJS=r"""function BusOx_(m,o,b,e,dt){b.ox=b.ox||0,b.oxT=b.oxT||0,b.capS=null;if(b.st!=="run"&&b.st!=="go")return b.ox;let W=e.W||3.5,dL=b.dR-W,need=!1,stN=1/0,
+cl=(d,a0,a1)=>{if(m.mode==="edge"&&m.edge===e&&Math.abs(m.d-d)<2.3){let ds=m.s-o.s;if(ds>a0&&ds<a1)return!1}for(let c of m.traffic.cars){if(c===o||c.kind==="parked"||c.kind==="broken"||Math.abs(c.x-o.x)>40||Math.abs(c.z-o.z)>40)continue;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;if(ds>a0&&ds<a1&&Math.abs(q.d-d)<2.3)return!1}return!0};
+for(let c of m.traffic.cars){if(c.kind!=="parked"&&c.kind!=="broken"||Math.abs(c.x-o.x)>50||Math.abs(c.z-o.z)>50)continue;let q=e.ref.project(c.x,c.z),ds=q.s-o.s,L1=(c.len||4.4)/2;if(Math.abs(q.d-b.dR)<2.2&&ds>-(6+L1+3)&&ds<40)need=!0,ds>0&&(stN=Math.min(stN,ds-6-L1))}
+// перешкода попереду: перестроїтись ліворуч, якщо смуга вільна, — інакше чекати перед нею
+if(need){b.oxT===0&&(e.n>1&&cl(dL,-16,24)?(b.oxT=-W,o.turn=-1):stN<1/0&&(b.capS=Math.max(0,(stN-3)*.5)))}else b.oxT!==0&&cl(b.dR,-14,10)&&(b.oxT=0,o.turn=1);
+let d=b.oxT-b.ox,rt=Math.min(1.1,.15+.3*o.v);b.oxv=d?Math.sign(d)*rt:0,b.ox+=Math.sign(d)*Math.min(Math.abs(d),rt*dt);Math.abs(b.oxT-b.ox)<1e-3&&(b.ox=b.oxT,b.oxv=0,b.st==="run"&&(o.turn=0));return b.ox}
+"""
+rep('function BusStep(m,dt){',BOXJS+'function BusStep(m,dt){')
+rep('dd=b.d0+(b.dR-b.d0)*sm,','dd=b.d0+(b.dR-b.d0)*sm+BusOx_(m,o,b,e,dt),')
+rep('q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);','q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2+b.ox+b.oxv*1.5/Math.max(o.v,2));')
+rep('nb(m.x,m.z,m.v,2.2,.95);','nb(m.x,m.z,m.v,2.2,.95);b.capS!=null&&(cap=Math.min(cap,b.capS));')
+rep('dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),','dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24))+(b.ox||0),')
+
+# 60. Пішохід/велосипедист на середині переходу не йде крізь авто, що стоїть (у заторі) просто на «зебрі»: стоячі авто ігноруються, лише якщо вони не на самому переході
+rep('carNear(e,t,n,s=!1){let i=-e.uz,a=e.ux,o=(l,d,h,f)=>{if(s&&f<.5)return!1;let u=l-e.ax,c=d-e.az,g=u*e.ux+c*e.uz;if(g<t-1.5||g>n+1.5)return!1;let S=u*i+c*a,p=',
+    'carNear(e,t,n,s=!1){let i=-e.uz,a=e.ux,o=(l,d,h,f)=>{let u=l-e.ax,c=d-e.az,g=u*e.ux+c*e.uz;if(g<t-1.5||g>n+1.5)return!1;let S=u*i+c*a;if(s&&f<.5&&Math.abs(S)>4)return!1;let p=')
+
+# 61. Автобус пропускає пішоходів, що йдуть через дорогу перед ним (раніше бачив лише авто й учня); тих, що стоять і чекають, — не чекає (інакше взаємне очікування)
+rep('nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}','nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}for(let h of m.peds&&m.peds.list||[])(h.kind==="crossing"||h.kind==="jaywalker")&&h.started&&!h.done&&h.speed>.05&&Math.abs(h.x-o.x)<50&&Math.abs(h.z-o.z)<50&&nb(h.x,h.z,0,.3,.3);')
+
+# 62. Спецтранспорт: помилка «не дали дорогу» лише коли учень їде лівою смугою (а не стоїть, пропускаючи пішохода чи в заторі); не зʼявляється на ребрі, де права смуга закрита (ремонт/ДТП) — інакше учневі нікуди звільнити смугу
+rep('ld&&inL&&rf&&m.s>ld.s&&m.s-ld.s<40?(E.blockT+=dt,','ld&&inL&&rf&&m.s>ld.s&&m.s-ld.s<40?(E.blockT+=Math.abs(m.v)>1.5?dt:0,')
+rep('if(rem<230||m.s<60)return;','if(rem<230||m.s<60)return;if(typeof RwS_!=="undefined"&&RwS_&&RwS_.m===m&&RwS_.e.id===m.edge.id||typeof EvS_!=="undefined"&&EvS_.acc&&EvS_.m===m&&EvS_.acc.e===m.edge)return;')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
