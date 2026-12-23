@@ -38,3 +38,12 @@
   /* низькі екрани (≤340 px): «Камера» — праворуч від «Налаштувань», щоб не лягала на пульт */
   @media (max-height: 340px) { html #cam { top: 96px !important; left: calc(max(8px, env(safe-area-inset-left, 0px)) + 150px) !important; } html #absBadge { top: 132px !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; } }
 }
+/* хвиля 1: дзеркала клікабельні (погляд), ремінь, таймер іспиту */
+.mirror { pointer-events: auto !important; cursor: pointer; touch-action: none; }
+.mirror.mrg_ { border-color: #ffd34d !important; box-shadow: 0 0 0 2px rgba(255,211,77,.55), 0 2px 8px rgba(0,0,0,.45) !important; }
+.belt_ { position: fixed; left: 50%; top: calc(100px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 5; padding: 8px 14px; border: 0; border-radius: 10px; background: rgba(200,40,40,.92); color: #fff; font: 700 14px/1.2 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); cursor: pointer; }
+.belt_.on_ { background: rgba(30,140,70,.92); }
+.belt_[hidden] { display: none; }
+#etm_ { margin-left: 6px; font-variant-numeric: tabular-nums; }
+#etm_[hidden] { display: none; }
+.cmp_ { margin: 6px 0 8px; font-size: 13px; opacity: .85; }

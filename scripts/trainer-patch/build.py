@@ -16,6 +16,7 @@ out=out.replace(q,q+'\n    <button class="mini" id="dens" aria-label="Щільн
  '\n    <button class="mini" id="sway" aria-label="Хитавиця камери">Хитавиця: Увімк</button>'
  '\n    <button class="mini" id="lights" aria-label="Фари (клавіша L)">Фари: Вимк</button>'
  '\n    <button class="mini" id="voice" aria-label="Голос інспектора">Голос інспектора: Увімк</button>'
+ '\n    <button class="mini" id="mirb" aria-label="Перевірка дзеркал">Перевірка дзеркал: Увімк</button>'
  '\n    <button class="mini" id="sit" aria-label="Ситуації на дорозі">Ситуації ▸</button>'
  '\n    <button class="mini sitb" id="sit_em" hidden>Спецтранспорт: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_off" hidden>Несправний світлофор: Інколи</button>'
