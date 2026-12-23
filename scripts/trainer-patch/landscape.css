@@ -66,3 +66,36 @@ html body #cfgPanel .mini.armed { background: #3b82f6 !important; color: #fff !i
 #hz_, #hrn_ { min-width: 30px; padding: 0 6px; }
 #hz_.armed { background: #f59e0b !important; color: #1a1205 !important; }
 @media (max-width: 380px) { #hrn_, #hz_ { display: none; } }
+/* хвиля 5: двірники в кабіні */
+#wip_ { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
+#wip_.on_ { display: block; }
+#wip_ .wb_ { position: absolute; bottom: 4%; width: 46%; height: 5px; background: #111; border-radius: 3px; transform-origin: 0 50%; animation: wipe_ 1.4s ease-in-out infinite; opacity: .9; }
+#wip_ .l_ { left: 8%; }
+#wip_ .r_ { left: 52%; animation-delay: .05s; }
+@keyframes wipe_ { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-85deg); } }
+/* хвиля 6: спалах камери швидкості */
+#camf_ { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; }
+#camf_.on_ { animation: camf_ .45s ease-out; }
+@keyframes camf_ { 0% { opacity: .85; } 100% { opacity: 0; } }
+/* хвиля 8: інтерфейс */
+/* «Повтор моменту» і ремінь — в один рядок (на 320 px переносились на два) */
+.rpb_, .belt_ { white-space: nowrap; }
+/* двірники — на лобовому склі над панеллю приладів, а не поверх керма й екрана; під кнопками й підказкою */
+#wip_ { z-index: 0; }
+#wip_ .wb_ { bottom: 42%; }
+/* портрет і ПК: меню налаштувань не перекриває кнопку «⚙», якою його закривають */
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  html body #cfgPanel:not([hidden]) { top: 96px !important; bottom: 46px !important; }
+}
+/* вузький портрет: лічильник помилок і прогрес — окремим рядком над кнопками (інакше ховалися під «Навч.»); підписи педалей — вертикально */
+@media (orientation: portrait) and (max-width: 480px) {
+  #row { flex-wrap: wrap; row-gap: 2px; }
+  html #faults { order: -3; flex: 0 0 auto !important; }
+  #etm_ { order: -2; }
+  #row::before { content: ""; order: -1; flex: 0 0 100%; height: 0; }
+  html #pad > #brake, html #pad > #gas { writing-mode: vertical-rl; }
+}
+/* низькі горизонтальні (≤340 px): підказка — нижче ряду «Налаштування / Камера» і між пультом і педалями */
+@media (orientation: landscape) and (max-height: 340px) {
+  html #toast { top: 132px !important; width: min(calc(100% - 360px), 420px) !important; }
+}

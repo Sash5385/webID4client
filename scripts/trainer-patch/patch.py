@@ -134,7 +134,7 @@ m.traffic.cars.push(o),B.list.push(o);break}}
 for(let o of B.list){let b=o.bus,e=b.e;if(m.edge!==e||m.mode!=="edge"){b.gone=!0;continue}let rear=o.s-6-(m.s+(m.cfg.car.length||4.4)/2);
 if(b.st==="wait"&&rear<b.trig+45&&m.peds&&m.peds.list){let dr=m.net.pose(e,o.s-4.3,b.d0+1.45);for(let q of m.peds.list){if(q.kind!=="stop"||q.brd===0)continue;let dx=dr.x-q.x,dz=dr.z-q.z,L=Math.hypot(dx,dz);if(L>11)continue;if(L<.45){q.brd=0,q.x=1e6;continue}let st=Math.min(L,1.25*dt);q.x+=dx/L*st,q.z+=dz/L*st,q.a=Math.atan2(dx,-dz),q.speed=1.25,q.brd=1}}if(b.st==="wait"&&rear<b.trig&&rear>-3)b.st="sig",b.t=0,o.turn=-1,m.hint&&m.hint("bus:"+o.id,"%s");
 if(b.st==="sig"&&(b.t+=dt)>1.6){let blk=b.bay&&m.traffic.cars.some(c=>{if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;return Math.abs(q.d-b.dR)<1.9&&ds>-22&&ds<9});blk||(b.st="go",o.braking=!1)}
-if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),nb=(x,z,v1,L1,hw1,cn)=>{let q=e.ref.project(x,z),ds=q.s-o.s,lat=Math.abs(q.d-dd0);cn&&ds>-3&&ds<24&&lat<4.8&&(cap=Math.min(cap,Math.max(0,(ds-6-L1-2)*.5)));if(ds>0&&ds<46&&lat<2.1){let g=ds-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))}else if(Math.abs(ds)<6+L1+1.2&&lat<1.25+hw1+.7&&(ds>0||lat>1.3))cap=0};nb(m.x,m.z,m.v,2.2,.95);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;{let lg=c.legs&&c.legs[c.leg];nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
+if(b.st==="go"||b.st==="run"){let cap=11,dd0=b.d0+(b.dR-b.d0)*Math.min(1,Math.max(0,(o.s-b.s0)/24)),rl=(b.stk||0)>10,nb=(x,z,v1,L1,hw1,cn)=>{let q=e.ref.project(x,z),ds=q.s-o.s,lat=Math.abs(q.d-dd0);cn&&!rl&&ds>-3&&ds<24&&lat<4.8&&(cap=Math.min(cap,Math.max(0,(ds-6-L1-2)*.5)));if(ds>0&&ds<46&&lat<2.1){let g=ds-6-L1;g<40&&(cap=Math.min(cap,Math.max(0,v1+(g-3)*.6)))}else if(!rl&&Math.abs(ds)<6+L1+1.2&&lat<1.25+hw1+.7&&(ds>0||lat>1.3))cap=0};nb(m.x,m.z,m.v,2.2,.95);for(let c of m.traffic.cars){if(c===o||c.kind==="parked")continue;{let lg=c.legs&&c.legs[c.leg];nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}o.v=o.v>cap?Math.max(cap,o.v-7*dt):Math.min(cap,o.v+1.15*dt),o.s+=o.v*dt;b.stk=(b.st==="go"||b.st==="run")&&o.v<.1?(b.stk||0)+dt:0;b.stk>45&&(b.gone=!0);let k=Math.min(1,Math.max(0,(o.s-b.s0)/24)),sm=k*k*(3-2*k),dd=b.d0+(b.dR-b.d0)*sm,k2=Math.min(1,(o.s+1.5-b.s0)/24),s2=k2*k2*(3-2*k2),p=m.net.pose(e,o.s,dd),q=m.net.pose(e,o.s+1.5,b.d0+(b.dR-b.d0)*s2);o.x=p.x,o.z=p.z,o.a=Math.atan2(q.x-p.x,-(q.z-p.z)),b.y=b.bay?.14*(1-sm):0;
 if(k>=1&&b.st==="go")b.st="run",o.turn=0;for(let c of m.traffic.cars){if(c===o||c.kind==="parked"||c.kind==="bus")continue;let q=e.ref.project(c.x,c.z),ds=q.s-o.s,L1=(c.len||4.4)/2;if(ds<0&&ds>-(6+L1+1.5)&&Math.abs(q.d-dd)<1.25+(c.hw||.95)+.2){c.v=Math.min(c.v||0,o.v);let lg=c.legs&&c.legs[c.leg];if(lg&&lg.edge===e&&typeof c.s==="number"){let ov=6+L1+1.5+ds;ov>0&&(c.s-=ov)}}}
 if(b.st==="go"&&!b.f&&k>.08){let inR=Math.abs(m.d-b.dR)<1.7;inR&&m.v>1.5&&rear<3.5&&rear>-11&&(b.f=!0,m.fault("busYield"))}
 if(o.s>e.length-8)b.gone=!0}}
@@ -694,6 +694,121 @@ rep('d.kind!=="parked"&&h.setSig(d.turn,s,d.hazard)','(d.kind!=="parked"||d.po_)
 rep('this.crowd.update(e,i.ped)','this.crowd.update(e,i.ped),PdX_(this,e,i.ped)')
 rep('this.player.setNight(HlOn_,!1),','this.player.setNight(HlOn_,!1),HbV_(this.player),')
 rep('W1U_(),W2U_()}','W1U_(),W2U_(),W4U_()}')
+
+
+# 39. Хвиля 5: ремонт дороги (конуси, знак 1.25, закрита права смуга), двірники в кабіні під час дощу/снігу
+W5JS=r"""var RwS_=null,RwM_=null;
+function RwTx_(){if(RwTx_.t)return RwTx_.t;let cv=document.createElement("canvas");cv.width=cv.height=128;let c=cv.getContext("2d");c.lineJoin="round",c.fillStyle="#fff",c.strokeStyle="#d21f1f",c.lineWidth=12,c.beginPath(),c.moveTo(64,10),c.lineTo(120,112),c.lineTo(8,112),c.closePath(),c.fill(),c.stroke(),c.fillStyle="#111",c.beginPath(),c.arc(58,52,7,0,7),c.fill(),c.save(),c.translate(58,62),c.rotate(.35),c.fillRect(-5,0,10,26),c.restore(),c.fillRect(70,70,6,26),c.beginPath(),c.moveTo(40,98),c.lineTo(86,98),c.lineTo(74,86),c.closePath(),c.fill();let t=new i3(cv);return t.colorSpace="srgb",RwTx_.t=new be({map:t,transparent:!0,toneMapped:!1})}
+function RwRun_(m,e,rem,H){if(e.n<2||rem<300)return!1;let R=e.n-1,s=m.s+150,len=18,O=EvStatic_(m,e,R,s,0);O.len=len,O.rw_=1,O.hazard=!1,m.traffic.cars.push(O);let g=new ve,dR=m.net.laneD(e,R),W=e.W||3.5,cm=new De({color:16737826,flatShading:!0}),wm=new be({color:15790320}),cg=new Ye(.03,.17,.55,10),wg=new Ye(.1,.13,.09,10),cone=(ss,dd)=>{let p=m.net.pose(e,ss,dd),c=new J1(cg,cm);c.position.set(p.x,.3,p.z),g.add(c);let w=new J1(wg,wm);w.position.set(p.x,.36,p.z),g.add(w)};
+// звуження: конуси навскіс від краю смуги до її лівої межі, далі вздовж
+for(let k=0;k<=6;k++){let u=k/6;cone(s-len/2-24+u*24,dR+W*.5-u*W*.9)}for(let t=0;t<=len+4;t+=3)cone(s-len/2+t,dR-W*.42);
+{let p=m.net.pose(e,s-2,dR),b=new J1(new Ce(W*.8,.5,.12),new De({color:16777215})),b2=new J1(new Ce(W*.8,.14,.13),new De({color:14031391}));b.position.set(p.x,.5,p.z),b.rotation.y=-p.a,b2.position.set(p.x,.55,p.z),b2.rotation.y=-p.a,g.add(b,b2);let k1=new J1(new Ce(1.2,.25,1.8),new De({color:4210752}));let p2=m.net.pose(e,s+3,dR);k1.position.set(p2.x,.15,p2.z),k1.rotation.y=-p2.a,g.add(k1)}
+{let p=m.net.pose(e,s-len/2-70,e.n*W+.9),pl=new J1(new Ce(.08,2.4,.08),new De({color:9474192}));pl.position.set(p.x,1.2,p.z),g.add(pl);let sg=new J1(new y2(.8,.8),RwTx_());sg.position.set(p.x,2.2,p.z),sg.rotation.y=-p.a+Math.PI,g.add(sg)}
+ge.add(g),RwS_={m,e,id:O.id,g,s0:s-len/2-30,s1:s+len/2+2};H("\u041F\u043E\u043F\u0435\u0440\u0435\u0434\u0443 \u0434\u043E\u0440\u043E\u0436\u043D\u0456 \u0440\u043E\u0431\u043E\u0442\u0438 \u2014 \u043F\u0440\u0430\u0432\u0430 \u0441\u043C\u0443\u0433\u0430 \u0437\u0430\u043A\u0440\u0438\u0442\u0430. \u0417\u0430\u0432\u0447\u0430\u0441\u043D\u043E \u043F\u0435\u0440\u0435\u0441\u0442\u0440\u043E\u0439\u0442\u0435\u0441\u044F \u043B\u0456\u0432\u043E\u0440\u0443\u0447.");return!0}
+// двірники: накладка лише в кабіні під час дощу чи снігу
+var WpT_=0;function W5U_(){let m=E1,Z=RwS_;if(Z&&(Z.m!==m||!m||m.edge!==Z.e&&m.mode==="edge"&&(m.edge?.id!==Z.e.id))){ge.remove(Z.g),Z.m&&Z.m.traffic&&(Z.m.traffic.cars=Z.m.traffic.cars.filter(c=>c.id!==Z.id)),RwS_=null}
+let w=document.getElementById("wip_");if(!w){w=document.createElement("div"),w.id="wip_",w.innerHTML='<i class="wb_ l_"></i><i class="wb_ r_"></i>',(document.getElementById("stage")||document.body).appendChild(w)}let on=!!m&&!I1&&j2==="cockpit"&&(n2==="rain"||n2==="snow");w.classList.toggle("on_",on)}
+"""
+rep('function AsW_(u){',W5JS+'function AsW_(u){')
+rep('if(k==="acc"){','if(k==="work")return RwRun_(m,e,rem,H);if(k==="acc"){')
+rep('"slow","acc","kid","slip","blind","moto","dusk"','"slow","acc","kid","slip","blind","moto","dusk","work"')
+rep('h.group.visible=f*f+u*u<i.car*i.car','h.group.visible=!d.rw_&&f*f+u*u<i.car*i.car')
+rep('W1U_(),W2U_(),W4U_()}','W1U_(),W2U_(),W4U_(),W5U_()}')
+
+
+# 40. Антизатор: голова черги, що стоїть понад 60 с (будь-яке авто — понад 120 с), тихо зникає подалі від учня
+JAMJS=r"""function JamStep_(m,dt){if(m.result||!m.traffic||!m.traffic.cars||!(dt>0))return;let rm=null;for(let c of m.traffic.cars){if(c.kind==="parked"||c.kind==="broken"||c.bus||c.rw_||c.tri_)continue;if(Math.abs(c.v||0)<.1){c.jt_=(c.jt_||0)+dt;let lim=c.leadId<0?60:120;if(c.jt_>lim&&Math.hypot(c.x-m.x,c.z-m.z)>25)(rm||(rm=new Set)).add(c.id)}else c.jt_=0}
+rm&&(m.traffic.cars=m.traffic.cars.filter(c=>!rm.has(c.id)),DbgF_&&(window.__jam=(window.__jam||0)+rm.size))}
+"""
+rep('function AsW_(u){',JAMJS+'function AsW_(u){')
+rep('BusStep(this,t),TxStep_(this,t)','BusStep(this,t),TxStep_(this,t),JamStep_(this,t)')
+
+
+# 41. Хвиля 6: камери контролю швидкості (1–2 на маршрут): знак за 150 м, стовп з камерою, спалах при перевищенні
+W6JS=r"""function CamZ_(D,m){let R=[],ids=new Set((m.steps||[]).filter(x=>x.kind==="edge"&&x.edge).map(x=>typeof x.edge==="object"?x.edge.id:x.edge));D.__cams=R;let C=D.edges.filter(e=>ids.has(e.id)&&e.kind==="street"&&e.length>=500).sort((a,b)=>KdH_("cam"+D.id+a.id)-KdH_("cam"+D.id+b.id));
+for(let e of C){if(D.__cams.length>=2)break;let s=Math.round(e.length*(.55+KdH_("c"+e.id)*.25));if(s>e.length-30||s<170)continue;let z=e.kidsZ;if(z&&s>z[0]-30&&s<z[1]+30)continue;if((e.features||[]).some(f=>Math.abs(f.s-s)<25||Math.abs(f.s-(s-150))<12))continue;D.__cams.push({e:e.id,s})}return R}
+function CamLim_(e,s){for(let z of e.speedZones||[])if(s>=z[0]&&s<z[1])return z[2];return e.speedKmh||50}
+function CamTx_(){if(CamTx_.t)return CamTx_.t;let cv=document.createElement("canvas");cv.width=cv.height=128;let c=cv.getContext("2d");c.fillStyle="#fff",c.fillRect(0,0,128,128),c.fillStyle="#1f5fbf",c.fillRect(6,6,116,116),c.fillStyle="#fff",c.fillRect(22,46,64,40),c.beginPath(),c.moveTo(86,58),c.lineTo(108,46),c.lineTo(108,86),c.lineTo(86,74),c.fill(),c.fillStyle="#1f5fbf",c.beginPath(),c.arc(54,66,12,0,7),c.fill(),c.fillStyle="#fff",c.fillRect(34,90,28,8);let t=new i3(cv);return t.colorSpace="srgb",CamTx_.t=new be({map:t,toneMapped:!1})}
+var CamS_={m:null};DbgF_&&(window.__cam=CamS_);function W6U_(){let m=E1;if(!m||I1||!m.net||!m.net.data)return;let D=m.net.data,S=CamS_;if(S.m!==m){S.g&&ge.remove(S.g);S.m=m,S.g=new ve,S.done={},S.cams=CamZ_(D,m);let pm=new De({color:9474192}),bx=new De({color:15132390}),lens=new be({color:1118481});for(let c of S.cams){let e=D.edges.find(x=>x.id===c.e);if(!e)continue;let p=KdP_(e,c.s);if(!p)continue;let pl=new J1(new Ce(.14,5.2,.14),pm);pl.position.set(p.x,2.6,p.z);let h=new ve;h.position.set(p.x,5,p.z),h.rotation.y=-p.a+Math.PI;let b=new J1(new Ce(.5,.38,.7),bx),l=new J1(new Ye(.11,.11,.06,10),lens);l.rotation.x=Math.PI/2,l.position.set(0,0,.36),h.add(b,l),S.g.add(pl,h);let q=KdP_(e,c.s-150);if(q){let sp=new J1(new Ce(.07,2.3,.07),pm);sp.position.set(q.x,1.15,q.z);let sg=new J1(new y2(.7,.7),CamTx_());sg.position.set(q.x,2.1,q.z),sg.rotation.y=-q.a+Math.PI,S.g.add(sp,sg)}}ge.add(S.g)}
+if(m.mode!=="edge"||!m.edge||m.result)return;let ed=m.edge.data||m.edge;for(let c of S.cams){if(c.e!==m.edge.id)continue;let d=c.s-m.s,k=m.edge.id+":"+c.s;d>60&&d<150&&m.hint("cam:"+k,"\u041F\u043E\u043F\u0435\u0440\u0435\u0434\u0443 \u043A\u0430\u043C\u0435\u0440\u0430 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044E \u0448\u0432\u0438\u0434\u043A\u043E\u0441\u0442\u0456.");if(d<0&&d>-30&&!S.done[k]){S.done[k]=1;let v=Math.round(Math.abs(m.v)*3.6),L=CamLim_(ed,c.s);if(v>L){let f=document.getElementById("camf_");f||(f=document.createElement("div"),f.id="camf_",document.body.appendChild(f));f.classList.remove("on_"),void f.offsetWidth,f.classList.add("on_");D2.tone&&D2.tone(1800,.05,"square",.12);m.hint("camv:"+k,"\uD83D\uDCF8 \u041A\u0430\u043C\u0435\u0440\u0430 \u0437\u0430\u0444\u0456\u043A\u0441\u0443\u0432\u0430\u043B\u0430 "+v+" \u043A\u043C/\u0433\u043E\u0434 \u043F\u0440\u0438 \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u043D\u0456 "+L+".")}}}}
+"""
+rep('function AsW_(u){',W6JS+'function AsW_(u){')
+rep('W1U_(),W2U_(),W4U_(),W5U_()}','W1U_(),W2U_(),W4U_(),W5U_(),W6U_()}')
+
+
+# 42. Хвиля 7: ділянка з ямами (знак 1.11 «Нерівна дорога» за 60 м); на швидкості понад 40 км/год — трясе і підказка
+W7JS=r"""var PhS_={m:null};DbgF_&&(window.__ph=PhS_);function PhTx_(){if(PhTx_.t)return PhTx_.t;let cv=document.createElement("canvas");cv.width=cv.height=128;let c=cv.getContext("2d");c.lineJoin="round",c.fillStyle="#fff",c.strokeStyle="#d21f1f",c.lineWidth=12,c.beginPath(),c.moveTo(64,10),c.lineTo(120,112),c.lineTo(8,112),c.closePath(),c.fill(),c.stroke(),c.strokeStyle="#111",c.lineWidth=7,c.beginPath(),c.moveTo(30,92);for(let x=30;x<=98;x+=2)c.lineTo(x,92-Math.abs(Math.sin((x-30)/68*Math.PI*2))*16);c.stroke();let t=new i3(cv);return t.colorSpace="srgb",PhTx_.t=new be({map:t,transparent:!0,toneMapped:!1})}
+function W7U_(){let m=E1;if(!m||I1||!m.net||!m.net.data)return;let D=m.net.data,S=PhS_;if(S.m!==m){S.g&&ge.remove(S.g);S.m=m,S.g=new ve,S.z=null;let ids=new Set((m.steps||[]).filter(x=>x.kind==="edge"&&x.edge).map(x=>typeof x.edge==="object"?x.edge.id:x.edge)),cams=CamS_.m===m&&CamS_.cams||[];
+let C=D.edges.filter(e=>ids.has(e.id)&&e.kind==="street"&&e.length>=400).sort((a,b)=>KdH_("ph"+D.id+a.id)-KdH_("ph"+D.id+b.id));for(let e of C){let s0=Math.round(e.length*(.25+KdH_("p"+e.id)*.4)),s1=s0+40;if(s0<90||s1>e.length-40)continue;let z=e.kidsZ;if(z&&s1>z[0]-20&&s0<z[1]+20)continue;if(cams.some(c=>c.e===e.id&&c.s>s0-170&&c.s<s1+20))continue;if((e.features||[]).some(f=>f.s>s0-70&&f.s<s1+10))continue;S.z={e:e.id,s0,s1};break}
+if(S.z){let e=D.edges.find(x=>x.id===S.z.e),mm=new be({color:1184274,polygonOffset:!0,polygonOffsetFactor:-2}),rm=new be({color:7631988,polygonOffset:!0,polygonOffsetFactor:-1}),gg=new y4(1,10,6);for(let i=0;i<14;i++){let s=S.z.s0+KdH_("h"+i+e.id)*40,p=null;try{let E=m.net.edge(e.id);p=m.net.pose(E,s,.3+KdH_("d"+i+e.id)*(E.n*E.W-.6))}catch{}if(!p)continue;let h=new J1(gg,mm),r=.4+KdH_("r"+i+e.id)*.5,k=.7+KdH_("q"+i)*.6;h.scale.set(r,.02,r*k),h.position.set(p.x,.05,p.z),h.rotation.y=KdH_("a"+i)*3;let w=new J1(gg,rm);w.scale.set(r*1.18,.015,r*k*1.18),w.position.set(p.x,.045,p.z),w.rotation.y=h.rotation.y,S.g.add(w,h)}let q=KdP_(e,S.z.s0-60);if(q){let sp=new J1(new Ce(.07,2.3,.07),new De({color:9474192}));sp.position.set(q.x,1.15,q.z);let sg=new J1(new y2(.8,.8),PhTx_());sg.position.set(q.x,2.15,q.z),sg.rotation.y=-q.a+Math.PI,S.g.add(sp,sg)}}ge.add(S.g)}
+let cv=S.cv||(S.cv=document.querySelector("canvas")),Z=S.z,on=!1;if(Z&&m.mode==="edge"&&m.edge&&m.edge.id===Z.e&&!m.result){let d=Z.s0-m.s;d>20&&d<60&&m.hint("ph:"+Z.e,"\u041D\u0435\u0440\u0456\u0432\u043D\u0430 \u0434\u043E\u0440\u043E\u0433\u0430 \u2014 \u0437\u043D\u0438\u0437\u044C\u0442\u0435 \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C.");if(m.s>Z.s0&&m.s<Z.s1){let v=Math.abs(m.v)*3.6;on=v>12;v>40&&m.hint("phv:"+Z.e,"\u042F\u043C\u0438! \u041D\u0430 \u043D\u0435\u0440\u0456\u0432\u043D\u0456\u0439 \u0434\u043E\u0440\u043E\u0437\u0456 \u0457\u0434\u044C\u0442\u0435 \u043F\u043E\u0432\u0456\u043B\u044C\u043D\u0456\u0448\u0435 \u2014 \u043C\u043E\u0436\u043D\u0430 \u043F\u043E\u0448\u043A\u043E\u0434\u0438\u0442\u0438 \u043F\u0456\u0434\u0432\u0456\u0441\u043A\u0443.");if(on&&cv){let a=Math.min(5,v/12);cv.style.transform="translate("+((Math.random()-.5)*a).toFixed(1)+"px,"+((Math.random()-.5)*a).toFixed(1)+"px)"}}}
+!on&&cv&&cv.style.transform&&(cv.style.transform="")}
+"""
+rep('function AsW_(u){',W7JS+'function AsW_(u){')
+rep('W5U_(),W6U_()}','W5U_(),W6U_(),W7U_()}')
+
+
+# 43. Хвиля 8: якщо учень стоїть на зеленому понад 3 с, а позаду авто — йому сигналять
+W8JS=r"""var GhS_={m:null};function GhX_(S,n,r){S.r=r;S.bad||(S.bad=n);n-S.bad>.6&&(S.g0=0)}DbgF_&&(window.__gh=GhS_);function W8U_(){let m=E1;if(!m||I1||h3)return;let S=GhS_,n=performance.now()/1e3;if(S.m!==m)S.m=m,S.g0=0,S.nx=0;if(m.result||m.mode!=="edge"||!m.edge||Math.abs(m.v)>.3||typeof m.light!="function"){GhX_(S,n,1);return}
+let hl=m.cfg.car.length/2,f=(m.edge.features||[]).find(x=>x.kind==="signal"&&x.stop-(m.s+hl)>-1&&x.stop-(m.s+hl)<22),st=null;try{st=f&&m.light(f.ctrl,f.group)}catch{}if(st!=="green"){GhX_(S,n,2);return}
+let fx=Math.sin(m.a),fz=-Math.cos(m.a),rx=Math.cos(m.a),rz=Math.sin(m.a),ah=!1,bh=!1;for(let c of m.traffic.cars){if(c.kind==="parked")continue;let dx=c.x-m.x,dz=c.z-m.z,al=dx*fx+dz*fz,lt=Math.abs(dx*rx+dz*rz);if(lt<1.6){al>0&&al<14&&(ah=!0);al<0&&al>-14&&Math.abs(c.v||0)<.5&&(bh=!0)}}if(ah||!bh){GhX_(S,n,ah?3:4);return}S.r=5,S.bad=0;
+S.g0||(S.g0=n);if(n-S.g0>3&&n>S.nx){S.nx=n+6;if(D2.tone&&!D2.muted){D2.tone(415,.18,"square",.09);setTimeout(()=>D2.tone(415,.32,"square",.09),240)}m.hint("gh:"+Math.floor(m.t/6),"\u0417\u0435\u043B\u0435\u043D\u0438\u0439! \u0412\u0430\u043C \u0441\u0438\u0433\u043D\u0430\u043B\u044F\u0442\u044C \u2014 \u0440\u0443\u0448\u0430\u0439\u0442\u0435.")}}
+"""
+rep('function AsW_(u){',W8JS+'function AsW_(u){')
+rep('W6U_(),W7U_()}','W6U_(),W7U_(),W8U_()}')
+
+# 50. Інтерфейс: аварійка на F (Z — поворот ліворуч в оригіналі), R не запускає повтор у маневрах, результат відкривається з початку,
+# ремінь не лягає на дзеркала (і зсуває підказку), «Повтор моменту» не перекриває пульт, двірники — на склі над панеллю
+rep('window.addEventListener("keydown",e=>{e.code==="KeyZ"&&!e.repeat&&HzT_()})','window.addEventListener("keydown",e=>{e.code==="KeyF"&&!e.repeat&&HzT_()})')
+rep('"\\u0410\\u0432\\u0430\\u0440\\u0456\\u0439\\u043A\\u0430 (Z)"','"\\u0410\\u0432\\u0430\\u0440\\u0456\\u0439\\u043A\\u0430 (F)"')
+rep('window.addEventListener("keydown",e=>{e.code==="KeyR"&&!e.repeat&&RpPlay_()})','window.addEventListener("keydown",e=>{e.code==="KeyR"&&!e.repeat&&!I1&&RpPlay_()})')
+rep('x1("result").hidden=!1,vS(r)}','x1("result").hidden=!1,UiRs_(),vS(r)}')
+rep('b.hidden=!sh;b.classList.toggle("inres_",!!m.result)}','b.hidden=!sh;b.classList.toggle("inres_",!!m.result);UiRp_(b,sh&&!m.result)}')
+rep('b&&(b.hidden=!!m.result||S.belt&&m.t-S.t0>8);','b&&(b.hidden=!!m.result||S.belt&&m.t-S.t0>8,UiBl_(b));')
+rep('if(!m||I1){b&&(b.hidden=!0);return}','if(!m||I1){b&&(b.hidden=!0,UiBl_(b));return}')
+rep('(document.getElementById("stage")||document.body).appendChild(w)}let on=','(c_=>c_&&c_.parentNode?c_.after(w):document.body.appendChild(w))(document.getElementById("c"))}let on=')
+UIJS=r"""// картка результату: щоразу з початку (інакше лишається прокрутка з минулої спроби й не видно заголовка)
+function UiRs_(){let c=document.querySelector("#result .card");c&&(c.scrollTop=0)}
+// «Повтор моменту» під час їзди — над нижнім краєм сцени (вище ряду «Налаштування / Маршрут», якщо він унизу), а не поверх кнопок пульта
+function UiRp_(b,on){if(!on){b.style.bottom&&(b.style.bottom="");return}let st=document.getElementById("stage");if(!st)return;let r=st.getBoundingClientRect(),c=document.getElementById("cfg"),q=c&&c.getBoundingClientRect(),lo=q&&q.top>r.top+r.height/2;b.style.bottom=Math.max(8,Math.round(innerHeight-r.bottom+(lo?40:12)))+"px"}
+// ремінь: під дзеркалами, що над ним; підказку зсуваємо нижче, якщо ремінь її перекриває
+function UiBl_(b){let t=document.getElementById("toast");if(b.hidden){t&&t.style.marginTop&&(t.style.marginTop="");return}let r=b.getBoundingClientRect(),y=0;for(let id of["mirL","mirC","mirR"]){let e=document.getElementById(id);if(!e)continue;let q=e.getBoundingClientRect();q.width&&q.height&&q.right>r.left&&q.left<r.right&&(y=Math.max(y,q.bottom))}
+let tp=y?Math.round(y+6)+"px":"";b.style.top!==tp&&(b.style.top=tp,r=b.getBoundingClientRect());if(!t)return;let tr=t.getBoundingClientRect(),m0=parseFloat(t.style.marginTop)||0,need=Math.round(r.bottom+6-(tr.top-m0));let mt=need>0&&tr.right>r.left&&tr.left<r.right?need+"px":"";t.style.marginTop!==mt&&(t.style.marginTop=mt)}
+"""
+rep('function AsW_(u){',UIJS+'function AsW_(u){')
+
+# 51. «Кінець обмеження 20» (3.30) на початку головних вулиць: gen.js брав мінімум по всіх з'їздах на ребро, зокрема з дворів (20 км/год),
+# тож знак стояв після кожного перехрестя. Лишаємо його на початку ребра, лише якщо попереднє ребро того ж ланцюга (prev) справді закінчується цим обмеженням
+rep('for(let s of x.signs)D.signs.push(s);KdZ_(D);',
+ 'for(let s of x.signs)(g=>{if(g.kind!=="speedEnd"||!(g.s<=3.5))return!0;let e=D.edges.find(q=>q.id===g.edge);return!e||(e.prev||[]).some(id=>{let p=D.edges.find(q=>q.id===id);if(!p)return!1;let z=p.speedZones;return(z&&z.length?z[z.length-1][2]:p.speedKmh)===g.was})})(s)&&D.signs.push(s);KdZ_(D);')
+
+# 52. Камери швидкості й ями — лише на тій частині ребра, яку маршрут справді проїжджає (від заїзду на ребро до повороту з нього):
+# інакше камера стояла посеред розвороту, а ями/знак — за поворотом, і учень їх не бачив
+IVJS=r"""function RtIv_(m){let S=m.steps||[],R={};for(let i=0;i<S.length;i++){let x=S[i];if(x.kind!=="edge"||!x.edge)continue;let id=typeof x.edge==="object"?x.edge.id:x.edge,E=null;try{E=m.net.edge(id)}catch(z){}if(!E)continue;let a=0,b=E.length,p=S[i-1],n=S[i+1];try{p&&p.kind==="turn"&&p.conn&&(a=m.net.conn(p.conn).toS||0),n&&n.kind==="turn"&&n.conn&&(b=m.net.conn(n.conn).fromS),n&&n.kind==="finish"&&typeof n.s==="number"&&(b=n.s)}catch(z){}let o=R[id];(!o||b-a>o[1]-o[0])&&(R[id]=[a,b])}return R}
+// чи немає поруч іншого знака на тому ж ребрі (стовпи не зливаються)
+function SgNear_(D,e,s,r){return(D.signs||[]).some(g=>g.edge===e&&Math.abs(g.s-s)<r)}
+"""
+rep('function AsW_(u){',IVJS+'function AsW_(u){')
+rep('function CamZ_(D,m){let R=[],','function CamZ_(D,m){let IV=RtIv_(m),R=[],')
+rep('let s=Math.round(e.length*(.55+KdH_("c"+e.id)*.25));if(s>e.length-30||s<170)continue;',
+ 'let I=IV[e.id]||[0,e.length],s=Math.round(I[0]+(I[1]-I[0])*(.55+KdH_("c"+e.id)*.25));if(s>I[1]-30||s<I[0]+170||SgNear_(D,e.id,s,6)||SgNear_(D,e.id,s-150,6))continue;')
+rep('cams=CamS_.m===m&&CamS_.cams||[];','cams=CamS_.m===m&&CamS_.cams||[],IV=RtIv_(m);')
+# кілька спроб на ребро (перша — як раніше), щоб ділянка знайшлась і на маршрутах з короткими проїжджими відрізками
+rep('for(let e of C){let s0=Math.round(e.length*(.25+KdH_("p"+e.id)*.4)),s1=s0+40;if(s0<90||s1>e.length-40)continue;',
+ 'for(let e of C)for(let k_=0;k_<5&&!S.z;k_++){let I=IV[e.id]||[0,e.length],s0=Math.round(I[0]+(I[1]-I[0])*((.2+KdH_("p"+e.id)*.4+k_*.17)%.8+.05)),s1=s0+40;if(s0<I[0]+90||s1>I[1]-40||SgNear_(D,e.id,s0-60,6))continue;')
+
+# 53. Підказки «Через N м: …», «Попереду: …», «далі: …» — з малої лише першу літеру, а не всю назву (було «вул. ігоря турчина»)
+rep('${t.text.toLowerCase()}','${t.text.charAt(0).toLowerCase()+t.text.slice(1)}')
+rep('void 0:e.toLowerCase())!=null?t:""','void 0:e.charAt(0).toLowerCase()+e.slice(1))!=null?t:""')
+rep('void 0:n.toLowerCase())!=null?s:""','void 0:n.charAt(0).toLowerCase()+n.slice(1))!=null?s:""')
+
+# 54. Ремонт дороги й ДТП не ставимо на пішохідний перехід / стоп-лінію і впритул до повороту маршруту (конуси й бар'єр лягали на «зебру»)
+RWG=r"""function EvFree_(m,e,a,b){if((e.features||[]).some(f=>(f.kind==="crossing"||f.kind==="signal"||f.kind==="yield")&&(f.zone?f.zone[1]>a&&f.zone[0]<b:f.s>a&&f.s<b)))return!1;let x=null;try{x=m.expectedConn&&m.expectedConn()}catch(z){}return!(x&&typeof x.fromS==="number"&&x.fromS>m.s&&x.fromS<b+40)}
+"""
+rep('function AsW_(u){',RWG+'function AsW_(u){')
+rep('function RwRun_(m,e,rem,H){if(e.n<2||rem<300)return!1;let R=e.n-1,s=m.s+150,len=18,',
+ 'function RwRun_(m,e,rem,H){if(e.n<2||rem<300||!EvFree_(m,e,m.s+150-9-35,m.s+150+9+8))return!1;let R=e.n-1,s=m.s+150,len=18,')
+rep('if(k==="acc"){if(e.n<2||rem<220)return!1;','if(k==="acc"){if(e.n<2||rem<220||!EvFree_(m,e,m.s+120-12,m.s+120+14))return!1;')
 
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')

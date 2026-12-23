@@ -213,3 +213,40 @@
   .cal-add-btn.card-btn--col { flex-direction: row; gap: 6px; min-height: 44px; padding: 8px 6px !important; font-size: 13px !important; }
 }
 .card-btn:disabled { cursor: default; }
+
+/* ─── Майбутній урок — варіант 3 з макету (23.12): дата квадратом зліва, великий час по центру,
+   під ним послуга дрібніше, ціна крупно праворуч; уся картка неоморф (тіні — з neo.css) ─── */
+.booking-card--stack .booking-head { gap: 12px; }
+.booking-card--stack .booking-date {
+  width: 54px; height: 58px; padding: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: var(--r-md);
+}
+.booking-card--stack .booking-body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; text-align: center; padding: 4px 0;
+}
+/* час: великий; на вузькому екрані кінець переноситься на другий рядок, а не обрізається */
+.booking-card--stack .booking-time {
+  font-size: clamp(20px, 6.6vw, 28px); line-height: 1.1; margin: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.25em;
+}
+.booking-card--stack .booking-time span { white-space: nowrap; }
+.booking-card--stack .booking-type {
+  font-size: 12px; font-weight: 500; color: var(--dim); line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.booking-price {
+  flex-shrink: 0; text-align: right;
+  font-size: clamp(18px, 6vw, 26px); font-weight: 800; line-height: 1.1;
+  color: var(--gold); white-space: nowrap;
+}
+.booking-price-sub { font-size: 11px; font-weight: 700; color: var(--dim); margin-top: 2px; }
+/* статус і примітки під шапкою — по центру; порожній блок не займає місця */
+.booking-extras { text-align: center; }
+.booking-extras .booking-status-row { justify-content: center; margin-top: 0 !important; }
+.booking-status-row:empty { display: none !important; }
+.booking-extras:not(:has(> :not(.booking-status-row:empty))) { display: none; }
+.booking-extras .booking-meta { margin-top: 2px !important; }
+/* оплата: кнопка кольору картки, текст золотий і крупніший (як у макеті) */
+html.neo-ui .booking-card .booking-pay-btn { color: var(--gold); font-size: 14px; font-weight: 800; min-height: 48px; }
