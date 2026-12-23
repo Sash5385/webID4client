@@ -895,5 +895,19 @@ rep('function AsW_(u){',W9JS+'function AsW_(u){')
 rep('W6U_(),W7U_(),W8U_()}','W6U_(),W7U_(),W8U_(),W9U_()}')
 rep('PdX_(this,e,i.ped)}','PdX_(this,e,i.ped),PhX_(this,e,i.ped)}')
 rep('if(d&&n(o,d.u0,d.u1))continue','if(d&&n(o,d.u0,d.u1)&&!a.ph_)continue')
+# 64. Хвиля 10: мокра дорога після дощу (у ясну погоду, ~25% заїздів, не взимку): блиск асфальту, зчеплення 80%, підказка;
+# пішохід біжить до автобуса через дорогу поза переходом (автобус стоїть на зупинці попереду, учень встигає зупинитися)
+W10JS=r"""var WtR_=0,W10S_={m:null};DbgF_&&(window.__w10=W10S_,window.__w10u=()=>W10U_(),window.__wtr=v=>{WtR_=v,N5.clear=v?.8:1,E1.setGrip(N5[n2]),W10S_.wh=0});
+function W10b_(m,S){if(m.mode!=="edge"||!m.edge||!m.peds||!m.traffic||m.t<S.jwN||m.v<2)return;let hl=m.cfg.car.length/2,v=m.v,need=v*v/9+12,fx=Math.sin(m.a),fz=-Math.cos(m.a),rx=Math.cos(m.a),rz=Math.sin(m.a);
+for(let c of m.traffic.cars){if(c.kind!=="bus"||Math.abs(c.v||0)>.5||S.bs.has(c.id))continue;let dx=c.x-m.x,dz=c.z-m.z,al=dx*fx+dz*fz,lat=dx*rx+dz*rz;if(al<need+8||al>90||Math.abs(lat)>14)continue;S.bs.add(c.id);if(Math.random()<.5)continue;
+let t=m.s+hl+al-8;if(t>m.edge.length-12||!EvFree_(m,m.edge,t-15,t+15))continue;let tw=null;try{tw=m.twinOf(m.edge,t)}catch(z){}if(!tw)continue;let p=null;
+try{if(lat<0)p=m.peds.spawnJaywalker(m.edge,t,tw);else{let q=m.net.pose(m.edge,t,0),ts=tw.ref.project(q.x,q.z).s;p=m.peds.spawnJaywalker(tw,ts,m.edge)}}catch(z){p=null}if(!p)continue;
+p.v=p.speed=3.3,p.rb_=1,S.jwN=m.t+120;m.hint("rb:"+p.id,"\u041F\u0456\u0448\u043E\u0445\u0456\u0434 \u0431\u0456\u0436\u0438\u0442\u044C \u0434\u043E \u0430\u0432\u0442\u043E\u0431\u0443\u0441\u0430 \u0447\u0435\u0440\u0435\u0437 \u0434\u043E\u0440\u043E\u0433\u0443 \u2014 \u0431\u0443\u0434\u044C\u0442\u0435 \u0433\u043E\u0442\u043E\u0432\u0456 \u0437\u0443\u043F\u0438\u043D\u0438\u0442\u0438\u0441\u044F.");break}}
+function W10U_(){let m=E1;if(!m||I1)return;let S=W10S_;if(S.m!==m){S.m=m,S.bs=new Set,S.jwN=m.t+30,S.wh=0;let w=typeof SeaV_=="function"&&SeaV_()==="winter";WtR_=n2==="clear"&&!w&&Math.random()<.25?1:0;N5.clear=WtR_?.8:1;try{m.setGrip(N5[n2])}catch(z){}}
+WtR_&&n2==="clear"&&WetU_.value<.55&&(WetU_.value=.55);if(h3||m.result)return;
+if(WtR_&&n2==="clear"&&!S.wh&&m.t>4){S.wh=1;m.hint("wet","\u041F\u0456\u0441\u043B\u044F \u0434\u043E\u0449\u0443 \u0434\u043E\u0440\u043E\u0433\u0430 \u043C\u043E\u043A\u0440\u0430 \u2014 \u0433\u0430\u043B\u044C\u043C\u0456\u0432\u043D\u0438\u0439 \u0448\u043B\u044F\u0445 \u0434\u043E\u0432\u0448\u0438\u0439, \u0442\u0440\u0438\u043C\u0430\u0439\u0442\u0435 \u0431\u0456\u043B\u044C\u0448\u0443 \u0434\u0438\u0441\u0442\u0430\u043D\u0446\u0456\u044E.")}W10b_(m,S)}
+"""
+rep('function AsW_(u){',W10JS+'function AsW_(u){')
+rep('W8U_(),W9U_()}','W8U_(),W9U_(),W10U_()}')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
