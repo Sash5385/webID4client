@@ -556,31 +556,14 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     const statusText = b.status === 'confirmed' ? (isPast ? 'Завершено' : 'Підтверджено')
       : b.status === 'cancelled' ? 'Скасовано' : 'Очікує'
 
-    return (
-      <div key={b.id} id={`bk-${b.id}`} className={`booking-card${upcomingCard ? ' booking-card--stack' : ''}`} data-testid={`booking-${b.id}`} data-status={b.status} style={isPast ? {opacity:0.92} : {}}>
-        <div className={upcomingCard ? 'booking-head' : 'booking-head booking-head--inline'}>
-        <div className="booking-date">
-          <div className="booking-day">{d.getDate()}</div>
-          <div className="booking-mon">{getMonthShort(d.getMonth())}</div>
-        </div>
-        <div className="booking-body">
-          <div className="booking-time">
-            {b.time}{endTime ? ` — ${endTime}` : ''}
-          </div>
-          <div className="booking-type">
-            {b.serviceName} · {b.durationHours || 1} год
-            {(() => {
-              // manualPrice — свідомий override адміна (кнопка "Редагувати ціну і
-              // час"), замінює весь розрахунок цілком, без додавання надбавки.
-              const total = b.manualPrice != null ? b.manualPrice : (b.price || 0) + (b.surcharge || 0)
-              return total > 0 && (
-                <span style={{marginLeft:6, color:'var(--gold)', fontWeight:700}}>
-                  {total} ₴{(b.manualPrice == null && b.surcharge > 0) ? ` (+${b.surcharge}₴)` : ''}
-                </span>
-              )
-            })()}
-          </div>
-          <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:4}}>
+    // manualPrice — свідомий override адміна (кнопка "Редагувати ціну і
+    // час"), замінює весь розрахунок цілком, без додавання надбавки.
+    const lessonTotal = b.manualPrice != null ? b.manualPrice : (b.price || 0) + (b.surcharge || 0)
+    const surchargeNote = (b.manualPrice == null && b.surcharge > 0) ? ` (+${b.surcharge}₴)` : ''
+    // Статус, таймер, оцінка, оплата, примітки: у минулих — під часом; у майбутніх — під шапкою на всю ширину
+    const extras = (
+      <div className={upcomingCard ? 'booking-extras' : undefined}>
+          <div className="booking-status-row" style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:4}}>
             {(b.status === 'confirmed' || b.status === 'cancelled') && <div className={`booking-status ${statusClass}`}>{statusText}</div>}
             {!isPast && b.status === 'confirmed' && lessonCountdown(b) && (
               <div style={{fontSize:11,fontWeight:700,color:'var(--warn, #fbbf24)',padding:'2px 7px',borderRadius:RAD.xs,background:'rgba(251,146,60,0.1)'}}>⏱ {lessonCountdown(b)}</div>
@@ -675,15 +658,45 @@ export default function BookingsTab({ user, profile, bookingsData }) {
               <MetalIcon name="hourglass" size={16}/> Зміни/скасування — не пізніше ніж за {changeWindowHours} год
             </div>
           )}
+      </div>
+    )
+    return (
+      <div key={b.id} id={`bk-${b.id}`} className={`booking-card${upcomingCard ? ' booking-card--stack' : ''}`} data-testid={`booking-${b.id}`} data-status={b.status} style={isPast ? {opacity:0.92} : {}}>
+        <div className={upcomingCard ? 'booking-head' : 'booking-head booking-head--inline'}>
+        <div className="booking-date">
+          <div className="booking-day">{d.getDate()}</div>
+          <div className="booking-mon">{getMonthShort(d.getMonth())}</div>
         </div>
+        <div className="booking-body">
+          <div className="booking-time">
+            <span>{b.time}{endTime ? ' —' : ''}</span>{endTime ? <> <span>{endTime}</span></> : null}
+          </div>
+          <div className="booking-type">
+            {b.serviceName} · {b.durationHours || 1} год
+            {!upcomingCard && lessonTotal > 0 && (
+              <span style={{marginLeft:6, color:'var(--gold)', fontWeight:700}}>
+                {lessonTotal} ₴{surchargeNote}
+              </span>
+            )}
+          </div>
+          {!upcomingCard && extras}
         </div>
+        {/* Майбутній урок: ціна окремо праворуч, крупно */}
+        {upcomingCard && lessonTotal > 0 && (
+          <div className="booking-price" data-testid={`price-${b.id}`}>
+            <div>{lessonTotal} ₴</div>
+            {surchargeNote && <div className="booking-price-sub">{surchargeNote.trim()}</div>}
+          </div>
+        )}
+        </div>
+        {upcomingCard && extras}
         {/* Майбутній урок (варіант 3): оплата й дії на всю ширину під шапкою, чотири однакові кнопки в ряд */}
         {upcomingCard && (
           <div className="booking-full">
           {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
           {!isPast && b.status !== 'cancelled' && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && b.createdBy !== 'admin' && b.source !== 'finddrive' && (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0))) > 0)) && (
             <div>
-              <button data-testid={`pay-${b.id}`} className="neo-btn neo-btn--primary" disabled={payingId === b.id} onClick={() => doPay(b)}>
+              <button data-testid={`pay-${b.id}`} className="neo-btn booking-pay-btn" disabled={payingId === b.id} onClick={() => doPay(b)}>
                 💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment?.amount || (b.manualPrice ?? ((b.price || 0) + (b.surcharge || 0)))} ₴`}
               </button>
               {b.payment?.deadlineAt && (
