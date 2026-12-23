@@ -386,6 +386,38 @@ rep('for(let k of h.connList)Dn(m,S1(k.path.pts),1.9,Xe,l.asph);','for(let k of 
 # крайова лінія дороги — до самого кінця смуги, далі її веде дуга
 rep('k.ringEntry&&Y.push([k.length-14,k.length]),k.ringExit&&Y.push([0,14]);','k.ringEntry&&Y.push([k.length-1,k.length]),k.ringExit&&Y.push([0,1]);')
 
+
+# ---- 34. Хвиля 1 реалізму
+W1JS=r'''
+// ---- 34. Хвиля 1 реалізму: дзеркала, ремінь, клаксон, таймер іспиту, люки
+Un.severity.mirrorCheck="minor";Xn.mirrorCheck="Не перевірили дзеркало перед перестроюванням";Un.severity.seatbelt="minor";Xn.seatbelt="Рух без пристебнутого ременя безпеки";
+var MrOn_=!0;try{MrOn_=localStorage.getItem("trainer.mir")!=="0"}catch{}
+var MrT_={L:-99,R:-99,C:-99},W1S_={m:null,belt:!1,bf:!1,mh:!1,mn:null,t0:0};/dbg=1/.test(location.search)&&(window.__w1=W1S_);
+// погляд у дзеркало: дотик до дзеркала або клавіші 1/2/3
+function MrG_(k){let m=E1;MrT_[k]=m?m.t:0;let el=document.getElementById(k==="L"?"mirL":k==="R"?"mirR":"mirC");el&&(el.classList.add("mrg_"),clearTimeout(el.__t),el.__t=setTimeout(()=>el.classList.remove("mrg_"),450))}
+function MrLn_(d){let m=E1;if(MrOn_&&m&&!I1&&(m.mode==="edge"||m.mode==="ring")&&Math.abs(m.v)>2&&!m.result){let t=m.t,k=d<0?"L":"R";if(t-MrT_[k]>5&&t-MrT_.C>5){i4==="exam"?m.fault("mirrorCheck"):m.hint&&m.hint("mir:"+Math.floor(t/30),"Перед перестроюванням гляньте в дзеркало: торкніться дзеркала або клавіші 1 / 2 / 3.")}}m&&m.changeLane(d)}
+function BltT_(){W1S_.belt=!W1S_.belt;BltL_()}
+function BltL_(){let b=document.getElementById("belt_");b&&(b.textContent=W1S_.belt?"✅ Ремінь":"🔓 Пристебніть ремінь (K)",b.classList.toggle("on_",W1S_.belt))}
+function HrnP_(){let A=D2;if(!A.ctx||A.muted)return;A.tone(392,.45,"square",.07),A.tone(494,.45,"square",.06)}
+setTimeout(()=>{for(let[k,id]of[["L","mirL"],["R","mirR"],["C","mirC"]]){let el=document.getElementById(id);el&&el.addEventListener("pointerdown",e=>{e.preventDefault(),MrG_(k)})}
+let fl=document.getElementById("faults");if(fl&&!document.getElementById("etm_")){let sp=document.createElement("span");sp.id="etm_",fl.after(sp)}
+let b=document.createElement("button");b.id="belt_",b.className="belt_",b.addEventListener("click",BltT_),document.body.appendChild(b),BltL_();
+let mb=document.getElementById("mirb");mb&&mb.addEventListener("click",()=>{MrOn_=!MrOn_;try{localStorage.setItem("trainer.mir",MrOn_?"1":"0")}catch{}mb.textContent="Перевірка дзеркал: "+(MrOn_?"Увімк":"Вимк")}),mb&&(mb.textContent="Перевірка дзеркал: "+(MrOn_?"Увімк":"Вимк"));
+addEventListener("keydown",e=>{if(e.repeat||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||""))return;e.code==="Digit1"?MrG_("L"):e.code==="Digit2"?MrG_("C"):e.code==="Digit3"?MrG_("R"):e.code==="KeyK"?BltT_():e.code==="KeyH"&&HrnP_()})},0);
+function W1U_(){let m=E1,S=W1S_,b=document.getElementById("belt_");if(!m||I1){b&&(b.hidden=!0);return}if(S.m!==m||m.t<S.lt-.5||S.cmp&&!m.result){S.m=m,S.belt=!1,S.bf=!1,S.cmp=0,S.cmpT="",S.t0=m.t,MrT_={L:-99,R:-99,C:-99},BltL_()}S.lt=m.t;b&&(b.hidden=!!m.result||S.belt&&m.t-S.t0>8);
+S.belt||m.result||Math.abs(m.v)<1.5||S.bf||(S.bf=!0,i4==="exam"?m.fault("seatbelt"):m.hint&&m.hint("belt","Пристебніть ремінь безпеки перед рухом (кнопка або клавіша K)."));
+let et=document.getElementById("etm_");if(et){let on=i4==="exam"&&!m.result,sec=Math.max(0,Math.floor(m.t-S.t0));et.hidden=!on,on&&(et.textContent=" ⏱ "+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"))}
+// порівняння з минулою спробою на цьому маршруті
+if(m.result&&!S.cmp&&m.net&&m.net.data){S.cmp=1;let id="trainer.last."+(m.net.data.id||"r")+"."+i4,fs=m.faults||[],cur={n:fs.length,s:fs.filter(f=>f.severity==="serious").length,t:Math.round(m.t-S.t0),ok:!!(m.result&&m.result.ok)},prev=null;try{prev=JSON.parse(localStorage.getItem(id)||"null"),localStorage.setItem(id,JSON.stringify(cur))}catch{}
+S.cmpT="";if(prev&&typeof prev.n==="number"){let dn=cur.n-prev.n,ft=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");S.cmpT="Минулого разу: "+prev.n+" помил. · "+ft(prev.t||0)+(dn<0?" — краще на "+-dn+" 👍":dn>0?" — гірше на "+dn:" — так само")}}
+if(m.result&&S.cmpT){let L=document.getElementById("resList"),R=document.getElementById("result");if(L&&R&&!R.hidden&&!R.querySelector(".cmp_")){let d=document.createElement("div");d.className="cmp_",d.textContent=S.cmpT,L.before(d)}}
+if(S.mn!==m.net&&m.net&&m.net.edgeList){S.mn=m.net,S.mh&&ge.remove(S.mh),S.mh=null;let P=[];for(let e of m.net.edgeList){if(e.kind!=="street"&&e.kind!=="arm")continue;let h=0;for(let i=0;i<e.id.length;i++)h=Math.imul(h^e.id.charCodeAt(i),16777619)>>>0;for(let q=25+h%40;q<e.length-15&&P.length<900;q+=70+(h=Math.imul(h^q|0,2654435761)>>>0)%90){let ln=e.lanes[h%e.n];if(!ln)continue;let o=ln.pose(q),off=(h>>>8)%2?.9:-.9;P.push([o.x+Math.cos(o.a+Math.PI/2)*off*0,o.z,o.a,off])}}
+if(P.length){let g=new Ye(.36,.36,.02,14),mt=new De({color:3289650}),im=new k2(g,mt,P.length),M=new T1;P.forEach((q,i)=>{let a=q[2],ox=-Math.sin(a)*q[3],oz=Math.cos(a)*q[3];M.makeTranslation(q[0]+ox,Xe+.012,q[1]+oz),im.setMatrixAt(i,M)}),im.instanceMatrix.needsUpdate=!0,im.frustumCulled=!1,im.receiveShadow=!0,ge.add(im),S.mh=im}}}
+'''
+rep('function AsW_(u){',W1JS+'function AsW_(u){')
+rep('Ee("laneL",()=>E1.changeLane(-1));Ee("laneR",()=>E1.changeLane(1));','Ee("laneL",()=>MrLn_(-1));Ee("laneR",()=>MrLn_(1));')
+rep('KeyA:()=>E1.changeLane(-1),KeyD:()=>E1.changeLane(1)','KeyA:()=>MrLn_(-1),KeyD:()=>MrLn_(1)')
+rep('function RlU_(){GlU_(),PgU_(),CkW_(),EvU_(),VoU_(),MapU_()}','function RlU_(){GlU_(),PgU_(),CkW_(),EvU_(),VoU_(),MapU_(),W1U_()}')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok')
 # ===== 3. Обмеження швидкості й лежачі поліцейські з OSM =====
