@@ -110,7 +110,7 @@ body.install-banner-on .cab-content:not(.cab-content--chat) {
 /* BOTTOM NAV */
 .botnav {
   position: fixed; bottom: 0; left: 0; right: 0;
-  padding: 0 3px calc(10px + env(safe-area-inset-bottom));
+  padding: 0 8px calc(10px + env(safe-area-inset-bottom)); /* відступи від країв екрана — панель не прилипає */
   background: transparent;
   z-index: 50;
   pointer-events: none;
