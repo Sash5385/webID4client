@@ -272,6 +272,9 @@
   pointer-events: none;
 }
 
+/* Телефон: головна кнопка запису на всю ширину, як і кнопка тренажера під нею */
+@media (max-width: 640px) { .hero-cta { display: block; width: 100%; box-sizing: border-box; padding-left: 16px; padding-right: 16px; } }
+
 .hero-stats {
   display: flex;
   justify-content: center;

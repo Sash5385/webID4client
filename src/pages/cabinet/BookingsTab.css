@@ -207,4 +207,9 @@
 .card-btn--danger { --mc: #c62828; }
 .card-btn--ok { --mc: #2e7d32; }
 .card-btn--col span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* Телефони до 400 px: 4 плитки в ряд не вміщують «Перенести»/«Скасувати» — рівна сітка 2×2, значок і підпис в один рядок */
+@media (max-width: 400px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-add-btn.card-btn--col { flex-direction: row; gap: 6px; min-height: 44px; padding: 8px 6px !important; font-size: 13px !important; }
+}
 .card-btn:disabled { cursor: default; }

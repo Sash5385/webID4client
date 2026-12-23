@@ -84,4 +84,4 @@
 }
 
 /* Найвужчі екрани: підписи меню трохи менші, щоб «Сповіщення» вміщалось */
-@media (max-width: 360px) { .botnav-lbl { font-size: 9px !important; } }
+@media (max-width: 360px) { .botnav-lbl { font-size: 8.5px !important; letter-spacing: -0.2px; } .botnav-btn { padding-left: 0 !important; padding-right: 0 !important; } }
