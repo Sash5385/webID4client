@@ -652,5 +652,20 @@ rep('function AsW_(u){',W2JS+'function AsW_(u){')
 rep('for(let s of x.signs)D.signs.push(s);','for(let s of x.signs)D.signs.push(s);KdZ_(D);')
 rep('W1U_()}','W1U_(),W2U_()}')
 
+
+# 37. Хвиля 3: таксі (шашка на даху, зупинки з аварійкою), аварійка й клаксон для учня
+W3JS=r"""var HzOn_=!1;
+function TxA_(h,d,g,S,mo){if(g||S||mo||d.bus||d.kind!=="car"||d.id%9!==4)return;try{let b=new m3().setFromObject(h.group),sy=h.group.scale.y||1,y=(b.max.y-h.group.position.y)/sy,cap=new J1(new Ce(.62,.2,.32),new be({color:16764928})),t1=new J1(new y2(.56,.16),EmTx_("TAXI","#ffc800","#111111",112,32)),t2=t1.clone();cap.position.set(0,y+.1/sy,-.15/sy),cap.scale.set(1/(h.group.scale.x||1),1/sy,1/(h.group.scale.z||1)),t1.position.set(0,0,.165),t2.position.set(0,0,-.165),t2.rotation.y=Math.PI,cap.add(t1,t2),h.group.add(cap),d.taxi=1}catch(z){}}
+// таксі іноді зупиняється в правому ряду з аварійкою (посадка пасажира)
+function TxStep_(m,dt){if(m.result||!m.traffic||!m.traffic.cars)return;let T=m.__tx||(m.__tx={next:m.t+15+Math.random()*30,car:null});if(T.car){let c=T.car;if(!m.traffic.cars.includes(c)){T.car=null;return}c.v=0,c.braking=!0,c.hazard=!0;if(m.t>T.end)c.hazard=!1,c.braking=!1,T.car=null,T.next=m.t+40+Math.random()*60;return}
+if(m.t<T.next)return;for(let c of m.traffic.cars){if(!c.taxi||c.kind!=="car")continue;let lg=c.legs&&c.legs[c.leg];if(!lg||lg.kind!=="lane"||!lg.edge||lg.lane!==lg.edge.n-1)continue;let dx=c.x-m.x,dz=c.z-m.z,ds=Math.hypot(dx,dz),fw=dx*Math.sin(m.a)-dz*Math.cos(m.a);if(ds<35||ds>110||fw<20)continue;let rem=lg.edge.length-c.s;if(rem<60||c.s<30)continue;T.car=c,T.end=m.t+7+Math.random()*6;break}T.car||(T.next=m.t+5)}
+function HzT_(){HzOn_=!HzOn_;let b=document.getElementById("hz_");b&&b.classList.toggle("armed",HzOn_)}
+setTimeout(function(){let r=document.getElementById("faults");if(r&&!document.getElementById("hz_")){let mk=(id,t,l,f)=>{let b=document.createElement("button");b.className="mini",b.id=id,b.textContent=t,b.setAttribute("aria-label",l),b.setAttribute("data-testid",id),b.addEventListener("click",f);return b};let s=document.getElementById("sound");s&&s.before(mk("hz_","\u26A0\uFE0E","\u0410\u0432\u0430\u0440\u0456\u0439\u043A\u0430 (Z)",HzT_),mk("hrn_","\uD83D\uDCEF","\u041A\u043B\u0430\u043A\u0441\u043E\u043D (H)",HrnP_))}window.addEventListener("keydown",e=>{e.code==="KeyZ"&&!e.repeat&&HzT_()})},0);
+"""
+rep('function AsW_(u){',W3JS+'function AsW_(u){')
+rep('g&&DoorA_(h,d)}','g&&DoorA_(h,d),TxA_(h,d,g,S,mo_)}')
+rep('this.player.setSig(l.sig,Math.floor(l.sigT*3)%2===0)','HzOn_?this.player.setSig(0,Math.floor(performance.now()/333)%2===0,!0):this.player.setSig(l.sig,Math.floor(l.sigT*3)%2===0)')
+rep('BusStep(this,t)','BusStep(this,t),TxStep_(this,t)')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
