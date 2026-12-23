@@ -777,5 +777,38 @@ let tp=y?Math.round(y+6)+"px":"";b.style.top!==tp&&(b.style.top=tp,r=b.getBoundi
 """
 rep('function AsW_(u){',UIJS+'function AsW_(u){')
 
+# 51. «Кінець обмеження 20» (3.30) на початку головних вулиць: gen.js брав мінімум по всіх з'їздах на ребро, зокрема з дворів (20 км/год),
+# тож знак стояв після кожного перехрестя. Лишаємо його на початку ребра, лише якщо попереднє ребро того ж ланцюга (prev) справді закінчується цим обмеженням
+rep('for(let s of x.signs)D.signs.push(s);KdZ_(D);',
+ 'for(let s of x.signs)(g=>{if(g.kind!=="speedEnd"||!(g.s<=3.5))return!0;let e=D.edges.find(q=>q.id===g.edge);return!e||(e.prev||[]).some(id=>{let p=D.edges.find(q=>q.id===id);if(!p)return!1;let z=p.speedZones;return(z&&z.length?z[z.length-1][2]:p.speedKmh)===g.was})})(s)&&D.signs.push(s);KdZ_(D);')
+
+# 52. Камери швидкості й ями — лише на тій частині ребра, яку маршрут справді проїжджає (від заїзду на ребро до повороту з нього):
+# інакше камера стояла посеред розвороту, а ями/знак — за поворотом, і учень їх не бачив
+IVJS=r"""function RtIv_(m){let S=m.steps||[],R={};for(let i=0;i<S.length;i++){let x=S[i];if(x.kind!=="edge"||!x.edge)continue;let id=typeof x.edge==="object"?x.edge.id:x.edge,E=null;try{E=m.net.edge(id)}catch(z){}if(!E)continue;let a=0,b=E.length,p=S[i-1],n=S[i+1];try{p&&p.kind==="turn"&&p.conn&&(a=m.net.conn(p.conn).toS||0),n&&n.kind==="turn"&&n.conn&&(b=m.net.conn(n.conn).fromS),n&&n.kind==="finish"&&typeof n.s==="number"&&(b=n.s)}catch(z){}let o=R[id];(!o||b-a>o[1]-o[0])&&(R[id]=[a,b])}return R}
+// чи немає поруч іншого знака на тому ж ребрі (стовпи не зливаються)
+function SgNear_(D,e,s,r){return(D.signs||[]).some(g=>g.edge===e&&Math.abs(g.s-s)<r)}
+"""
+rep('function AsW_(u){',IVJS+'function AsW_(u){')
+rep('function CamZ_(D,m){let R=[],','function CamZ_(D,m){let IV=RtIv_(m),R=[],')
+rep('let s=Math.round(e.length*(.55+KdH_("c"+e.id)*.25));if(s>e.length-30||s<170)continue;',
+ 'let I=IV[e.id]||[0,e.length],s=Math.round(I[0]+(I[1]-I[0])*(.55+KdH_("c"+e.id)*.25));if(s>I[1]-30||s<I[0]+170||SgNear_(D,e.id,s,6)||SgNear_(D,e.id,s-150,6))continue;')
+rep('cams=CamS_.m===m&&CamS_.cams||[];','cams=CamS_.m===m&&CamS_.cams||[],IV=RtIv_(m);')
+# кілька спроб на ребро (перша — як раніше), щоб ділянка знайшлась і на маршрутах з короткими проїжджими відрізками
+rep('for(let e of C){let s0=Math.round(e.length*(.25+KdH_("p"+e.id)*.4)),s1=s0+40;if(s0<90||s1>e.length-40)continue;',
+ 'for(let e of C)for(let k_=0;k_<5&&!S.z;k_++){let I=IV[e.id]||[0,e.length],s0=Math.round(I[0]+(I[1]-I[0])*((.2+KdH_("p"+e.id)*.4+k_*.17)%.8+.05)),s1=s0+40;if(s0<I[0]+90||s1>I[1]-40||SgNear_(D,e.id,s0-60,6))continue;')
+
+# 53. Підказки «Через N м: …», «Попереду: …», «далі: …» — з малої лише першу літеру, а не всю назву (було «вул. ігоря турчина»)
+rep('${t.text.toLowerCase()}','${t.text.charAt(0).toLowerCase()+t.text.slice(1)}')
+rep('void 0:e.toLowerCase())!=null?t:""','void 0:e.charAt(0).toLowerCase()+e.slice(1))!=null?t:""')
+rep('void 0:n.toLowerCase())!=null?s:""','void 0:n.charAt(0).toLowerCase()+n.slice(1))!=null?s:""')
+
+# 54. Ремонт дороги й ДТП не ставимо на пішохідний перехід / стоп-лінію і впритул до повороту маршруту (конуси й бар'єр лягали на «зебру»)
+RWG=r"""function EvFree_(m,e,a,b){if((e.features||[]).some(f=>(f.kind==="crossing"||f.kind==="signal"||f.kind==="yield")&&(f.zone?f.zone[1]>a&&f.zone[0]<b:f.s>a&&f.s<b)))return!1;let x=null;try{x=m.expectedConn&&m.expectedConn()}catch(z){}return!(x&&typeof x.fromS==="number"&&x.fromS>m.s&&x.fromS<b+40)}
+"""
+rep('function AsW_(u){',RWG+'function AsW_(u){')
+rep('function RwRun_(m,e,rem,H){if(e.n<2||rem<300)return!1;let R=e.n-1,s=m.s+150,len=18,',
+ 'function RwRun_(m,e,rem,H){if(e.n<2||rem<300||!EvFree_(m,e,m.s+150-9-35,m.s+150+9+8))return!1;let R=e.n-1,s=m.s+150,len=18,')
+rep('if(k==="acc"){if(e.n<2||rem<220)return!1;','if(k==="acc"){if(e.n<2||rem<220||!EvFree_(m,e,m.s+120-12,m.s+120+14))return!1;')
+
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
