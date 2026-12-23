@@ -879,5 +879,21 @@ rep('nb(c.x,c.z,c.v||0,(c.len||4.4)/2,c.hw||.95,lg&&lg.kind!=="lane")}}','nb(c.x
 rep('ld&&inL&&rf&&m.s>ld.s&&m.s-ld.s<40?(E.blockT+=dt,','ld&&inL&&rf&&m.s>ld.s&&m.s-ld.s<40?(E.blockT+=Math.abs(m.v)>1.5?dt:0,')
 rep('if(rem<230||m.s<60)return;','if(rem<230||m.s<60)return;if(typeof RwS_!=="undefined"&&RwS_&&RwS_.m===m&&RwS_.e.id===m.edge.id||typeof EvS_!=="undefined"&&EvS_.acc&&EvS_.m===m&&EvS_.acc.e===m.edge)return;')
 
+# 63. Хвиля 9: пішохід із телефоном (не дивиться на дорогу, виходить на «зебру», коли учень ще далеко) і
+# заборона виїжджати на перехрестя при заторі (ПДР 16.9): учень стоїть на перехресті понад 3 с, бо авто попереду вже стоїть за ним
+W9JS=r"""var W9S_={m:null};Un.severity.junctionJam="minor";Xn.junctionJam="\u0412\u0438\u0457\u0445\u0430\u043B\u0438 \u043D\u0430 \u043F\u0435\u0440\u0435\u0445\u0440\u0435\u0441\u0442\u044F \u043F\u0440\u0438 \u0437\u0430\u0442\u043E\u0440\u0456 \u0439 \u0437\u0443\u043F\u0438\u043D\u0438\u043B\u0438\u0441\u044F \u043D\u0430 \u043D\u044C\u043E\u043C\u0443";DbgF_&&(window.__w9=W9S_,window.__w9u=()=>W9U_());
+function W9U_(){let m=E1;if(!m||I1||h3)return;let S=W9S_;if(S.m!==m)S.m=m,S.jt=0,S.jc=null,S.lt=m.t,S.seen=new Set,S.phN=m.t+20;let dt=Math.max(0,Math.min(.5,m.t-S.lt));S.lt=m.t;if(m.result||!m.traffic)return;
+let fx=Math.sin(m.a),fz=-Math.cos(m.a),rx=Math.cos(m.a),rz=Math.sin(m.a);
+// затор на перехресті
+if(m.mode==="path"&&m.conn&&Math.abs(m.v)<.3&&S.jc!==m.conn.id){let ah=!1;for(let c of m.traffic.cars){if(c.kind!=="car"&&c.kind!=="bus")continue;let L=c.legs&&c.legs[c.leg];if(!L||L.kind!=="lane"||Math.abs(c.v||0)>.5)continue;let dx=c.x-m.x,dz=c.z-m.z,al=dx*fx+dz*fz;if(al>0&&al<12&&Math.abs(dx*rx+dz*rz)<1.8){ah=!0;break}}S.jt=ah?S.jt+dt:0;if(S.jt>3){S.jc=m.conn.id,S.jt=0;m.fault("junctionJam");m.hint("jj:"+m.conn.id,"\u041D\u0435 \u0432\u0438\u0457\u0436\u0434\u0436\u0430\u0439\u0442\u0435 \u043D\u0430 \u043F\u0435\u0440\u0435\u0445\u0440\u0435\u0441\u0442\u044F, \u044F\u043A\u0449\u043E \u0437\u0430 \u043D\u0438\u043C \u0437\u0430\u0442\u043E\u0440 \u2014 \u0447\u0435\u043A\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u0434 \u0441\u0442\u043E\u043F-\u043B\u0456\u043D\u0456\u0454\u044E.")}}else if(m.mode!=="path")S.jt=0,S.jc=null;
+// пішохід із телефоном: лише «зебра», лише коли учень встигає спокійно зупинитися
+if(m.mode!=="edge"||!m.peds||m.t<S.phN)return;let v=Math.max(0,m.v),need=v*v/9+8;for(let h of m.peds.list){if(h.kind!=="crossing"||h.bike||h.started||h.ph_||!h.line||h.line.kind!=="zebra"||S.seen.has(h.id))continue;let dx=h.x-m.x,dz=h.z-m.z,al=dx*fx+dz*fz,lt=Math.abs(dx*rx+dz*rz);if(al<need||al>70||lt>14)continue;S.seen.add(h.id);if(Math.random()<.6)continue;h.ph_=1,h.delay=0,h.v=Math.min(h.v,1.05);S.phN=m.t+90;m.hint("ph:"+h.id,"\u041F\u0456\u0448\u043E\u0445\u0456\u0434 \u0434\u0438\u0432\u0438\u0442\u044C\u0441\u044F \u0432 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0456 \u043D\u0435 \u0431\u0430\u0447\u0438\u0442\u044C \u0432\u0430\u0441 \u2014 \u0437\u0431\u0430\u0432\u0442\u0435 \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u0456 \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0456\u0442\u044C \u0439\u043E\u0433\u043E.");break}}
+// телефон у руці (світлий екран): у «неуважних» і в частини пішоходів на тротуарі
+var PhX_S={};function PhX_(R,e,rad){let S=PhX_S;if(!S.q){S.q=new k2(new Ce(.075,.14,.02),new be({color:10474751}),40),S.q.frustumCulled=!1,S.q.count=0,R.group.add(S.q),S.m=new T1}let i=e.player,r2=rad*rad,n=0,M=S.m;for(let h of e.peds.list){if(n>=40)break;let id=typeof h.id==="number"?h.id:0;if(!h.ph_&&!(h.kind==="sidewalk"&&id%13===6))continue;let dx=h.x-i.x,dz=h.z-i.z;if(dx*dx+dz*dz>r2)continue;let fx=Math.sin(h.a),fz=-Math.cos(h.a);M.makeRotationY(-h.a),M.setPosition(h.x+fx*.3,1.22,h.z+fz*.3),S.q.setMatrixAt(n++,M)}S.q.count=n,S.q.instanceMatrix.needsUpdate=!0}
+"""
+rep('function AsW_(u){',W9JS+'function AsW_(u){')
+rep('W6U_(),W7U_(),W8U_()}','W6U_(),W7U_(),W8U_(),W9U_()}')
+rep('PdX_(this,e,i.ped)}','PdX_(this,e,i.ped),PhX_(this,e,i.ped)}')
+rep('if(d&&n(o,d.u0,d.u1))continue','if(d&&n(o,d.u0,d.u1)&&!a.ph_)continue')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
