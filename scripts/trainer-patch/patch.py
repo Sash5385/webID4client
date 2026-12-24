@@ -949,5 +949,19 @@ rep('setBlob(this.quality==="low")','setBlob(!0)',2)
 rep('V=(d&&NzW_(he,"trw",TrB_),d?3:1)','V=(d&&(NzW_(he,"trw",TrB_),NzW_(u1.edge,"cbw",CbB_)),d?3:1)')
 rep('fe.far=Math.min(fe.far,260);if(X2==="morning")','fe.far=Math.min(fe.far,260);SkG_(r);if(X2==="morning")')
 rep('curb:F1.color(15131612)','curb:F1.color(13618114)')
+# 68. Графіка 3: сніг на газонах узимку (плямами, з проталинами) і пожовкла трава восени; калюжі й мокрі плями на тротуарах у дощ / після дощу;
+# деталі фасадів: кондиціонери біля частини вікон, речі на балконах, вивіски магазинів на першому поверсі
+GX3JS=r"""var SnU_={value:0},AuU_={value:0};
+GrB_+="diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.68),uAu*(.45+.55*vn_(p*.05)));vec3 tq=vec3(1.);\n#ifdef USE_COLOR\ntq=max(vColor,vec3(.05));\n#endif\nvec3 cs=diffuseColor.rgb*tq;cs=mix(cs,vec3(dot(cs,vec3(.33)))*vec3(1.08,1.,.8),uSn*.65);cs=mix(cs,vec3(.95,.95,.96)*(.93+.08*vn_(p*.8)),uSn*smoothstep(.22,.5,vn_(p*.07)*.6+vn_(p*.6)*.4));diffuseColor.rgb=cs/tq;";
+var SPd_="float pd=smoothstep(.64,.74,vn_(vWp_.xz*.11)*.7+vn_(vWp_.xz*.5)*.3);diffuseColor.rgb*=mix(1.,mix(.74,.5,pd),uWet);",SPr_="float pd2=smoothstep(.64,.74,vn_(vWp_.xz*.11)*.7+vn_(vWp_.xz*.5)*.3);roughnessFactor=mix(roughnessFactor,mix(.5,.08,pd2),uWet);";
+function W13U_(){let v=typeof SeaV_=="function"?SeaV_():"summer";SnU_.value=n2==="snow"||v==="winter"&&n2!=="rain"?1:0;AuU_.value=v==="autumn"&&n2!=="snow"?1:0}
+"""
+rep('function AsW_(u){',GX3JS+'function AsW_(u){')
+rep('W11U_(),W12U_()}','W11U_(),W12U_(),W13U_()}')
+rep('sh.uniforms.uTm=CldT_,sh.uniforms.uCl=CldA_,sh.vertexShader="varying vec3 vWp_;\\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\\nvec4 wq_','sh.uniforms.uTm=CldT_,sh.uniforms.uCl=CldA_,sh.uniforms.uSn=SnU_,sh.uniforms.uAu=AuU_,sh.vertexShader="varying vec3 vWp_;\\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\\nvec4 wq_')
+rep('sh.fragmentShader="varying vec3 vWp_;uniform float uTm;uniform float uCl;\\n"+NzH_','sh.fragmentShader="varying vec3 vWp_;uniform float uTm;uniform float uCl;uniform float uSn;uniform float uAu;\\n"+NzH_')
+rep('W(u.side,"cld",CL)','W(u.side,"cdw",CL+SPd_,SPr_)')
+FAC=" if (w.a < 0.5) { float ha = fract(hq * 13.7); if (ha < 0.18 && fq.x > 0.72 && fq.x < 0.93 && fq.y > 0.1 && fq.y < 0.3) { float gr = step(0.5, fract(fq.y * 40.0)) * step(0.76, fq.x) * step(fq.x, 0.9); diffuseColor.rgb = mix(vec3(0.80, 0.81, 0.83), vec3(0.58, 0.6, 0.63), gr); if (fq.y < 0.125) diffuseColor.rgb *= 0.72; } } if (hq > 0.7 && fq.y > 0.04 && fq.y < 0.17 && fq.x > 0.1 && fq.x < 0.9) { float hs = fract(sin(floor(fq.x * 9.0) * 7.1 + hq * 91.3) * 437.5); if (hs > 0.62) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(hs, fract(hs * 3.3), fract(hs * 7.7)) * 0.8, 0.55); } if (cq.y < 0.5) { float hb = fract(sin(cq.x * 17.3 + floor(vWUv.y) * 5.1 + 3.7) * 9137.1); if (hb > 0.8 && fq.x > 0.1 && fq.x < 0.9 && fq.y > 0.8 && fq.y < 0.95) { float hc = fract(hb * 31.7); vec3 sc = hc > 0.66 ? vec3(0.72, 0.1, 0.1) : hc > 0.33 ? vec3(0.08, 0.3, 0.62) : vec3(0.12, 0.5, 0.26); float tx = step(0.35, fract(fq.x * 4.0)) * step(0.85, fq.y) * step(fq.y, 0.9) * step(0.2, fq.x) * step(fq.x, 0.8); diffuseColor.rgb = mix(sc, vec3(0.95), tx * 0.85); } }"
+rep('diffuseColor.rgb *= 1.18; } }`)},i.customProgramCacheKey=()=>"facade-win"','diffuseColor.rgb *= 1.18; }'+FAC+' }`)},i.customProgramCacheKey=()=>"facade-win2"')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
