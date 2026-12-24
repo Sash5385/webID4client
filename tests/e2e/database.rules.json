@@ -42,7 +42,7 @@
       ".write": "auth != null && auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1'",
       "$date": {
         "$slotId": {
-          ".write": "auth != null && (auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || ((data.exists() || (newData.child('available').val() === false && newData.child('phantom').val() === true)) && (newData.exists() || data.child('phantom').val() === true) && (data.child('available').val() !== false || data.child('bookedBy').val() === auth.uid) && (!newData.exists() || (newData.child('available').val() === false ? newData.child('bookedBy').val() === auth.uid : !newData.child('bookedBy').exists())) && (!data.child('reservedFor').exists() || data.child('reservedFor').val() === auth.uid || data.child('reservedUntil').val() < now) && (newData.child('reservedFor').val() === data.child('reservedFor').val() || (data.child('reservedFor').val() === auth.uid && !newData.child('reservedFor').exists())) && (newData.child('reservedUntil').val() === data.child('reservedUntil').val() || (data.child('reservedFor').val() === auth.uid && !newData.child('reservedUntil').exists()))))",
+          ".write": "auth != null && (auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || ((data.exists() || (newData.child('available').val() === false && newData.child('phantom').val() === true)) && (newData.exists() || data.child('phantom').val() === true) && (data.child('available').val() !== false || data.child('bookedBy').val() === auth.uid) && (!newData.exists() || (newData.child('available').val() === false ? newData.child('bookedBy').val() === auth.uid : !newData.child('bookedBy').exists())) && (!data.child('hold').exists() || data.child('hold/until').val() < now || data.child('bookedBy').val() === auth.uid || root.child('timeslots/' + $date + '/' + data.child('hold/slot').val() + '/offeredTo/' + auth.uid + '/until').val() > now) && (!data.child('reservedFor').exists() || data.child('reservedFor').val() === auth.uid || data.child('reservedUntil').val() < now) && (newData.child('reservedFor').val() === data.child('reservedFor').val() || (data.child('reservedFor').val() === auth.uid && !newData.child('reservedFor').exists())) && (newData.child('reservedUntil').val() === data.child('reservedUntil').val() || (data.child('reservedFor').val() === auth.uid && !newData.child('reservedUntil').exists()))))",
           "viewing": {
             "$uid": {
               ".write": "auth != null && auth.uid === $uid"
@@ -55,6 +55,9 @@
           },
           "vipOnly": {
             ".validate": "auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || newData.val() === data.val()"
+          },
+          "hold": {
+            ".validate": "auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || (newData.child('until').val() === data.child('until').val() && newData.child('slot').val() === data.child('slot').val())"
           },
           "adminBlocked": {
             ".validate": "auth.uid === 'IjyqouYBDUg5KGzs3U27PUcs8Uj1' || newData.val() === data.val()"
