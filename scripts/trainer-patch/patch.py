@@ -923,7 +923,7 @@ rep('W9U_(),W10U_()}','W9U_(),W10U_(),W11U_()}')
 # (нерівна світлотінь замість гладких куль); темніша панель приладів у салоні (менше відблисків, як у справжньому ID.4)
 GXJS=r"""var NzH_="float hs_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs_(i),hs_(i+vec2(1,0)),f.x),mix(hs_(i+vec2(0,1)),hs_(i+vec2(1,1)),f.x),f.y);}",
 GrB_="vec2 p=vWp_.xz;float n=vn_(p*.035)*.55+vn_(p*.12)*.3+vn_(p*.45)*.15;diffuseColor.rgb*=mix(vec3(.8,.86,.8),vec3(1.08,1.05,.96),n);float dr=smoothstep(.5,.78,vn_(p*.018+vec2(7.3,2.1)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.14,1.04,.7),dr*.5);diffuseColor.rgb*=.9+.2*vn_(p*2.7);diffuseColor.rgb*=1.-uCl*.3*smoothstep(.42,.68,vn_(vWp_.xz*.007+vec2(uTm*.015,uTm*.006)));",
-TrB_="vec3 q=vWp_;float n=vn_(q.xz*2.4+q.y*1.9)*.55+vn_(vec2(q.x+q.y,q.z-q.y)*5.5)*.45;diffuseColor.rgb*=.66+.55*n;";
+TrB_="vec3 q=vWp_;float n=vn_(q.xz*2.4+q.y*1.9)*.55+vn_(vec2(q.x+q.y,q.z-q.y)*5.5)*.45;diffuseColor.rgb*=.56+.66*n;";
 function NzW_(m,k,body){if(!m)return 0;m.customProgramCacheKey=()=>k,m.onBeforeCompile=sh=>{sh.uniforms.uTm=CldT_,sh.uniforms.uCl=CldA_,sh.vertexShader="varying vec3 vWp_;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvec4 wq_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq_=instanceMatrix*wq_;\n#endif\nvWp_=(modelMatrix*wq_).xyz;"),sh.fragmentShader="varying vec3 vWp_;uniform float uTm;uniform float uCl;\n"+NzH_+"\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n{"+body+"}")},m.needsUpdate=!0;return 0}
 """
 rep('function AsW_(u){',GXJS+'function AsW_(u){')
@@ -931,5 +931,23 @@ rep('k.receiveShadow=!0,k.frustumCulled=!1,u1.__cl&&u1.__cl(k.material),g.add(k)
 rep('V=d?3:1,F=d?d.blob:new A3(1,0),$=[...S.cells.values()]','V=(d&&NzW_(he,"trw",TrB_),d?3:1),F=d?d.blob:new A3(1,0),$=[...S.cells.values()]')
 rep('t=zl([112,116,124],36),n=zl([86,89,96],30)','t=zl([74,77,84],32),n=zl([58,60,66],28)')
 rep('h=e(9211539,.95)','h=e(5395546,.95)')
+# 67. Графіка 2: берези (білий стовбур, світліша вузька крона, ~1/8 дерев); мʼяка тінь під кожною машиною (контактна, і на середній/високій);
+# бордюр із швами, плямами й брудом знизу; вечірнє й нічне небо — градієнт (з заходом сонця / зорями) замість суцільного кольору, менше серпанку; хмари повільно пливуть
+GX2JS=r"""var TrBW_=new b1(15263962),TrBB_=new b1(8017205);function TrBr_(X,e1,Z,Y,V,n1,d){let br=!X.p&&!X.b&&!SeaB_&&((Math.floor(X.x*7)^Math.floor(X.z*13))&7)===0;Z.setColorAt(e1,br?TrBW_:TrBB_);if(!br||!d)return;Z.setMatrixAt(e1,ce(X.x,X.y0+1.3*X.s,X.z,0,.17*X.s,2.6*X.s,.17*X.s));let lc=n1.clone().offsetHSL(.035,.05,.07);for(let J=0;J<V;J++){let j=e1*V+J;Y.setMatrixAt(j,ce(X.x+(J===1?.35:J===2?-.3:0)*X.s,X.y0+(3+.55*J)*X.s,X.z+(J===2?.3:0)*X.s,J*2.1,(.9-.12*J)*X.s,(1.45-.2*J)*X.s,(.9-.12*J)*X.s)),Y.setColorAt(j,J?lc.clone().offsetHSL(0,0,.03*J):lc)}}
+var CbB_="vec3 q=vWp_;float sm=step(.965,fract(q.x*.92))+step(.965,fract(q.z*.92));diffuseColor.rgb*=1.-.32*min(sm,1.);float n=vn_(q.xz*2.6)*.5+vn_(q.xz*9.)*.5;diffuseColor.rgb*=.84+.22*n;diffuseColor.rgb*=mix(.7,1.,smoothstep(.01,.15,q.y));";
+var SkT_=[null,null];function SkMk_(nt){let W=1024,H=512,c=document.createElement("canvas");c.width=W,c.height=H;let g=c.getContext("2d"),G=g.createLinearGradient(0,0,0,H/2);if(nt)G.addColorStop(0,"#03060f"),G.addColorStop(.6,"#0a1330"),G.addColorStop(1,"#1a2540");else G.addColorStop(0,"#26375f"),G.addColorStop(.45,"#7a6a98"),G.addColorStop(.8,"#e0977a"),G.addColorStop(1,"#f2b27a");g.fillStyle=G,g.fillRect(0,0,W,H/2),g.fillStyle=nt?"#1a2540":"#f2b27a",g.fillRect(0,H/2,W,H/2);
+if(nt){let r=12345,R=()=>(r=r*1664525+1013904223>>>0)/4294967296;for(let i=0;i<700;i++){let y=R()*H*.46,a=.25+R()*.75*(1-y/(H*.5));g.fillStyle="rgba(255,255,240,"+a.toFixed(2)+")",g.fillRect(R()*W,y,R()<.06?2:1,R()<.06?2:1)}}else{let x=W*.583,y=H*.44,S=g.createRadialGradient(x,y,2,x,y,150);S.addColorStop(0,"rgba(255,236,190,1)"),S.addColorStop(.08,"rgba(255,206,140,.85)"),S.addColorStop(.4,"rgba(255,160,110,.28)"),S.addColorStop(1,"rgba(255,140,100,0)"),g.fillStyle=S,g.fillRect(0,0,W,H)}
+let T=new i3(c);return T.mapping=hn,T.colorSpace=Je,T}
+function SkG_(nt){if(n2!=="clear"||w2==="low"||X2==="morning")return;let k=nt?1:0,T=SkT_[k]||(SkT_[k]=SkMk_(nt));ge.background=T;let hc=new b1(nt?1713472:15905402),f=ge.fog;ge.fog=new q3(hc,nt?6:30,nt?f&&f.far||95:Math.min(fe.far||260,215))}
+function W12U_(){Kn&&(Kn.opacity=w2==="low"?1:.6);ge.backgroundRotation&&ge.background&&ge.background.isTexture&&(ge.backgroundRotation.y=performance.now()*6e-7%(Math.PI*2))}
+"""
+rep('function AsW_(u){',GX2JS+'function AsW_(u){')
+rep('W10U_(),W11U_()}','W10U_(),W11U_(),W12U_()}')
+rep('SeaB_&&Y.setMatrixAt(j,SeaO_)}});for(let X of[Z,Y])','SeaB_&&Y.setMatrixAt(j,SeaO_)}TrBr_(X,e1,Z,Y,V,n1,d)});for(let X of[Z,Y])')
+rep('(8017205),he=d?','(16777215),he=d?')
+rep('setBlob(this.quality==="low")','setBlob(!0)',2)
+rep('V=(d&&NzW_(he,"trw",TrB_),d?3:1)','V=(d&&(NzW_(he,"trw",TrB_),NzW_(u1.edge,"cbw",CbB_)),d?3:1)')
+rep('fe.far=Math.min(fe.far,260);if(X2==="morning")','fe.far=Math.min(fe.far,260);SkG_(r);if(X2==="morning")')
+rep('curb:F1.color(15131612)','curb:F1.color(13618114)')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
