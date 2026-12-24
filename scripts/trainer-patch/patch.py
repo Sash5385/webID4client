@@ -919,5 +919,17 @@ let sg=m.change?m.change.sign:m.sig;if(!sg||!m.traffic||m.v<4||m.t<(S.bn||0))ret
 """
 rep('function AsW_(u){',W11JS+'function AsW_(u){')
 rep('W9U_(),W10U_()}','W9U_(),W10U_(),W11U_()}')
+# 66. Графіка: трава з плямами (світліша/темніша, підсохлі ділянки, дрібні купинки) + тіні хмар; листя на кронах дерев
+# (нерівна світлотінь замість гладких куль); темніша панель приладів у салоні (менше відблисків, як у справжньому ID.4)
+GXJS=r"""var NzH_="float hs_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs_(i),hs_(i+vec2(1,0)),f.x),mix(hs_(i+vec2(0,1)),hs_(i+vec2(1,1)),f.x),f.y);}",
+GrB_="vec2 p=vWp_.xz;float n=vn_(p*.035)*.55+vn_(p*.12)*.3+vn_(p*.45)*.15;diffuseColor.rgb*=mix(vec3(.8,.86,.8),vec3(1.08,1.05,.96),n);float dr=smoothstep(.5,.78,vn_(p*.018+vec2(7.3,2.1)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.14,1.04,.7),dr*.5);diffuseColor.rgb*=.9+.2*vn_(p*2.7);diffuseColor.rgb*=1.-uCl*.3*smoothstep(.42,.68,vn_(vWp_.xz*.007+vec2(uTm*.015,uTm*.006)));",
+TrB_="vec3 q=vWp_;float n=vn_(q.xz*2.4+q.y*1.9)*.55+vn_(vec2(q.x+q.y,q.z-q.y)*5.5)*.45;diffuseColor.rgb*=.66+.55*n;";
+function NzW_(m,k,body){if(!m)return 0;m.customProgramCacheKey=()=>k,m.onBeforeCompile=sh=>{sh.uniforms.uTm=CldT_,sh.uniforms.uCl=CldA_,sh.vertexShader="varying vec3 vWp_;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvec4 wq_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq_=instanceMatrix*wq_;\n#endif\nvWp_=(modelMatrix*wq_).xyz;"),sh.fragmentShader="varying vec3 vWp_;uniform float uTm;uniform float uCl;\n"+NzH_+"\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n{"+body+"}")},m.needsUpdate=!0;return 0}
+"""
+rep('function AsW_(u){',GXJS+'function AsW_(u){')
+rep('k.receiveShadow=!0,k.frustumCulled=!1,u1.__cl&&u1.__cl(k.material),g.add(k)','k.receiveShadow=!0,k.frustumCulled=!1,e!=="low"?NzW_(k.material,"grw",GrB_):u1.__cl&&u1.__cl(k.material),g.add(k)')
+rep('V=d?3:1,F=d?d.blob:new A3(1,0),$=[...S.cells.values()]','V=(d&&NzW_(he,"trw",TrB_),d?3:1),F=d?d.blob:new A3(1,0),$=[...S.cells.values()]')
+rep('t=zl([112,116,124],36),n=zl([86,89,96],30)','t=zl([74,77,84],32),n=zl([58,60,66],28)')
+rep('h=e(9211539,.95)','h=e(5395546,.95)')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
