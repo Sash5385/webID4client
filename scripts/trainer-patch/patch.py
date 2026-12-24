@@ -1173,5 +1173,32 @@ i_=s.index('laneLogic(e,t,n,s){var R;');s=s[:i_]+'laneLogic(e,t,n,s){if(e.bkF_){
 rep('SgU_(),CrU_(),','SgU_(),BkF_(),CrU_(),')
 rep('if(!m.braking&&v1<1.5)return L;','''if(t.bkD_&&m.t-t.bkD_.t<8&&same){let D=t.bkD_,sc=D.g/Math.max(1,D.v),f=x=>x.toFixed(1).replace(".",",");L.push("Авто попереду різко загальмувало через мʼяч на дорозі. До нього було "+mt(D.g)+" — це "+f(sc)+" с.");L.push(D.r==null?"Ви не гальмували.":D.r<.05?"Ви вже гальмували, але дистанції не вистачило.":"Ви почали гальмувати через "+f(D.r)+" с після нього.");L.push("Тримайте щонайменше "+(m.grip<.8?4:2)+" секунди: на "+km(D.v)+" км/год це "+mt(D.v*(m.grip<.8?4:2))+".");return L}
 if(!m.braking&&v1<1.5)return L;''')
+# 82. Автобус на зупинці чекав на учня, а учень стояв у черзі за автобусом — затор без кінця.
+# Тепер автобус рушає і тоді, коли за ним 6 с стоїть черга
+rep('if(b.st==="wait"&&rear<b.trig&&rear>-3)','''if(b.st==="wait"&&!b.bay&&rear>b.trig){let q=m.traffic.cars.some(c=>{if(c.kind!=="car"||c.v>.5)return!1;let g=c.legs&&c.legs[c.leg];if(!g||g.edge!==e||g.kind!=="lane"||g.lane!==o.home)return!1;let d=o.s-(g.s0||0)-c.s;return d>0&&d<16});b.qw=q?(b.qw||0)+dt:0;if(b.qw>6)b.st="sig",b.t=0,o.turn=-1}if(b.st==="wait"&&rear<b.trig&&rear>-3)''')
+# 83. Затори: ІІ повертав усю дугу зі швидкістю найкрутішої точки (82 м на 10 км/год) і чекав вільної дороги на весь цей час.
+# Довгі дуги — швидше; час звільнення рахується окремо для кожної точки перетину, запас безпеки той самий
+rep('function vg(r,e,t,n){','function TvA_(c,L,V){let v=Math.min(V,Math.sqrt(2.2*Math.max(4,c.data.minRadius)));return L>30?Math.max(v,Math.min(V,4.8)):v}function vg(r,e,t,n){')
+rep('u=Math.min(a.turnV,Math.sqrt(2.2*Math.max(2,o.data.minRadius))),c=vg(','u=TvA_(o,d.path.length,a.turnV),c=vg(')
+rep('_=A=>Math.min(this.cfg.turners.turnV,Math.sqrt(2.2*Math.max(2,A.data.minRadius)));p.kind==="conn"&&p.conn&&(x=Math.min(x,_(p.conn)));','_=(A,l_)=>TvA_(A,l_,this.cfg.turners.turnV);p.kind==="conn"&&p.conn&&(x=Math.min(x,_(p.conn,p.path.length)));')
+rep('let A=_(v.conn);x=Math.min(x,Math.sqrt(A*A','let A=_(v.conn,v.path.length);x=Math.min(x,Math.sqrt(A*A')
+rep('for(let P=0;P<=d.path.length;P+=1.5)p.push(d.path.pose(P));if(h)for(let P=1.5;P<=Math.min(14,h.path.length);P+=1.5)p.push(h.path.pose(P));','let tq_=(o_,k)=>(o_.tc_=Math.min(c,vg(f+k+e.len+3,e.v,a.accel,u)),o_);for(let P=0;P<=d.path.length;P+=1.5)p.push(tq_(d.path.pose(P),P));if(h)for(let P=1.5;P<=Math.min(14,h.path.length);P+=1.5)p.push(tq_(h.path.pose(P),d.path.length+P));')
+rep('T=Math.min(T,(W-P.box.hl-b-.5)/Math.max(c1,.1))','T=Math.min(T,(W-P.box.hl-b-.5)/Math.max(c1,.1)+c-q.tc_)')
+# 84. Затори: перед світлофором у смузі не більше 5 нових авто; ліворуч зі спільної смуги на світлофорі ІІ повертає рідше
+rep('!this.spawnOk(e,t,n,i,a))return!1;let o=this.nextId++','!this.spawnOk(e,t,n,i,a)||this.qFull_(e,t,n))return!1;let o=this.nextId++')
+rep('addCar(e,t,n,s,i,a=30){','qFull_(e,t,n){let S=1/0;for(let f of e.features)f.kind==="signal"&&f.laneStop[t]>n&&(S=Math.min(S,f.laneStop[t]));if(S-n>170)return!1;let k=0;for(let c of this.cars){if(c.kind!=="car")continue;let l=c.legs[c.leg];if(l.kind!=="lane"||l.edge!==e||l.lane!==t)continue;let x=(l.s0||0)+c.s;x<S&&S-x<170&&k++}return k>=5}addCar(e,t,n,s,i,a=30){')
+rep('f=d.filter(x=>!h(x)),u=d.filter(h)','f=d.filter(x=>!h(x)&&!(a&&x.ctrl&&x.dir===-1&&this.rng.next()<.65)),u=d.filter(h)')
+# 85. Ями: рвані краї, уламки, стінка в тіні й щебінь на дні — 4 малюнки замість 28 чорних куль (28 викликів малювання -> 4)
+rep('function W7U_(){',"""function PhHo_(k){let R=n=>KdH_("pt"+k+"_"+n),cv=document.createElement("canvas");cv.width=cv.height=256;let c=cv.getContext("2d"),N=40,rr=[];for(let i=0;i<N;i++){let a=i/N*Math.PI*2;rr.push(78+13*Math.sin(a*2+k*1.7)+9*Math.sin(a*3+k*2.9)+(R("r"+i)-.5)*17)}
+let P=(m,dx,dy,j)=>{c.beginPath();for(let i=0;i<N;i++){let a=i/N*Math.PI*2,r=rr[i]*m+(R(j+i)-.5)*7,x=128+dx+Math.cos(a)*r,y=128+dy+Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()};
+c.strokeStyle="rgba(24,24,26,.75)";for(let i=0;i<7;i++){let a=(i+R("c"+i))/7*Math.PI*2,x=128+Math.cos(a)*76,y=128+Math.sin(a)*76;c.lineWidth=2.6;c.beginPath();c.moveTo(x,y);for(let j=0;j<4;j++)a+=(R("k"+i+j)-.5)*.9,x+=Math.cos(a)*10,y+=Math.sin(a)*10,x=Math.max(5,Math.min(251,x)),y=Math.max(5,Math.min(251,y)),c.lineTo(x,y);c.stroke()}
+P(1.13,0,0,"a"),c.fillStyle="#6d6d6c",c.fill(),P(1.03,0,0,"b"),c.fillStyle="#8b8983",c.fill(),P(.98,0,0,"d"),c.fillStyle="#232325",c.fill(),c.save(),c.clip(),P(.88,9,11,"e"),c.fillStyle="#35322f",c.fill(),P(.7,12,14,"f"),c.fillStyle="#413c38",c.fill();
+for(let i=0;i<150;i++){let a=R("ga"+i)*6.283,r=Math.sqrt(R("gr"+i))*74,x=136+Math.cos(a)*r,y=139+Math.sin(a)*r,q=1.5+R("gs"+i)*3.6,l=Math.round(48+R("gl"+i)*62);c.fillStyle="rgba(15,14,13,.55)",c.beginPath(),c.arc(x-1.2,y-1.4,q,0,7),c.fill(),c.fillStyle="rgb("+l+","+(l-4)+","+(l-11)+")",c.beginPath(),c.arc(x,y,q*.85,0,7),c.fill()}
+let g=c.createLinearGradient(50,45,150,165);g.addColorStop(0,"rgba(8,8,10,.92)"),g.addColorStop(.42,"rgba(8,8,10,.35)"),g.addColorStop(1,"rgba(8,8,10,0)"),c.fillStyle=g,c.fillRect(0,0,256,256),c.restore();
+for(let i=0;i<26;i++){let a=R("ua"+i)*6.283,r=92+R("ur"+i)*30,q=1.4+R("us"+i)*3.4,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r;c.fillStyle="rgba(20,20,22,.5)",c.fillRect(x+1,y+1,q*1.6,q*1.3),c.fillStyle=R("uc"+i)<.5?"#77756f":"#4c4b4a",c.fillRect(x,y,q*1.6,q*1.3)}
+let t=new i3(cv);t.colorSpace="srgb",t.anisotropy=4;return new De({map:t,transparent:!0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-3})}
+function W7U_(){""")
+rep('mm=new be({color:1184274,polygonOffset:!0,polygonOffsetFactor:-2}),rm=new be({color:7631988,polygonOffset:!0,polygonOffsetFactor:-1}),gg=new y4(1,10,6);','hs_=[[],[],[],[]];')
+rep('let h=new J1(gg,mm),r=.4+KdH_("r"+i+e.id)*.5,k=.7+KdH_("q"+i)*.6;h.scale.set(r,.02,r*k),h.position.set(p.x,.05,p.z),h.rotation.y=KdH_("a"+i)*3;let w=new J1(gg,rm);w.scale.set(r*1.18,.015,r*k*1.18),w.position.set(p.x,.045,p.z),w.rotation.y=h.rotation.y,S.g.add(w,h)}','let r=.4+KdH_("r"+i+e.id)*.5,k=.75+KdH_("q"+i)*.5;hs_[i%4].push(new T1().makeRotationY((KdH_("a"+i)-.5)*1.6).scale(new K(r*3.7,1,r*k*3.7)).setPosition(p.x,.05,p.z))}let hg_=W7U_.g||(W7U_.g=new y2(1,1).rotateX(-Math.PI/2)),hm_=W7U_.m||(W7U_.m=[0,1,2,3].map(PhHo_));hs_.forEach((L,j)=>{if(!L.length)return;let q=new k2(hg_,hm_[j],L.length);L.forEach((x,n)=>q.setMatrixAt(n,x)),q.frustumCulled=!1,q.receiveShadow=!0,S.g.add(q)});')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
