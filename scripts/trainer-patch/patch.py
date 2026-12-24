@@ -1021,5 +1021,24 @@ rep('RfT_={value:null},','RfT_={value:null},RfK_=0,')
 rep('e==="high"&&(Z!=null&&Z.normal)','e==="high"&&!TchD_&&(Z!=null&&Z.normal)')
 rep('n0(i.concrete,Zl(),e==="high")','n0(i.concrete,Zl(),e==="high"&&!TchD_)')
 rep('Do(Math.min(8,','Do(Math.min(TchD_?4:8,')
+# 76. Графіка 4: крони тримаються на стовбурах, взимку гілки замість «стовпів» і сніг на кронах, відбиття неба й штори у вікнах,
+# світліші тіньові стіни, сірі ліхтарі, холодніший асфальт. Усе без нових проходів малювання
+GX4JS=r"""var TrG_=null;function TrGe_(){if(TrG_)return TrG_;let b=new F1,W=F1.color(16777215),q=new h2,up=new K(0,1,0),d=new K,one=new K(1,1,1),add=(x,y,z,dx,dy,dz,L,r)=>{d.set(dx,dy,dz).normalize(),q.setFromUnitVectors(up,d);let g=new Ye(r*.35,r,L,3,1,!0);g.translate(0,L/2,0);b.addGeometry(g,new T1().compose(new K(x,y,z),q,one),W);return[x+d.x*L,y+d.y*L,z+d.z*L]};
+b.addGeometry(new Ye(.03,.13,3.9,5,1,!0),new T1().makeTranslation(0,1.95,0),W);for(let i=0;i<10;i++){let a=i*2.4,y=1.25+i*.24,L=1.45-i*.09,c=Math.cos(a),n=Math.sin(a),k=.55;add(0,y,0,c,.75,n,L,.05);let m=[c*L*k*.8,y+.6*L*k,n*L*k*.8];add(m[0],m[1],m[2],Math.cos(a+.9),.8,Math.sin(a+.9),L*.6,.03),add(m[0],m[1],m[2],Math.cos(a-.8),1,Math.sin(a-.8),L*.5,.025)}
+let g=b.build();g.translate(0,-1.95,0),g.scale(5,1/3.9,5),g.userData.shared=!0;return TrG_=g}
+function LmM_(m){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb=vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(.96,1.,1.03);")},m.customProgramCacheKey=()=>"lampg",m.needsUpdate=!0}
+TrB_+="float ny=(vec4(normalize(vNormal),0.)*viewMatrix).y;diffuseColor.rgb*=mix(.62,1.18,ny*.5+.5);if(uSn>.01){vec3 tq=vec3(1.);\n#ifdef USE_COLOR\ntq=max(vColor,vec3(.02));\n#endif\ndiffuseColor.rgb=mix(diffuseColor.rgb*tq,vec3(.92,.94,.97),uSn*smoothstep(.15,.55,ny+(n-.5)*.9))/tq;}";
+"""
+rep('function AsW_(u){',GX4JS+'function AsW_(u){')
+rep('k.trees.length){let Z=new k2(j3,A1,k.trees.length)','k.trees.length){let Z=new k2(SeaV_()==="winter"?TrGe_():j3,A1,k.trees.length)')
+rep('ce(X.x,X.y0+.7*X.s,X.z,0,.3*X.s,1.4*X.s,.3*X.s));let n1=SeaC_(c)','ce(X.x,X.y0+1.35*X.s,X.z,0,.24*X.s,2.7*X.s,.24*X.s));let n1=SeaC_(c)')
+rep('ce(X.x,X.y0+1.9*X.s,X.z,0,.2*X.s,3.8*X.s,.2*X.s)','ce(X.x,X.y0+1.95*X.s,X.z,X.x,.24*X.s,3.9*X.s,.24*X.s)')
+rep('i.forEach((h,f)=>{d[h]=o[f]})','i.forEach((h,f)=>{d[h]=o[f],h.startsWith("light")&&[].concat(o[f].mat).forEach(LmM_)})')
+rep('s4.intensity=e?.35:.8','s4.intensity=e?.8:1')
+rep('asph:F1.color(12633292)','asph:F1.color(13423326)',2)
+rep('{ vec4 w = texture2D(tWin, vWUv);','float gw_ = 0.; { vec4 w = texture2D(tWin, vWUv); gw_ = w.a;')
+rep('if (w.a > 0.5) diffuseColor.rgb *= mix(vec3(0.78, 0.82, 0.9), vec3(1.12, 1.05, 0.95), hz);',
+ 'if (w.a > 0.5) { diffuseColor.rgb *= mix(vec3(0.78, 0.82, 0.9), vec3(1.12, 1.05, 0.95), hz) * mix(0.7, 1.35, smoothstep(0.2, 0.8, fq.y)); float cu = hz < 0.42 ? step(fq.x, 0.31) + step(0.69, fq.x) : hz > 0.88 ? step(0.45, fq.y) : 0.; if (cu > 0.5 && w.a > 0.5) { diffuseColor.rgb = mix(vec3(0.62, 0.58, 0.5), vec3(0.5, 0.56, 0.6), fract(hq * 3.7)) * (0.94 + 0.06 * sin(fq.x * 110.)) / tint; gw_ = 0.; } }')
+rep('i.customProgramCacheKey=()=>"facade-win2"','(()=>{let o=i.onBeforeCompile;i.onBeforeCompile=a=>{o(a),a.fragmentShader=a.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\\nroughnessFactor=mix(roughnessFactor,.1,gw_);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\\nmetalnessFactor=mix(metalnessFactor,.0,gw_);")}})(),i.customProgramCacheKey=()=>"facade-win3"')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
