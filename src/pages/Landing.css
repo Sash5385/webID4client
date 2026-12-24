@@ -1186,7 +1186,7 @@
   .hero-stats .stat-num { font-size: 24px; }
 
   .hero-map-section {
-    flex: 1 1 340px;
+    flex: 0 0 360px;
     max-width: none;
     margin: 0;
     padding: 56px 0 48px;

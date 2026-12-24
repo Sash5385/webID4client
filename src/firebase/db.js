@@ -29,7 +29,7 @@ export async function getUserProfile(uid) {
   // без завершеної анкети — це НЕ реєстрація, інакше повторний вхід (особливо
   // Google в один клік) пропускає анкету з іменем/телефоном.
   if (!data.profile) return null
-  return { ...data.profile, isVip: data.isVip || false, discount: data.discount || 0, customPrice: data.customPrice ?? null, hoursOffset: data.hoursOffset || 0,
+  return { ...data.profile, isVip: data.isVip || false, discount: data.discount || 0, customPrice: data.customPrice ?? null, hoursOffset: data.hoursOffset || 0, noIntervalLimit: data.noIntervalLimit === true,
     maneuverCounts: data.maneuverCounts || {}, maneuverSuccessCounts: data.maneuverSuccessCounts || {}, badges: data.badges || {} }
 }
 
@@ -472,15 +472,26 @@ export async function claimQueueOffer(uid, slotKey, offer, profile) {
   // вибір учня при вступі в чергу (інакше 2-годинний урок звільниться, а
   // забронюється лише 1 год).
   const durationHours = offer.durationHours || entry.durationHours || 1
-  await createBooking(uid, {
-    date: offer.date,
-    time: offer.time,
-    serviceType: entry.studentType,
-    durationHours,
-    studentName: entry.name || profile?.name || '',
-    phone: entry.phone || profile?.phone || '',
-  })
-  await markSlotsUnavailable(offer.date, offer.time, durationHours, 30)
+  // Спершу займаємо час (правила БД не дають зайняти чужий) і лише потім створюємо запис:
+  // запрошених може бути кілька, місце отримує перший.
+  try {
+    await markSlotsUnavailable(offer.date, offer.time, durationHours, 30)
+  } catch (e) {
+    throw /permission/i.test(`${e?.code} ${e?.message}`) ? new Error('це місце щойно зайняли') : e
+  }
+  try {
+    await createBooking(uid, {
+      date: offer.date,
+      time: offer.time,
+      serviceType: entry.studentType,
+      durationHours,
+      studentName: entry.name || profile?.name || '',
+      phone: entry.phone || profile?.phone || '',
+    })
+  } catch (e) {
+    await releaseSlotRange(offer.date, offer.time, durationHours).catch(() => {})
+    throw e
+  }
   await claimReservedSlot(offer.date, offer.time, uid)
   await clearQueueOffer(uid, slotKey)
 }

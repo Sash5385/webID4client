@@ -130,7 +130,49 @@ function PhotoCollageSlot({ order, phase, className }) {
   )
 }
 
+// Місце зустрічі з картою. На ПК (від 1200 px) стоїть у шапці праворуч, на вужчих екранах — перед контактами.
+function MeetingMap({ className }) {
+  return (
+    <section className={`lsection ${className}`}>
+      <div className="lsection-title">Як доїхати</div>
+      <h2>Місце зустрічі</h2>
+      <div className="map-card">
+        <iframe
+          className="map-iframe"
+          src="https://www.google.com/maps?q=Верховинна+44,+Київ&output=embed"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          title="Карта"
+        ></iframe>
+        <div className="map-overlay">
+          <div className="map-overlay-row">
+            <div className="map-pin">📍</div>
+            <div>
+              <div className="contact-label">Адреса</div>
+              <div className="contact-val">Київ, вул. Верховинна, 44</div>
+            </div>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=Верховинна+44,+Київ" target="_blank" rel="noreferrer" className="map-route-btn">🧭 Прокласти маршрут</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const WIDE = '(min-width: 1200px)'
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  return wide
+}
+
 export default function Landing({ user, profile }) {
+  const wide = useWide()
   useTheme()
   const nav = useNavigate()
   const [reviews, setReviews] = useState([])
@@ -281,7 +323,7 @@ export default function Landing({ user, profile }) {
               </button>
             </div>
           </section>
-
+          {wide && <MeetingMap className="hero-map-section" />}
         </div>
 
         {/* SERVICES + PRICES — одразу після героблоку */}
@@ -476,32 +518,8 @@ export default function Landing({ user, profile }) {
         </div>
         </Reveal>
 
-        {/* MAP — нижче, перед контактами */}
-        <Reveal>
-        <section className="lsection map-section">
-          <div className="lsection-title">Як доїхати</div>
-          <h2>Місце зустрічі</h2>
-          <div className="map-card">
-            <iframe
-              className="map-iframe"
-              src="https://www.google.com/maps?q=Верховинна+44,+Київ&output=embed"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="Карта"
-            ></iframe>
-            <div className="map-overlay">
-              <div className="map-overlay-row">
-                <div className="map-pin">📍</div>
-                <div>
-                  <div className="contact-label">Адреса</div>
-                  <div className="contact-val">Київ, вул. Верховинна, 44</div>
-                </div>
-              </div>
-              <a href="https://www.google.com/maps/dir/?api=1&destination=Верховинна+44,+Київ" target="_blank" rel="noreferrer" className="map-route-btn">🧭 Прокласти маршрут</a>
-            </div>
-          </div>
-        </section>
-        </Reveal>
+        {/* MAP — нижче, перед контактами (на ПК — у шапці праворуч) */}
+        {!wide && <Reveal><MeetingMap className="map-section" /></Reveal>}
 
         {/* CONTACTS */}
         <Reveal>

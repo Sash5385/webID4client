@@ -1,4 +1,5 @@
 import { RAD } from "../../radius.js";
+import { tooCloseToBookings, intervalMessage } from "../../utils/bookingInterval.js";
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { dbFail } from '../../errorReporter.js'
 import { MetalIcon } from '../../MetalIcon'
@@ -334,6 +335,11 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
     const dateStr = formatDateYMD(selectedDate)
     if (overlapsMyBooking(dateStr, startTime, durationHours)) {
       showToast('Ви вже записані на цей час')
+      return
+    }
+    // Знімає обмеження «Без ліміту частоти записів» у картці учня
+    if (!profile?.noIntervalLimit && tooCloseToBookings(dateStr, [...(bookingsData.upcoming || []), ...(bookingsData.completed || [])], adminSettings.minBookingIntervalDays)) {
+      showToast(intervalMessage(adminSettings.minBookingIntervalDays))
       return
     }
     setSubmitting(true)
