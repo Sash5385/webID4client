@@ -1147,5 +1147,31 @@ rep('if(k>=1||C.m!==E1){CrC_=null','if(!C.ex&&!CrK_&&k>.5&&C.m===E1&&C.rep)CrCar
 rep('if(CrE_&&CrE_!==E1){CrClr_()','if(CrE_&&CrE_!==E1){CrCl_(),CrClr_()')
 rep('li.appendChild(line);\nif(!d','li.appendChild(line);{let q=t.code==="crash"&&E1&&(E1.__crR||[]).find(o=>Math.abs(o.t-t.t)<.05);if(q){let u=document.createElement("ul");u.className="crb";for(let x of q.rep){let i=document.createElement("li");i.textContent=x,u.appendChild(i)}li.appendChild(u)}}\nif(!d')
 rep('let sh=!!RpS_.last&&!RpS_.on&&(','let sh=!!RpS_.last&&!RpS_.on&&!CrK_&&(')
+# 81. Ситуація «передній різко гальмує»: авто попереду їде зі швидкістю потоку, потім екстрено гальмує (на дорогу викотився мʼяч).
+# Гальмує так само, як авто учня (з тим самим зчепленням), тож дистанції 2 с завжди вистачає
+BRK_JS=r"""var BkBall_=null;
+function BkGap_(m,c){return Math.max(0,Math.hypot(c.x-m.x,c.z-m.z)-m.cfg.car.length/2-(c.len||4.4)/2)}
+function BkIn_(m,c,L){let g=c.legs&&c.legs[c.leg];return c.kind==="car"&&!c.bus&&g&&g.kind==="lane"&&g.edge===m.edge&&g.lane===L&&(c.x-m.x)*Math.sin(m.a)-(c.z-m.z)*Math.cos(m.a)>0}
+function BkS_(m){if(m!==E1||I1||!m.traffic||!m.net)return;let lv=Sit.brk,S=m.__bk||(m.__bk={next:m.t+(lv>1?12+Math.random()*10:60+Math.random()*90),c:null,ph:0}),c=S.c,rel=n=>{c&&(c.bk_=0,c.bkF_=0,S.v0&&(c.v0=S.v0)),S.v0=0,S.c=null,S.ph=0,S.next=m.t+n};if(!lv||m.result)return;
+if(S.ph===0){if(m.t<S.next)return;S.next=m.t+2;let E=EvS_.m===m?EvS_:{};if(m.mode!=="edge"||!m.edge||m.change||m.v<6||E.acc||E.kid&&!E.kid.done||m.__em&&m.__em.list&&m.__em.list.length||m.__bus&&m.__bus.list&&m.__bus.list.length||typeof RwS_!=="undefined"&&RwS_&&RwS_.m===m&&RwS_.e.id===m.edge.id)return;
+let e=m.edge,L=EvLane_(m,e),xc=m.expectedConn&&m.expectedConn(),rem=(xc&&xc.fromEdge&&xc.fromEdge.id===e.id&&xc.fromS<e.length?xc.fromS:e.length)-m.s;if(rem<150)return;let b=null,bg=1e9;for(let q of m.traffic.cars)if(BkIn_(m,q,L)){let g=BkGap_(m,q);g<bg&&(b=q,bg=g)}
+b&&bg>60&&(b=null);if(!b){if(rem<230)return;b=EvCar_(m,e,L,m.s+Math.max(24,m.v*2.4)+4.5,m.v);if(!b)return;b.v=m.v,b.v0=Math.max(9.5,Math.min(12.5,m.v*.97)),b.pf_=1}
+if(b.plan&&!b.plan.done&&b.legs[b.leg].path.length-b.s<140)return;S.c=b,S.v0=b.v0,S.ph=1,S.L=L,S.e=e,S.t=m.t,S.w=3+Math.random()*(lv>1?3:6),b.bkF_=1;i4!=="exam"&&m.hint("bk:"+m.t.toFixed(0),"Тримайте дистанцію до авто попереду — щонайменше 2 секунди.");return}
+let g=BkGap_(m,c),L=m.mode==="edge"&&m.edge===S.e?EvLane_(m,S.e):-1;
+if(S.ph===1){if(L!==S.L||m.change||!BkIn_(m,c,L)||m.t-S.t>30||m.traffic.cars.indexOf(c)<0){rel(lv>1?8:30);return}let p=c.legs[c.leg].path;if(p.length-c.s<45){rel(lv>1?8:30);return}
+c.v0=g>m.v*2.3?Math.min(S.v0,Math.max(6.5,m.v*.78)):S.v0;if(m.t-S.t<S.w||m.v<6||c.v<5.5||g<3||g>m.v*2.8||!EvFree_(m,S.e,m.s+g,m.s+g+45))return;c.bk_=1,S.ph=2,S.t=m.t,S.st=0,S.D=c.bkD_={t:m.t,g,v:m.v,r:m.braking?0:null},S.ball={x:c.x,z:c.z,a:c.a,t:m.t,d:Math.min(22,c.v*c.v/(13*Math.max(.3,m.grip))+7)};return}
+let D=S.D;D.r===null&&m.braking&&(D.r=m.t-D.t);c.v<.15&&!S.st&&(S.st=m.t);
+if(S.st&&m.t-S.st>2.2||m.t-S.t>14){let hit=(m.__crR||[]).some(q=>q.t>=D.t),near=L===S.L&&g<25;rel(lv>1?22+Math.random()*18:120+Math.random()*120);!hit&&near&&i4!=="exam"&&m.hint("bk2:"+m.t.toFixed(0),D.g/Math.max(1,D.v)>=1.8?"Встигли зупинитися. Дистанція була правильна.":"Встигли, але дистанція замала. Тримайте щонайменше 2 секунди.")}}
+function BkF_(){let m=E1,B=m&&m.__bk&&m.__bk.ball,k=B?m.t-B.t:9;if(k<4&&k>=0){BkBall_||(BkBall_=new J1(new y4(.13,10,8),new De({color:15022389})));BkBall_.parent!==ge&&ge.add(BkBall_);let s=Math.sin(B.a),c=Math.cos(B.a),u=5.5-3.6*k;BkBall_.visible=!0,BkBall_.position.set(B.x+s*B.d+c*u,.13+Math.abs(Math.sin(k*5))*.25*Math.max(0,1-k/3),B.z-c*B.d+s*u),BkBall_.rotation.z=k*20}else BkBall_&&(BkBall_.visible=!1)}
+"""
+rep('function AsW_(u){',BRK_JS+'function AsW_(u){')
+rep('Sit={em:1,off:1,reg:1,ev:1}','Sit={em:1,off:1,reg:1,ev:1,brk:1}')
+i_=s.index('var SitN={');j_=s.index('},SitV=',i_);s=s[:j_]+',brk:"Різке гальмування"'+s[j_:]
+rep('checkCollisions(){CrTr_(this);','checkCollisions(){CrTr_(this),BkS_(this);',2)
+rep('L=Math.max(-Vn.maxDecel*Math.max(.4,w),L),','L=Math.max(-Vn.maxDecel*Math.max(.4,w),L),c.bk_&&(L=Math.min(L,-6.8*w*(w<.5?.75:1))),')
+i_=s.index('laneLogic(e,t,n,s){var R;');s=s[:i_]+'laneLogic(e,t,n,s){if(e.bkF_){e.turn=0;return}var R;'+s[i_+len('laneLogic(e,t,n,s){var R;'):]
+rep('SgU_(),CrU_(),','SgU_(),BkF_(),CrU_(),')
+rep('if(!m.braking&&v1<1.5)return L;','''if(t.bkD_&&m.t-t.bkD_.t<8&&same){let D=t.bkD_,sc=D.g/Math.max(1,D.v),f=x=>x.toFixed(1).replace(".",",");L.push("Авто попереду різко загальмувало через мʼяч на дорозі. До нього було "+mt(D.g)+" — це "+f(sc)+" с.");L.push(D.r==null?"Ви не гальмували.":D.r<.05?"Ви вже гальмували, але дистанції не вистачило.":"Ви почали гальмувати через "+f(D.r)+" с після нього.");L.push("Тримайте щонайменше "+(m.grip<.8?4:2)+" секунди: на "+km(D.v)+" км/год це "+mt(D.v*(m.grip<.8?4:2))+".");return L}
+if(!m.braking&&v1<1.5)return L;''')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')

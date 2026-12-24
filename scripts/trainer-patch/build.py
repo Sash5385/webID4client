@@ -22,6 +22,7 @@ out=out.replace(q,q+'\n    <button class="mini" id="dens" aria-label="Щільн
  '\n    <button class="mini sitb" id="sit_off" hidden>Несправний світлофор: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_reg" hidden>Регулювальник: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_ev" hidden>Несподіванки: Інколи</button>'
+ '\n    <button class="mini sitb" id="sit_brk" hidden>Різке гальмування: Інколи</button>'
  '\n    <button class="mini sitb" id="sitBack" hidden>‹ Назад</button>')
 open(os.path.join(repo,'public/trainer/index.html'),'w',encoding='utf8').write(out)
 for f in ('_orig.js','_new.js'):os.remove(os.path.join(here,f))
