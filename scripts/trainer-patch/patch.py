@@ -1004,5 +1004,22 @@ rep('o.render(this.scene,u.cam),','this.scene.matrixWorldAutoUpdate=!1,o.render(
 rep('u.cam.far=Math.min(n,180)','u.cam.far=Math.min(n,140)')
 rep('this.group.add(d),this.body=d,CarX_(','this.group.updateMatrixWorld=CuM_,this.group.add(d),this.body=d,CarX_(')
 rep('function AsW_(u){','function CuM_(f){this.visible&&ve.prototype.updateMatrixWorld.call(this,f)}function AsW_(u){')
+# 74. Швидкість-2: спершу малюємо ближнє (машини, будинки), потім дорогу, траву — останньою: закриті точки не рахуються двічі.
+# На телефонах «Висока» без окремого буфера світіння; дрібні знаки далі 100 м не малюються; спільний матеріал зворотів знаків
+rep('Z==="glass"&&(X.renderOrder=2)','Z==="glass"?X.renderOrder=2:(Z==="asph"||Z==="side"||Z==="fil")&&(X.renderOrder=1)')
+rep('k.receiveShadow=!0,k.frustumCulled=!1,e!=="low"?','k.receiveShadow=!0,k.frustumCulled=!1,k.renderOrder=2,e!=="low"?')
+rep('if(!B2&&w2!=="high")return;let t=iS()','if(TchD_||!B2&&w2!=="high")return;let t=iS()')
+rep('new y2(.75,.75),SgT[key])','SgG1_,SgT[key])')
+rep('new J1(new y2(.72,.72),new be({color:9474192,side:1}))','new J1(SgG2_,SgB_)')
+rep('bk.rotation.y=-k.a,g.add(bk)}','bk.rotation.y=-k.a,g.add(bk),(g.userData.sg=g.userData.sg||[]).push([m,bk]);for(let q of[m,bk])q.updateMatrix(),q.matrixAutoUpdate=!1}')
+rep('function AsW_(u){','var SgG1_=new y2(.75,.75),SgG2_=new y2(.72,.72),SgB_=new be({color:9474192,side:1}),SgK_=0;for(let q of[SgG1_,SgG2_,SgB_])q.userData.shared=!0;'
+ 'function SgU_(){if(SgK_++%15||!p2)return;let L=p2.group.userData.sg;if(!L)return;let c=fe.position;for(let[m,b]of L){let x=m.position.x-c.x,z=m.position.z-c.z;m.visible=b.visible=x*x+z*z<1e4}}function AsW_(u){')
+rep('W12U_(),W13U_(),','W12U_(),W13U_(),SgU_(),')
+# 75. Телефони: відбиття в дощ — через кадр, без карт рельєфу, легша фільтрація текстур
+rep('RfOn_.value=on?1:0;if(!on)return;','RfOn_.value=on?1:0;if(!on||TchD_&&RfRT_&&RfT_.value===RfRT_.texture&&(RfK_^=1))return;')
+rep('RfT_={value:null},','RfT_={value:null},RfK_=0,')
+rep('e==="high"&&(Z!=null&&Z.normal)','e==="high"&&!TchD_&&(Z!=null&&Z.normal)')
+rep('n0(i.concrete,Zl(),e==="high")','n0(i.concrete,Zl(),e==="high"&&!TchD_)')
+rep('Do(Math.min(8,','Do(Math.min(TchD_?4:8,')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
