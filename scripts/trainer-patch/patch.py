@@ -1109,7 +1109,7 @@ function CrU_(){let T=performance.now();if(CrE_&&CrE_!==E1){CrClr_(),CrE_=null}i
 for(let E of CrL_){if(E.on===pre)CrSw_(E,!pre);if(E.t&&!pre&&(E.t.kind==="parked"||E.t.kind==="broken"||CrE_.result||E.t.crV_)){let k=1-Math.exp(-(T-E.t0)/140);E.c.group.position.x+=E.sx*k,E.c.group.position.z+=E.sz*k,E.c.group.rotation.y-=E.sr*k}if(E.t&&E.t.crV_&&!CrE_.result)CrE_.t<E.t.crT_?E.t.v=0:(E.t.crV_=0,E.t.hazard=!1)}
 if(CrP_&&CrP_.on){let dt=Math.min(.05,(T-CrP_.lt)/1e3),mv=!1;CrP_.lt=T;CrM_||(CrM_=new T1,CrQ_=new T1);CrP_.L.forEach((q,i)=>{if(q.y>.03||q.vy>0){mv=!0,q.vy-=9.8*dt,q.x+=q.vx*dt,q.y+=q.vy*dt,q.z+=q.vz*dt,q.r+=q.w*dt;q.y<.03&&(q.vy<-1.2?(q.y=.031,q.vy*=-.3,q.vx*=.5,q.vz*=.5,q.w*=.5):(q.y=.03,q.vy=0))}CrM_.makeRotationY(q.r),q.y>.04&&CrM_.multiply(CrQ_.makeRotationX(q.r*1.3)),CrM_.scale(new K(q.s,q.s*(.25+q.f*.4),q.s*(.6+q.f))),CrM_.setPosition(q.x,q.y,q.z),CrP_.setMatrixAt(i,CrM_)}),CrP_.instanceMatrix.needsUpdate=!0,CrP_.on=mv}
 CrP_&&(CrP_.visible=!pre&&CrP_.L.length>0);
-let C=CrC_;if(C&&!rp){let k=(T-C.t0)/C.dur;if(k>=1||C.m!==E1){CrC_=null;C.m===E1&&!C.ex&&(h3=C.ph)}else{let s=-1.75+k*.45,a=C.a+s,r=6.3-k*.7,fx=Math.sin(a),fz=-Math.cos(a);fe.position.set(C.x+fx*r,2.5-k*.3,C.z+fz*r),fe.lookAt(C.x,.65,C.z),fe.updateMatrixWorld(),o2.setPlayerVisible(!0),v0.group.visible=!1}}
+let C=CrC_;if(C&&!rp){let k=(T-C.t0)/C.dur;if(k>=1||C.m!==E1){CrC_=null;C.m===E1&&!C.ex&&(h3=C.ph)}else{let s=-1.75+k*.45,a=C.a+s,r=6.3-k*.7,fx=Math.sin(a),fz=-Math.cos(a);fe.position.set(C.x+fx*r,2.5-k*.3,C.z+fz*r),fe.lookAt(C.x,CrK_?-1:.65,C.z),fe.updateMatrixWorld(),o2.setPlayerVisible(!0),v0.group.visible=!1}}
 if(CrS_&&CrS_.t){let k=(T-CrS_.t)/1e3;CrS_.forEach((q,i)=>{let u=(k*.45+i/5)%1,e=Math.min(1,k*1.5)*Math.max(0,1-Math.max(0,k-9)/4);q.visible=e>0&&!pre;q.position.set(CrS_.x+Math.sin(i*2.1+k*.4)*.25*(1+u),.8+u*2,CrS_.z+Math.cos(i*1.7)*.25*(1+u)),q.scale.setScalar(.6+u*1.7),q.quaternion.copy(fe.quaternion),q.material.opacity=.42*e*Math.sin(Math.PI*u)});k>13&&(CrS_.t=null)}}
 function CrFin_(){let C=CrC_,m=E1;if(!C||C.m!==m){gS();return}m.v=0;setTimeout(()=>{E1===m&&m.result&&gS()},C.dur)}
 """
@@ -1119,5 +1119,33 @@ rep('v.v=0,v.s-=.3;continue}m.fault("crash"','v.v=0,v.s-=.3;continue}CrHit_(m,v,
 rep('e.type==="finish"&&gS()','e.type==="finish"&&CrFin_()')
 rep('SgU_(),CarU_.uSn.value=','SgU_(),CrU_(),CarU_.uSn.value=')
 rep('let f=F[k];m.x=f.x','let f=F[k];R.k_=k,R.n_=F.length,m.x=f.x')
+# 80. Розбір аварії: швидкість удару, коли почато гальмування, скільки треба було для зупинки, з якої швидкості встигли б.
+# Навчання — картка над сценою (пауза до «Їхати далі»), іспит — під помилкою в результаті
+CRB_JS=r"""var CrK_=null;
+// слід останніх 6 с (10 разів на секунду): швидкість, гальмо, відстань до авто попереду
+function CrTr_(m){let q=m.__crT||(m.__crT=[]),l=q[q.length-1];if(l&&m.t-l.t<.095&&m.t>=l.t)return;let sx=Math.sin(m.a),sz=-Math.cos(m.a),g=[];for(let c of m.traffic.cars){let dx=c.x-m.x,dz=c.z-m.z;if(Math.abs(dx)>70||Math.abs(dz)>70||dx*sx+dz*sz<0)continue;g.push(c,Math.hypot(dx,dz)-m.cfg.car.length/2-(c.len||4.4)/2)}q.push({t:m.t,v:m.v,b:!!m.braking,g}),q.length>60&&q.shift()}
+function CrRep_(m,t,rv,H){let km=v=>Math.round(v*3.6),mt=v=>{let r=Math.max(1,Math.round(v));return r+" м"},v1=m.v,L=[],a=m.cfg.player.brake*m.grip,q=m.__crT||[],u=(t.v||0)*Math.cos(t.a-m.a),same=(t.v||0)<1||Math.cos(t.a-m.a)>.8,front=!H.f&&H.sg<0,gap=e=>{let i=e?e.g.indexOf(t):-1;return i<0?null:Math.max(0,e.g[i+1])};
+L.push("Швидкість у момент удару: "+km(v1)+" км/год"+(front&&same&&u>1?" (авто попереду — "+km(u)+" км/год)":"")+".");
+if(!front){L.push(H.f?"Удар прийшов збоку. Перед перехрестям і перестроюванням дивіться ліворуч і праворуч, а не лише вперед.":"Удар прийшов ззаду. Гальмуйте плавно й завчасно, щоб водій позаду встиг зреагувати.");return L}
+if(!m.braking&&v1<1.5)return L;
+let i=q.length;while(i>0&&q[i-1].b)i--;let on=m.braking&&i<q.length&&m.t-q[i].t>=.25?q[i]:null,v0=on?on.v:v1,re=v0*1,br=v0*v0/(2*a),wet=m.grip<.8;
+if(on){let X=gap(on),dt=m.t-on.t;L.push("Гальмувати почали за "+dt.toFixed(1).replace(".",",")+" с до удару"+(X!=null&&same?", коли до авто було "+mt(X):"")+", на швидкості "+km(v0)+" км/год.");
+if(X!=null&&same){let nd=Math.max(0,v0-u)**2/(2*a),ok=u+Math.sqrt(2*a*X);nd>X+.5&&L.push("Треба було щонайменше "+mt(nd)+"."+(km(ok)>=5&&km(ok)<km(v0)-1?" З "+Math.floor(ok*3.6)+" км/год ви б встигли.":""))}}
+else{L.push(m.braking?"Ви натиснули гальмо лише в момент удару.":"Ви не гальмували.");same&&L[L.length-1]&&(L[L.length-1]+=" Треба було почати щонайменше за "+mt(Math.max(0,v0-u)**2/(2*a))+" до авто.")}
+L.push("Зупинка з "+km(v0)+" км/год"+(wet?" (слизько)":"")+": "+mt(re)+" реакція + "+mt(br)+" гальма = "+mt(Math.max(1,Math.round(re))+Math.max(1,Math.round(br)))+".");
+L.length<4&&L.push(same?"Тримайте дистанцію "+(wet?4:2)+" секунди: на "+km(v0)+" км/год це "+mt(v0*(wet?4:2))+".":"Перед перехрестям зменшіть швидкість і переконайтеся, що вам дають дорогу.");return L}
+function CrCl_(){if(!CrK_)return;CrK_.el.remove(),CrK_=null}
+function CrGo_(rp){let C=CrC_;CrCl_(),C&&C.m===E1&&(CrC_=null,h3=C.ph),rp&&RpPlay_()}
+function CrCard_(C){RpRec_(C.m,0);let el=document.createElement("div");el.id="crCard",el.setAttribute("role","dialog"),el.setAttribute("aria-label","Розбір аварії");let h=document.createElement("b");h.textContent="Розбір аварії",el.appendChild(h);let ul=document.createElement("ul");for(let x of C.rep){let li=document.createElement("li");li.textContent=x,ul.appendChild(li)}el.appendChild(ul);let r=document.createElement("div"),B=(id,tx,f)=>{let b=document.createElement("button");b.id=id,b.textContent=tx,b.addEventListener("click",e=>{e.preventDefault(),f()}),r.appendChild(b);return b};B("crGo","Їхати далі",()=>CrGo_()),RpS_.last&&RpS_.last.fr.length>3&&B("crRp","Повтор",()=>CrGo_(!0)),el.appendChild(r),x1("toast").parentElement.appendChild(el),x1("toast").hidden=!0,CrK_={el,m:C.m}}
+window.addEventListener("keydown",e=>{CrK_&&e.key==="Enter"&&!e.repeat&&(e.preventDefault(),CrGo_())});
+"""
+rep('function AsW_(u){',CRB_JS+'function AsW_(u){')
+rep('checkCollisions(){let e=this.box();','checkCollisions(){CrTr_(this);let e=this.box();',2)
+rep('Object.assign(ha,{D,R,k})','let rep_=CrRep_(m,t,rv,ha);(m.__crR||(m.__crR=[])).push({t:m.t,rep:rep_});Object.assign(ha,{D,R,k})')
+rep('m,dur:2600,ph:h3,','m,dur:2600,rep:rep_,ph:CrC_&&CrC_.m===m?CrC_.ph:h3,')
+rep('if(k>=1||C.m!==E1){CrC_=null','if(!C.ex&&!CrK_&&k>.5&&C.m===E1&&C.rep)CrCard_(C);if(k>=1&&CrK_&&CrK_.m===E1)k=1;if(k>1||k===1&&!CrK_||C.m!==E1){CrC_=null')
+rep('if(CrE_&&CrE_!==E1){CrClr_()','if(CrE_&&CrE_!==E1){CrCl_(),CrClr_()')
+rep('li.appendChild(line);\nif(!d','li.appendChild(line);{let q=t.code==="crash"&&E1&&(E1.__crR||[]).find(o=>Math.abs(o.t-t.t)<.05);if(q){let u=document.createElement("ul");u.className="crb";for(let x of q.rep){let i=document.createElement("li");i.textContent=x,u.appendChild(i)}li.appendChild(u)}}\nif(!d')
+rep('let sh=!!RpS_.last&&!RpS_.on&&(','let sh=!!RpS_.last&&!RpS_.on&&!CrK_&&(')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
