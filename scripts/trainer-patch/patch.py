@@ -968,5 +968,13 @@ RFJS=r"""var RfB_="vec3 fx_=dFdx(vWp_),fy_=dFdy(vWp_);if(uSn>.01&&vWp_.y>2.3){ve
 """
 rep('function AsW_(u){',RFJS+'function AsW_(u){')
 rep('NzW_(u1.edge,"cbw",CbB_)','NzW_(u1.edge,"cbw",CbB_),NzW_(u1.props,"rfw",RfB_)')
+# 70. Автоматична якість: чіткість уже мінімальна, а кадрів мало — «Висока» сама стає «Середньою»
+# Лише якщо учень не вибирав якість сам. Памʼятаємо 14 днів, потім знову пробуємо «Високу»
+AQJS=r"""var AqN_=0,AqT_=0,AqK_="trainer.qualityAuto";function AqUser_(){try{let q=new URLSearchParams(location.search).get("q");return ii.includes(q)||ii.includes(localStorage.getItem($o))}catch{return!0}}
+function AqU_(){if(AqT_&&yi<=0)AqT_=0,Mt("Графіку спрощено, щоб їхало плавніше. Змінити: Налаштування → Якість","hint");if(w2!=="high"||C2>.71||Si<1/30||AqUser_()){AqN_=0;return!1}if(++AqN_<2)return!1;AqN_=0;try{localStorage.setItem(AqK_,String(Date.now()))}catch{}T4("mid"),C2=Math.min(J5,1),L2.setPixelRatio(C2),Si=1/45,AqT_=1;return!0}
+"""
+rep('function AsW_(u){',AQJS+'function AsW_(u){')
+rep('return e}catch{}return"high"}function tl(r)','return e;let a=+localStorage.getItem("trainer.qualityAuto");if(a&&Date.now()-a<12096e5)return"mid"}catch{}return"high"}function tl(r)')
+rep('++PS%90!==0))return;let e=C2;','++PS%90!==0)||AqU_())return;let e=C2;')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
