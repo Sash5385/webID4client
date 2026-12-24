@@ -970,11 +970,11 @@ rep('function AsW_(u){',RFJS+'function AsW_(u){')
 rep('NzW_(u1.edge,"cbw",CbB_)','NzW_(u1.edge,"cbw",CbB_),NzW_(u1.props,"rfw",RfB_)')
 # 70. Автоматична якість: чіткість уже мінімальна, а кадрів мало — «Висока» сама стає «Середньою»
 # Лише якщо учень не вибирав якість сам. Памʼятаємо 14 днів, потім знову пробуємо «Високу»
-AQJS=r"""var AqN_=0,AqT_=0,AqK_="trainer.qualityAuto";function AqUser_(){try{let q=new URLSearchParams(location.search).get("q");return ii.includes(q)||ii.includes(localStorage.getItem($o))}catch{return!0}}
+AQJS=r"""var AqN_=0,AqT_=0,AqK_="trainer.qualityAuto2";function AqUser_(){try{let q=new URLSearchParams(location.search).get("q");return ii.includes(q)||ii.includes(localStorage.getItem($o))}catch{return!0}}
 function AqU_(){if(AqT_&&yi<=0)AqT_=0,Mt("Графіку спрощено, щоб їхало плавніше. Змінити: Налаштування → Якість","hint");if(w2!=="high"||C2>.71||Si<1/30||AqUser_()){AqN_=0;return!1}if(++AqN_<2)return!1;AqN_=0;try{localStorage.setItem(AqK_,String(Date.now()))}catch{}T4("mid"),C2=Math.min(J5,1),L2.setPixelRatio(C2),Si=1/45,AqT_=1;return!0}
 """
 rep('function AsW_(u){',AQJS+'function AsW_(u){')
-rep('return e}catch{}return"high"}function tl(r)','return e;let a=+localStorage.getItem("trainer.qualityAuto");if(a&&Date.now()-a<12096e5)return"mid"}catch{}return"high"}function tl(r)')
+rep('return e}catch{}return"high"}function tl(r)','return e;let a=+localStorage.getItem("trainer.qualityAuto2");if(a&&Date.now()-a<12096e5)return"mid"}catch{}return"high"}function tl(r)')
 rep('++PS%90!==0))return;let e=C2;','++PS%90!==0)||AqU_())return;let e=C2;')
 # 71. Дуже повільний пристрій (менше 15 кадрів/с понад 4 с) — «Середня» одразу, не чекаючи зниження чіткості
 rep('T4("mid"),C2=Math.min(J5,1),L2.setPixelRatio(C2),Si=1/45,AqT_=1;return!0}','AqD_();return!0}')
@@ -995,5 +995,14 @@ rep('mix(.34,.75,uDirt*smoothstep(.42,.12,vCy_));','mix(.34,.75,uDirt*smoothstep
 rep('metalnessFactor=gq_>.5?.45:.18;','metalnessFactor=(gq_>.5?.45:.18)*(1.-sk_);')
 rep('g?{key:c,color:d.color}','g?{key:"p:"+c,color:d.color}')
 rep('l.customProgramCacheKey=o.customProgramCacheKey),(d=l.color)','l.customProgramCacheKey=o.customProgramCacheKey,e.slice(0,2)==="p:"&&(l.onBeforeCompile=(sh,g)=>{o.onBeforeCompile(sh,g),sh.uniforms.uPk={value:1}})),(d=l.color)')
+# 73. Швидкість: без повторного малювання сцени заради фонового затінення (GTAO), чіткість за розміром екрана, менша карта тіней на телефонах,
+# невидимі машини не перераховуються, дзеркала беруть уже готові позиції
+rep('let e=new In(ge,fe,100,100);return e.updateGtaoMaterial({radius:.8,distanceExponent:1.4,thickness:1,scale:1}),r.addPass(e),r.addPass(new P5(','return r.addPass(new P5(')
+rep(',J5=Math.min(window.devicePixelRatio||1,2),',',TchD_=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),J5=Math.max(.75,Math.min(window.devicePixelRatio||1,TchD_?1.5:2,Math.sqrt(22e5/Math.max(1,innerWidth*innerHeight)))),')
+rep('n=e?42:34,s=e?2048:1024','n=e?42:34,s=e&&!TchD_?2048:1024')
+rep('o.render(this.scene,u.cam),','this.scene.matrixWorldAutoUpdate=!1,o.render(this.scene,u.cam),this.scene.matrixWorldAutoUpdate=!0,')
+rep('u.cam.far=Math.min(n,180)','u.cam.far=Math.min(n,140)')
+rep('this.group.add(d),this.body=d,CarX_(','this.group.updateMatrixWorld=CuM_,this.group.add(d),this.body=d,CarX_(')
+rep('function AsW_(u){','function CuM_(f){this.visible&&ve.prototype.updateMatrixWorld.call(this,f)}function AsW_(u){')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
