@@ -1248,5 +1248,8 @@ rep('else if(!rl&&Math.abs(ds)<6+L1+1.2','else if((!rl||x===m.x&&z===m.z)&&Math.
 rep('if(need){b.oxT===0&&(e.n>1&&cl(dL,-16,24)','let pd_=m.s-o.s,pb_=m.mode==="edge"&&m.edge===e&&Math.abs(m.d-dL)<2.3&&pd_<8&&pd_>-(12+3*m.v);pb_&&b.oxT<0&&b.ox>-.9&&(b.oxT=0);if(need){b.oxT===0&&(e.n>1&&!pb_&&cl(dL,-16,24)')
 # 95. Налаштування на телефоні: кнопки спрацьовували від дотику, ще до прокручування. У вікнах, що прокручуються, — лише повноцінне натискання
 rep('function Ee(r,e){x1(r).addEventListener("pointerdown",t=>{t.preventDefault(),e()})}','function Ee(r,e){let b=x1(r),q=()=>b.closest("#cfgPanel,.card,#crCard");b.addEventListener("pointerdown",t=>{q()||(t.preventDefault(),e())}),b.addEventListener("click",()=>{q()&&e()})}')
+# 96. Взаємні очікування: автопілот не чекає авто, що само стоїть і чекає його; автобус у кишені не чекає машин, що стоять позаду
+rep('turnerGap(){let e=this.sim,t=e.player,n=Math.sin(t.a),s=-Math.cos(t.a),i=1/0;for(let a of e.traffic.cars){if(!a.plan||a.plan.done)continue;','turnerGap(){let e=this.sim,t=e.player,n=Math.sin(t.a),s=-Math.cos(t.a),i=1/0;for(let a of e.traffic.cars){if(!a.plan||a.plan.done||a.leadId===0&&a.v<.3)continue;',2)
+rep('if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;return','if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;if(ds<-8&&c.v<.5)return!1;return')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
