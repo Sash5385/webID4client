@@ -1246,5 +1246,7 @@ repAuto_('T5(M,U.toTheta,t.traffic.ringBodies(M,U),0,t.cfg.rules.ringYieldTime+2
 rep('else if(!rl&&Math.abs(ds)<6+L1+1.2','else if((!rl||x===m.x&&z===m.z)&&Math.abs(ds)<6+L1+1.2')
 # 94. Автобус, обʼїжджаючи припаркованих, ліз у ліву смугу перед учнем (дивився назад лише на 16 м): тепер зважає на швидкість учня
 rep('if(need){b.oxT===0&&(e.n>1&&cl(dL,-16,24)','let pd_=m.s-o.s,pb_=m.mode==="edge"&&m.edge===e&&Math.abs(m.d-dL)<2.3&&pd_<8&&pd_>-(12+3*m.v);pb_&&b.oxT<0&&b.ox>-.9&&(b.oxT=0);if(need){b.oxT===0&&(e.n>1&&!pb_&&cl(dL,-16,24)')
+# 95. Налаштування на телефоні: кнопки спрацьовували від дотику, ще до прокручування. У вікнах, що прокручуються, — лише повноцінне натискання
+rep('function Ee(r,e){x1(r).addEventListener("pointerdown",t=>{t.preventDefault(),e()})}','function Ee(r,e){let b=x1(r),q=()=>b.closest("#cfgPanel,.card,#crCard");b.addEventListener("pointerdown",t=>{q()||(t.preventDefault(),e())}),b.addEventListener("click",()=>{q()&&e()})}')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
