@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
 import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, waitConnected, NO_CONNECTION, requestLessonPayment, subscribeLessonPackages, refundMyPackage, sendStudentMessage } from '../../firebase/db'
-import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
+import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel , kyivMs } from '../../utils/date'
 import { fixedTotal, ownDurMin } from '../../utils/slotPrice'
 import { isBlockedByLunchOn } from '../../utils/lunch'
 import { googleCalendarLink, downloadICS, onGoogleCalendarClick } from '../../utils/calendar'
@@ -32,7 +32,7 @@ function lessonEndMs(b) {
   if (!b?.date || !b?.time) return Infinity
   const [h, m] = b.time.split(':').map(Number)
   const d = parseYMD(b.date)
-  d.setHours(h, m || 0, 0, 0)
+  d.setTime(kyivMs(formatDateYMD(d), h, m || 0))
   return d.getTime() + (b.durationHours || 1) * 3600000
 }
 
@@ -41,7 +41,7 @@ function lessonCountdown(b) {
   if (!b?.date || !b?.time) return null
   const [h, m] = b.time.split(':').map(Number)
   const d = parseYMD(b.date)
-  d.setHours(h, m || 0, 0, 0)
+  d.setTime(kyivMs(formatDateYMD(d), h, m || 0))
   const diff = d.getTime() - Date.now()
   if (diff <= 0) return null
   const days = Math.floor(diff / 86400000)
@@ -56,7 +56,7 @@ function hoursUntilLesson(booking) {
   if (!booking?.date || !booking?.time) return Infinity
   const [h, m] = booking.time.split(':').map(Number)
   const d = parseYMD(booking.date)
-  d.setHours(h, m || 0, 0, 0)
+  d.setTime(kyivMs(formatDateYMD(d), h, m || 0))
   return (d.getTime() - Date.now()) / 3600000
 }
 
@@ -144,7 +144,7 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
     if (!selectedDate) return false
     const [ch, cm] = (time || '0:0').split(':').map(Number)
     const slotDt = new Date(selectedDate)
-    slotDt.setHours(ch, cm, 0, 0)
+    slotDt.setTime(kyivMs(formatDateYMD(slotDt), ch, cm || 0))
     return Date.now() + hrs * 60 * 60 * 1000 > slotDt.getTime()
   }
 

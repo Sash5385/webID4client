@@ -6,7 +6,7 @@ import { MetalIcon } from '../../MetalIcon'
 import Hint from './Hint'
 import CalLegend from './CalLegend'
 import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, getAdminSettings, getAdminServices, requestLessonPayment, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability, waitConnected, NO_CONNECTION } from '../../firebase/db'
-import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD } from '../../utils/date'
+import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD , kyivMs } from '../../utils/date'
 import { ownDurMin, fixedTotal } from '../../utils/slotPrice'
 import { lunchForDate, isBlockedByLunchOn } from '../../utils/lunch'
 import { getInitials, pluralize } from '../../utils/format'
@@ -334,7 +334,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
     }
     const slotDt = new Date(selectedDate)
     const [slotH, slotM] = startTime.split(':').map(Number)
-    slotDt.setHours(slotH, slotM, 0, 0)
+    slotDt.setTime(kyivMs(formatDateYMD(slotDt), slotH, slotM || 0))
     if (slotDt <= new Date()) {
       showToast('Не можна записатись на минулий час')
       return
@@ -456,7 +456,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
     const durationHours = (dialogSlot.slotDurMin || dialogSlot.durMin || 60) / 60
     const slotDt = new Date(selectedDate)
     const [slotH, slotM] = (dialogSlot.time || '0:0').split(':').map(Number)
-    slotDt.setHours(slotH, slotM, 0, 0)
+    slotDt.setTime(kyivMs(formatDateYMD(slotDt), slotH, slotM || 0))
     if (slotDt <= new Date()) {
       setDialogSlot(null)
       showToast('Не можна стати в чергу на минулий час')
@@ -578,7 +578,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
           if (selectedDate) {
             const [h, m] = (slot.time || '0:0').split(':').map(Number)
             const slotDt = new Date(selectedDate)
-            slotDt.setHours(h, m, 0, 0)
+            slotDt.setTime(kyivMs(formatDateYMD(slotDt), h, m || 0))
             vipBlocked = Date.now() + 48 * 60 * 60 * 1000 < slotDt.getTime()
           } else {
             vipBlocked = true
@@ -639,7 +639,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             if (!hrs || !selectedDate) return false
             const [ch, cm] = (slot.time || '0:0').split(':').map(Number)
             const slotDt = new Date(selectedDate)
-            slotDt.setHours(ch, cm, 0, 0)
+            slotDt.setTime(kyivMs(formatDateYMD(slotDt), ch, cm || 0))
             return Date.now() + hrs * 60 * 60 * 1000 > slotDt.getTime()
           })(),
           isMyBooked:     overlapsMyBooking(dateStr, slot.time, durHoursForSlot),
@@ -672,7 +672,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
         if (!selectedDate || !isSameDay(selectedDate, new Date())) return true
         const [h, m] = (slot.time || '0:0').split(':').map(Number)
         const slotDt = new Date(selectedDate)
-        slotDt.setHours(h, m, 0, 0)
+        slotDt.setTime(kyivMs(formatDateYMD(slotDt), h, m || 0))
         return slotDt > new Date()
       })
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -724,7 +724,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       .map(b => {
         const d = parseYMD(b.date)
         const [h, m] = b.time.split(':').map(Number)
-        d.setHours(h, m, 0, 0)
+        d.setTime(kyivMs(formatDateYMD(d), h, m || 0))
         return { ...b, _ts: d.getTime() }
       })
       .filter(b => b._ts > now)
