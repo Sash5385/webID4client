@@ -1212,5 +1212,39 @@ rep('this.rng.next()<b*(f.length>1?1.3:1)','this.rng.next()<(t.n===1&&!t.next.le
 # 88. Автобус пропускав авто з двору, рушав через 10 с, скидав лічильник і знову ставав — вічний затор. Тепер, рушивши, їде щонайменше 9 с
 rep('rl=(b.stk||0)>10,','rl=(b.stk||0)>10,rk_=(rl?(b.rl_=9):(b.rl_=Math.max(0,(b.rl_||0)-dt)))>0,')
 rep('cn&&!rl&&ds>-3','cn&&!rk_&&ds>-3')
+# 89. Тестовий автопілот (?auto=1, учні його не бачать) застрягав посеред перестроювання: не починає без місця збоку,
+# а простоявши 4 с у взаємному «після вас», рушає впритул, як людина
+def repAuto_(old,new):
+    global s
+    i=s.rfind('laneBlocker(h,_),L=t.prepDistances()');b=s.rfind('controls(e){',0,i);e=s.find('merging(e,t){',i);q=s[b:e]
+    assert q.count(old)==1,(q.count(old),old)
+    s=s[:b]+q.replace(old,new)+s[e:]
+repAuto_('let P=this.carsAhead(40,1.8,n.changing?0:6);','let P=this.carsAhead(40,1.8,n.changing?0:6);if((this.stl_=s<.3&&n.changing&&(P<1.3||this.tg_<1.3)?(this.stl_||0)+e:Math.max(0,(this.stl_||0)-e*.5))>4){let G=this.carsClose_();P=Math.max(P,G),a=Math.max(a,G),i=Math.min(i,2)}if(!this.o.noBypass)for(let c of t.traffic.cars){let q=c.bus;if(!q||q.e!==h||q.st!=="sig"&&q.st!=="go"||Math.abs(n.d-q.dR)>1.8)continue;let r=c.s-6-n.s-o;r>1&&r<60&&(a=Math.min(a,Math.max(0,r-5)))}')
+repAuto_('a=Math.min(a,this.turnerGap());let S=this.baseLane(h)','a=Math.min(a,(this.tg_=this.turnerGap()));let S=this.baseLane(h)')
+repAuto_('U=(this.o.noSignals||this.sigWait>3.3)&&!v&&','U=(this.o.noSignals||this.sigWait>3.3)&&(!v||this.sigWait>15&&!v.stat&&v.rel<0&&(-v.rel-4.6)/Math.max(.5,v.v-s)>1.8)&&')
+repAuto_('U&&(s>=1.05||n.s>=h.length-.6?t.changeLane(x)','U&&this.carsAhead(40,1.8,0)>2&&!this.sideBusy_(x)&&(s>=1.05||n.s>=h.length-.6?t.changeLane(x)')
+i_=s.rfind('laneBlocker(h,_),L=t.prepDistances()');b_=s.rfind('controls(e){',0,i_)
+s=s[:b_]+'carsClose_(){let i=this.sim.player,a=Math.sin(i.a),o=-Math.cos(i.a),l=40;for(let c of this.sim.traffic.cars){let w=c.x-i.x,y=c.z-i.z,R=w*a+y*o,P=w*-o+y*a,x=c.a-i.a,hw=c.hw||.9,hl=c.len/2,_=Math.abs(Math.sin(x))*hl+Math.abs(Math.cos(x))*hw,v=Math.abs(Math.cos(x))*hl+Math.abs(Math.sin(x))*hw;R>0&&R<40&&Math.abs(P)<1.05+_&&(l=Math.min(l,R-v-2.2+.6))}return l}sideBusy_(k){let i=this.sim.player,a=Math.sin(i.a),o=-Math.cos(i.a);return this.sim.traffic.cars.some(c=>{let w=c.x-i.x,y=c.z-i.z,R=w*a+y*o,P=(w*-o+y*a)*k;return R>-(3+c.len/2)&&R<7+c.len/2&&P>.9&&P<6.2&&!(c.legs&&c.legs[c.leg]&&c.legs[c.leg].kind==="lane"&&P>5)&&c.kind!=="parked"&&Math.cos(c.a-i.a)>-.3})}'+s[b_:]
+# 90. Вічні затори ІІ: 1) авто зникло, а його «бронь» повороту лишилась; 2) за зламаною машиною стояли довіку біля суцільної
+# або коли в сусідній смузі теж хтось стоїть; 3) автобус не помічав чергу далі 16 м
+rep('lockFree(e,t){return!e||!this.locks.has(e)||this.locks.get(e)===t}','lockFree(e,t){if(!e||!this.locks.has(e))return!0;let o=this.locks.get(e);if(o===t)return!0;if(o>0&&!this.cars.some(c=>c.id===o)&&!(this.riders&&(!this.riders.list||this.riders.list.some(c=>c.id===o))))return this.locks.delete(e),!0;return!1}',2)
+rep('if(u&&!e.commit&&e.plan.turnLeg===e.leg+1&&this.inLane(','{let q=e.v<.3&&this.byId.get(e.leadId);e.wt_=q&&q.kind!=="car"&&q.kind!=="bus"?(e.wt_||0)+t:0}if(u&&!((e.wt_||0)>3)&&!e.commit&&e.plan.turnLeg===e.leg+1&&this.inLane(')
+rep('let m=f&&h<120||u&&h<60||h<30,b=0;','let m=(f&&h<120||u&&h<60||h<30)&&!(e.wt_>14),b=0;')
+rep('let _=v=>!this.inLane(e,n,v,-10,40,L=>L.kind==="static");S&&','let _=v=>!this.inLane(e,n,v,-10,e.wt_>8?18:40,L=>L.kind==="static");S&&')
+rep('(w||!this.solidAt(o,c,y))&&(h>','(w||e.wt_>14||!this.solidAt(o,c,y))&&(h>')
+rep('return d>0&&d<16});b.qw=q','return d>0&&d<32});b.qw=q')
+i_=s.rfind('laneBlocker(h,_),L=t.prepDistances()');j_=s.find('!this.inSolid(h,n.s)',i_)
+s=s[:j_]+'(!this.inSolid(h,n.s)||s<.3&&this.sigWait>20)'+s[j_+len('!this.inSolid(h,n.s)'):]
+c_=s.rfind('if(c.kind!=="car"&&f.mode==="edge"',0,i_);s=s[:c_]+'if(c.kind!=="car"&&c.kind!=="bus"&&f.mode==="edge"'+s[c_+len('if(c.kind!=="car"&&f.mode==="edge"'):]
+# 91. Авто, що виїхало на перехрестя для повороту, після 15 с очікування звільняє його з меншим запасом (учня пропускає як раніше)
+rep('let S=this.cfg.rules.pedConflictMargin+1.5;for(let P of o.crossings)if(s.conflict(P.crossing.id,P.u-2.5,P.u+2.5,S))return this.no("ped "+P.crossing.id);if((h==null','g?e.pw_==null&&(e.pw_=t):e.pw_=null;let ur_=g&&t-e.pw_>15,S=this.cfg.rules.pedConflictMargin+1.5;for(let P of o.crossings)if(s.conflict(P.crossing.id,P.u-2.5,P.u+2.5,S))return this.no("ped "+P.crossing.id);if((h==null')
+rep('if(T<c+(P.id===0?a.marginPlayer:a.marginAI))return this.no(`tta','if(T<(ur_&&P.id!==0?Math.min(c,4):c+(P.id===0?a.marginPlayer:a.marginAI)))return this.no(`tta')
+# 92. Авто, що висунулось на перехрестя й уперлося в учня, здає назад до 4 м і пропускає; автопілот не чекає довіку авто, яке саме йому поступається
+rep('function BusStep(m,dt){','function JmU_(m,dt){let T=m.traffic;if(!T||!T.cars||m.v>.3){m.jm_=0;return}if((m.jm_=(m.jm_||0)+dt)<5)return;for(let c of T.cars){if(c.kind!=="car"||c.commit||c.pw_==null)continue;if(c.jh_>m.t){c.v=0;continue}if(!(c.jb_>0)&&(c.v>.1||m.t-c.pw_<12||Math.hypot(c.x-m.x,c.z-m.z)>7.5))continue;let l=c.legs[c.leg];if(!l||l.kind!=="lane"||c.s<5||!m.edge||l.edge===m.edge||Math.cos(c.a-m.a)>.85||(m.x-c.x)*Math.sin(c.a)-(m.z-c.z)*Math.cos(c.a)<0)continue;c.jb_=(c.jb_||0)+.9*dt;let fr=!T.cars.some(q=>{if(q===c)return!1;let g=q.legs&&q.legs[q.leg];if(!g||g.edge!==l.edge||g.lane!==l.lane)return!1;let d=(l.s0||0)+c.s-(g.s0||0)-q.s;return d>0&&d<(c.len+q.len)/2+1});if(c.jb_>4||!fr){c.jb_=0;c.jh_=m.t+8;continue}c.v=0;c.s-=.9*dt}}function BusStep(m,dt){JmU_(m,dt);')
+repAuto_('T5(M,U.toTheta,t.traffic.ringBodies(M,U),0,t.cfg.rules.ringYieldTime+2)||this.merging(x,U)','T5(M,U.toTheta,t.traffic.ringBodies(M,U),0,t.cfg.rules.ringYieldTime+2)||(this.mg_=s<.3?(this.mg_||0)+e:0)<8&&this.merging(x,U)')
+# 93. Автобус після 10 с простою рушав просто в учня, що стоїть поруч: тепер учня поруч він чекає завжди
+rep('else if(!rl&&Math.abs(ds)<6+L1+1.2','else if((!rl||x===m.x&&z===m.z)&&Math.abs(ds)<6+L1+1.2')
+# 94. Автобус, обʼїжджаючи припаркованих, ліз у ліву смугу перед учнем (дивився назад лише на 16 м): тепер зважає на швидкість учня
+rep('if(need){b.oxT===0&&(e.n>1&&cl(dL,-16,24)','let pd_=m.s-o.s,pb_=m.mode==="edge"&&m.edge===e&&Math.abs(m.d-dL)<2.3&&pd_<8&&pd_>-(12+3*m.v);pb_&&b.oxT<0&&b.ox>-.9&&(b.oxT=0);if(need){b.oxT===0&&(e.n>1&&!pb_&&cl(dL,-16,24)')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
