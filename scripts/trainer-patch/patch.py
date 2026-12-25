@@ -1253,5 +1253,20 @@ rep('turnerGap(){let e=this.sim,t=e.player,n=Math.sin(t.a),s=-Math.cos(t.a),i=1/
 rep('if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;return','if(c===o||c.kind==="parked"||c.leadId===o.id)return!1;let q=e.ref.project(c.x,c.z),ds=q.s-o.s;if(ds<-8&&c.v<.5)return!1;return')
 # 99. Лівий поворот, що вливається у вулицю з другою стоп-лінією посеред перехрестя (Стеценка → Виговського): машина, що стоїть далеко попереду на тій самій вулиці, — це черга, а не перешкода «всередині»: заїхати й стати за нею
 rep('if(e.id===this.debugId&&console.log("  canTurn",e.id,"body",P.id,P.kind,"v",P.v.toFixed(1),"minT",T.toFixed(2),"Tc",c.toFixed(2),"inside",U),U)return this.no("inside "+P.id);','if(U&&M&&P.kind==="rider"&&P.id!==0){let q_=this.byId.get(P.id),g_=q_&&q_.legs[q_.leg];g_&&g_.kind==="lane"&&g_.edge===o.toEdge&&Z3(o.path,P.box.x,P.box.z,0,o.path.length+5).s>22&&(U=!1)}if(e.id===this.debugId&&console.log("  canTurn",e.id,"body",P.id,P.kind,"v",P.v.toFixed(1),"minT",T.toFixed(2),"Tc",c.toFixed(2),"inside",U),U)return this.no("inside "+P.id);')
+# 100. Зміна часу доби без зависання: місто не перебудовується, тіні й шейдери не скидаються (нічні вогні вмикає setNight)
+rep('Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),T4(w2),HlOn_=X2!=="day",HlL_()})','Ee("tod",()=>{X2=ai[(ai.indexOf(X2)+1)%ai.length],fl(X2),TdQ_=1;try{T4(w2)}finally{TdQ_=0}HlOn_=X2!=="day",HlL_()})')
+rep('function T4(r){var i;','var TdQ_=0;function T4(r){var i;')
+rep('(i=u2.shadow.map)==null||i.dispose(),u2.shadow.map=null,','TdQ_||((i=u2.shadow.map)==null||i.dispose(),u2.shadow.map=null),')
+rep('st&&ad(),I1&&(hd(),p2&&(p2.group.visible=!1)),ge.traverse(a=>{let o=a.material;if(o)for(let l of Array.isArray(o)?o:[o])l.needsUpdate=!0}),x1("qual")','TdQ_?p2&&p2.setNight(X2!=="day",n2==="rain"||n2==="ice"):(st&&ad(),I1&&(hd(),p2&&(p2.group.visible=!1)),ge.traverse(a=>{let o=a.material;if(o)for(let l of Array.isArray(o)?o:[o])l.needsUpdate=!0})),x1("qual")')
+# 101. Після удару в навчальному режимі машина учня відходить від перешкоди, а авто, в яке врізались ззаду, за 1,5 с їде далі — без повторного «удару» при старті
+rep('function CrHit_(m,t,bx){','function CrSep_(m,t){try{if(m.cfg.mode!=="learn"||m.result||typeof m.updatePose!=="function"||m.mode==="ring")return;let bx=m.traffic.body(t).box,fw=(t.x-m.x)*Math.sin(m.a)-(t.z-m.z)*Math.cos(m.a);if(fw<=0)return;for(let i=0;i<40&&m.s>.1;i++){let e=m.box();e.hl+=.6;if(!k5(e,bx))break;m.s=Math.max(0,m.s-.1),m.updatePose()}m.v=0;t.kind==="car"&&t.crT_&&(t.crT_=Math.min(t.crT_,m.t+1.5))}catch(e){console.warn(e)}}function CrHit_(m,t,bx){')
+rep('if(k5(e,this.traffic.body(t).box)){CrHit_(this,t,this.traffic.body(t).box),','if(k5(e,this.traffic.body(t).box)){CrHit_(this,t,this.traffic.body(t).box),CrSep_(this,t),',2)
+# 102. Фари й ліхтарі завжди в сцені (вдень — нульова яскравість): кількість джерел світла не змінюється, тож шейдери не перекомпілюються при зміні часу доби
+rep('s9.visible=!1;ge.add(s9);','sd.forEach(l=>l.intensity=0);ge.add(s9);')
+rep('if(!s9.visible)return;','')
+rep('s9.visible=X2!=="day",','sd.forEach(l=>l.intensity=X2!=="day"?380:0),')
+rep('t0.value=.15,s9.visible=!1,','t0.value=.15,sd.forEach(l=>l.intensity=0),')
+rep('for(let s of f0)s.visible=e;if(!e||++lS%10!==1)return;','let v_=w2!=="low"&&!!(p2&&p2.lampPts&&p2.lampPts.length)&&!I1;for(let s of f0)s.visible=v_;if(!e){for(let s of f0)s.intensity=0;return}if(++lS%10!==1)return;')
+rep('a?s.position.set(a.x,7,a.z):s.visible=!1})}','a?(s.position.set(a.x,7,a.z),s.intensity=70):s.intensity=0})}')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
