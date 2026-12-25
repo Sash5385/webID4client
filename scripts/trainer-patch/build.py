@@ -24,6 +24,14 @@ out=out.replace(q,q+'\n    <button class="mini" id="dens" aria-label="Щільн
  '\n    <button class="mini sitb" id="sit_ev" hidden>Несподіванки: Інколи</button>'
  '\n    <button class="mini sitb" id="sit_brk" hidden>Різке гальмування: Інколи</button>'
  '\n    <button class="mini sitb" id="sitBack" hidden>‹ Назад</button>')
+# Стабільність: помилки тренажера з пристроїв учнів — у «Помилки» адмінки (той самий /api/report-error, без особистих даних; до 8 за сесію)
+RPT=r'''<script>(function(){if(/dbg=1/.test(location.search)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var n=0,seen={},IG=/ResizeObserver loop|^Script error\.?$|AbortError|Failed to fetch|Load failed|NetworkError|extension:|ServiceWorker/i;
+// звіт про помилку сам не має ламати тренажер
+function rep(m,st){try{m=String(m||"").slice(0,280);st=String(st||"").slice(0,1500);if(!m||IG.test(m)||IG.test(st)||n>=8||seen[m+st.slice(0,80)])return;seen[m+st.slice(0,80)]=1;n++;var q=new URLSearchParams(location.search);fetch("/api/report-error",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:!0,body:JSON.stringify({app:"client",message:"[Тренажер] "+m,stack:st+"\nroute="+(q.get("route")||"")+" q="+(localStorage.getItem("route7.quality")||"")+" "+innerWidth+"x"+innerHeight+"@"+devicePixelRatio,url:location.pathname,version:"trainer",ua:navigator.userAgent})}).catch(function(){})}catch(e){}}
+window.__tRep=rep;addEventListener("error",function(e){rep(e.error&&e.error.message||e.message,e.error&&e.error.stack||(e.filename?e.filename+":"+e.lineno:""))});addEventListener("unhandledrejection",function(e){var r=e.reason;rep(r&&r.message||r,r&&r.stack)});
+addEventListener("webglcontextlost",function(){rep("WebGL: контекст втрачено","")},!0)})()</script>'''
+assert out.count('<head><meta charset="utf-8">')==1
+out=out.replace('<head><meta charset="utf-8">','<head><meta charset="utf-8">'+RPT)
 open(os.path.join(repo,'public/trainer/index.html'),'w',encoding='utf8').write(out)
 for f in ('_orig.js','_new.js'):os.remove(os.path.join(here,f))
 print('built',len(out))
