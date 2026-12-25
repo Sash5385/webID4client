@@ -1200,5 +1200,17 @@ let t=new i3(cv);t.colorSpace="srgb",t.anisotropy=4;return new De({map:t,transpa
 function W7U_(){""")
 rep('mm=new be({color:1184274,polygonOffset:!0,polygonOffsetFactor:-2}),rm=new be({color:7631988,polygonOffset:!0,polygonOffsetFactor:-1}),gg=new y4(1,10,6);','hs_=[[],[],[],[]];')
 rep('let h=new J1(gg,mm),r=.4+KdH_("r"+i+e.id)*.5,k=.7+KdH_("q"+i)*.6;h.scale.set(r,.02,r*k),h.position.set(p.x,.05,p.z),h.rotation.y=KdH_("a"+i)*3;let w=new J1(gg,rm);w.scale.set(r*1.18,.015,r*k*1.18),w.position.set(p.x,.045,p.z),w.rotation.y=h.rotation.y,S.g.add(w,h)}','let r=.4+KdH_("r"+i+e.id)*.5,k=.75+KdH_("q"+i)*.5;hs_[i%4].push(new T1().makeRotationY((KdH_("a"+i)-.5)*1.6).scale(new K(r*3.7,1,r*k*3.7)).setPosition(p.x,.05,p.z))}let hg_=W7U_.g||(W7U_.g=new y2(1,1).rotateX(-Math.PI/2)),hm_=W7U_.m||(W7U_.m=[0,1,2,3].map(PhHo_));hs_.forEach((L,j)=>{if(!L.length)return;let q=new k2(hg_,hm_[j],L.length);L.forEach((x,n)=>q.setMatrixAt(n,x)),q.frustumCulled=!1,q.receiveShadow=!0,S.g.add(q)});')
+# 86. Світлофор переходу поруч із перехрестям (до 40 м) працював урозбіг: перший зелений, другий за 3 м — червоний.
+# Зсуваємо фазу переходу так, щоб для авто він був зелений разом із перехрестям; самі перехрестя не змінюємо
+rep('function CtInit(m){if(m.__ctl!==void 0)return m.__ctl;let N=m.net;if(!N||!N.controllers||!m.steps||!N.edge)return m.__ctl=null;',"""function SgSync_(N,cf){let X=new Map;for(let e of N.edgeList||[]){let s=(e.features||[]).filter(f=>f.kind==="signal"&&f.ctrl&&f.group);for(let a of s)if(/^X_/.test(a.ctrl))for(let b of s){let d=Math.abs(a.s-b.s);b.ctrl!==a.ctrl&&d<40&&(X.has(a.ctrl)||X.set(a.ctrl,[]),X.get(a.ctrl).push({a,b,d}))}}
+let done=new Set,fx=q=>!/^X_/.test(q.b.ctrl)||done.has(q.b.ctrl),L=[...X.keys()];while(L.length){let i=L.findIndex(k=>X.get(k).some(fx)),k=L.splice(Math.max(0,i),1)[0],P=X.get(k).filter(fx),c=N.controllers.get(k);done.add(k);if(!c||!P.length)continue;let bo=c.offset||0,bs=1/0;for(let j=0;j<cf.cycle;j++){let n=0,st=0;for(let q of P)for(let t=0;t<cf.cycle;t++){let o=N.light(q.b.ctrl,q.b.group,t,cf),x=(c.offset=j,N.light(k,q.a.group,t,cf)),og=o==="green"||o==="greenBlink",xg=x==="green"||x==="greenBlink";og&&!xg?n+=100:og===xg||n++}n<bs&&(bs=n,bo=j)}c.offset=bo}}
+function CtInit(m){if(m.__ctl!==void 0)return m.__ctl;let N=m.net;if(!N||!N.controllers||!m.steps||!N.edge)return m.__ctl=null;for(let c of N.controllers.values())c.__f=null;m.cfg&&m.cfg.signals&&SgSync_(N,m.cfg.signals);""".replace(',st=0',''))
+# 87. Односмугова вулиця з єдиним поворотом у кінці: у черзі перед світлофором менше авто, частина звертає у двори
+rep('if(S-n>170)return!1;let k=0;','let o1=e.n===1&&!e.next.length&&e.kind==="street"&&S<1/0,w_=o1?700:170;if(S-n>w_)return!1;let k=0;')
+rep('x<S&&S-x<170&&k++}return k>=5}','x<S&&S-x<w_&&k++}return k>=(o1?3:5)}')
+rep('this.rng.next()<b*(f.length>1?1.3:1)','this.rng.next()<(t.n===1&&!t.next.length&&t.kind==="street"?.6:b*(f.length>1?1.3:1))')
+# 88. Автобус пропускав авто з двору, рушав через 10 с, скидав лічильник і знову ставав — вічний затор. Тепер, рушивши, їде щонайменше 9 с
+rep('rl=(b.stk||0)>10,','rl=(b.stk||0)>10,rk_=(rl?(b.rl_=9):(b.rl_=Math.max(0,(b.rl_||0)-dt)))>0,')
+rep('cn&&!rl&&ds>-3','cn&&!rk_&&ds>-3')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
