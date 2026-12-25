@@ -11,6 +11,7 @@ import { useAppUpdate } from './hooks/useAppUpdate'
 import { useToast } from './hooks/useToast'
 import { consumeBackHandler } from './hooks/useBackButton'
 import { APP_VERSION } from './version.js'
+import { preloadTrainer } from './utils/trainerPreload'
 
 // Сторінки вантажаться окремими чанками — перший запуск легший (див. vite:preloadError у main.jsx)
 const Auth = lazy(() => import('./pages/Auth'))
@@ -120,6 +121,9 @@ export default function App() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const { needRefresh, updateServiceWorker, isUpdating } = useAppUpdate()
+
+  // Тренажер — у кеш заздалегідь, щоб відкривався одразу (див. utils/trainerPreload.js)
+  useEffect(() => (user?.uid ? preloadTrainer() : undefined), [user?.uid])
 
   // Тост про збій запиту до БД (див. dbFail у errorReporter.js) — не частіше разу на 5 с
   const dbErrAtRef = useRef(0)
