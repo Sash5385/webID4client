@@ -2,7 +2,7 @@ import { RAD } from "../../radius.js";
 import { useState, useEffect, useRef } from 'react'
 import { MetalIcon } from '../../MetalIcon'
 import {
-  subscribeStudentChat, sendStudentMessage, markDirectChatRead, clearStudentChat,
+  subscribeStudentChat, sendStudentMessage, markDirectChatRead, subscribeDirectUnread, clearStudentChat,
   subscribeGeneralChat, sendGeneralMessage, editStudentMessage, editGeneralMessage,
 } from '../../firebase/db'
 import { useToast } from '../../hooks/useToast'
@@ -24,8 +24,13 @@ function DirectChat({ user, profile }) {
 
   useEffect(() => {
     if (!user?.uid) return
-    markDirectChatRead(user.uid).catch(() => {})
-    return subscribeStudentChat(user.uid, setMessages)
+    // Позначаємо прочитаним і при вході, і коли повідомлення прийшло у вже відкритий чат
+    const read = () => { if (!document.hidden) markDirectChatRead(user.uid).catch(() => {}) }
+    read()
+    document.addEventListener('visibilitychange', read)
+    const offUnread = subscribeDirectUnread(user.uid, n => { if (n > 0) read() })
+    const offChat = subscribeStudentChat(user.uid, setMessages)
+    return () => { document.removeEventListener('visibilitychange', read); offUnread(); offChat() }
   }, [user?.uid])
 
   useEffect(() => {

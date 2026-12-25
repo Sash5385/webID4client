@@ -7,7 +7,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, requestLessonPayment, subscribeLessonPackages, refundMyPackage, sendStudentMessage } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, createBooking, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, waitConnected, NO_CONNECTION, requestLessonPayment, subscribeLessonPackages, refundMyPackage, sendStudentMessage } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel } from '../../utils/date'
 import { fixedTotal, ownDurMin } from '../../utils/slotPrice'
 import { isBlockedByLunchOn } from '../../utils/lunch'
@@ -104,9 +104,9 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
 
   useEffect(() => {
     setMonthAvail({})
-    const unsub = subscribeMonthAvailability(viewMonth.getFullYear(), viewMonth.getMonth(), avail => setMonthAvail(avail))
+    const unsub = subscribeMonthAvailability(viewMonth.getFullYear(), viewMonth.getMonth(), avail => setMonthAvail(avail), profile?.isVip === true)
     return unsub
-  }, [viewMonth])
+  }, [viewMonth, profile?.isVip])
 
   useEffect(() => {
     if (!selectedDate) { setSlots({}); setSelectedTime(null); return }
@@ -228,6 +228,7 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
       return
     }
     setSaving(true)
+    if (!(await waitConnected())) { setSaving(false); showModalToast(NO_CONNECTION); return }
     try {
       const newDate = formatDateYMD(selectedDate)
 
@@ -274,6 +275,7 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
           studentName: booking.studentName,
           phone: booking.phone,
           rescheduledFrom: `${booking.date} ${booking.time}`,
+          studentNote: booking.studentNote || undefined, // нотатка інструктору переходить на новий час
         })
       } catch (createErr) {
         await releaseSlotRange(newDate, selectedTime, durationHours).catch(() => {})
@@ -419,7 +421,7 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
 
 // ─── MAIN ────────────────────────────────────────────────────────
 export default function BookingsTab({ user, profile, bookingsData }) {
-  const { upcoming, completed, loading } = bookingsData
+  const { upcoming, completed, cancelledSoon, loading } = bookingsData
   // Історія: проведені/очікувані окремо від скасованих (скасовані згорнуті під кнопкою)
   const doneList = completed.filter(b => b.status !== 'cancelled')
   const cancelledList = completed.filter(b => b.status === 'cancelled')
@@ -571,6 +573,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
       return
     }
     setCancelConfirmId(null)
+    if (!(await waitConnected())) { showToast(NO_CONNECTION); return }
     try {
       await cancelBooking(user.uid, booking.id)
       showToast(booking.payment?.status === 'paid'
@@ -882,7 +885,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
           )}
         </div>
       )}
-      {upcoming.length === 0 && completed.length === 0 ? (
+      {upcoming.length === 0 && completed.length === 0 && cancelledSoon.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-emoji"><MetalIcon name="calendar" size={56}/></div>
           <div className="empty-state-title">Поки нема записів</div>
@@ -959,6 +962,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             <>
               <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Найближчі</div>
               {upcoming.map(b => renderCard(b))}
+            </>
+          )}
+          {cancelledSoon.length > 0 && (
+            <>
+              <div className="section-title" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', textAlign: 'center' }}>Скасовані</div>
+              {cancelledSoon.map(b => renderCard(b, true))}
             </>
           )}
           {completed.length > 0 && (

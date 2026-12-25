@@ -233,12 +233,18 @@ export default function Landing({ user, profile }) {
   // Ціна за годину для кожного напрямку — перша активна 1-годинна послуга цього типу.
   const schoolService = services.find(s => s.type === 'school' && Number(s.duration) === 60)
   const privateService = services.find(s => s.type === 'private' && Number(s.duration) === 60)
-  const schoolService2h = services.find(s => s.type === 'school' && Number(s.duration) === 120)
-  const privateService2h = services.find(s => s.type === 'private' && Number(s.duration) === 120)
+  // Ціна на сьогодні (з урахуванням запланованої зміни). 2 години — дві по годині: саме так рахується запис
+  const priceNow = svc => (svc.nextPrice != null && svc.nextPriceFrom && new Date().toLocaleDateString('sv-SE') >= svc.nextPriceFrom) ? svc.nextPrice : svc.price
+  const has2h = type => services.some(s => s.type === type && Number(s.duration) === 120)
 
   const goAuth = () => nav(user && profile ? '/cabinet' : '/auth')
   const goRegister = () => nav(user && profile ? '/cabinet' : '/auth')
-  const goBookSlot = (date, time) => nav(user && profile ? `/cabinet?date=${date}&time=${time}` : '/auth')
+  const goBookSlot = (date, time) => {
+    const to = `/cabinet?date=${date}&time=${time}`
+    if (user && profile) { nav(to); return }
+    localStorage.setItem('redirectAfterLogin', to) // після входу повертаємо саме до вибраного часу
+    nav('/auth')
+  }
 
   const nearestSlot = upcomingSlots[0]
 
@@ -340,9 +346,9 @@ export default function Landing({ user, profile }) {
               </div>
               {schoolService ? (
                 <div className="service-price" style={{ '--c': colorOfService(schoolService.colorId) }}>
-                  <div className="service-price-num">{schoolService.price} ₴</div>
+                  <div className="service-price-num">{priceNow(schoolService)} ₴</div>
                   <div className="service-price-lbl">за годину</div>
-                  {schoolService2h && <div className="service-price-lbl">2 год — <b>{schoolService2h.price} ₴</b></div>}
+                  {has2h('school') && <div className="service-price-lbl">2 год — <b>{2 * priceNow(schoolService)} ₴</b></div>}
                 </div>
               ) : <div className="service-arrow">→</div>}
             </div>
@@ -354,9 +360,9 @@ export default function Landing({ user, profile }) {
               </div>
               {privateService ? (
                 <div className="service-price" style={{ '--c': colorOfService(privateService.colorId) }}>
-                  <div className="service-price-num">{privateService.price} ₴</div>
+                  <div className="service-price-num">{priceNow(privateService)} ₴</div>
                   <div className="service-price-lbl">за годину</div>
-                  {privateService2h && <div className="service-price-lbl">2 год — <b>{privateService2h.price} ₴</b></div>}
+                  {has2h('private') && <div className="service-price-lbl">2 год — <b>{2 * priceNow(privateService)} ₴</b></div>}
                 </div>
               ) : <div className="service-arrow">→</div>}
             </div>

@@ -6,7 +6,7 @@ import { useToast } from '../hooks/useToast'
 import { useBookings } from '../hooks/useBookings'
 import { useBackClose } from '../hooks/useBackButton'
 import { signOut } from '../firebase/auth'
-import { subscribeQueueOffers, clearQueueOffer, claimQueueOffer, declineQueueOffer, subscribeDirectUnread, subscribeNotifications, subscribeUserQueue, isBookingPast } from '../firebase/db'
+import { subscribeQueueOffers, clearQueueOffer, claimQueueOffer, waitConnected, NO_CONNECTION, declineQueueOffer, subscribeDirectUnread, subscribeNotifications, subscribeUserQueue, isBookingPast } from '../firebase/db'
 
 import BookTab from './cabinet/BookTab'
 import BookingsTab from './cabinet/BookingsTab'
@@ -18,6 +18,7 @@ import NotifTab from './cabinet/NotifTab'
 import QueueTab from './cabinet/QueueTab'
 import ReviewModal from './cabinet/ReviewModal'
 import PushBanner from './cabinet/PushBanner'
+import { removePushToken } from '../firebase/push'
 import { formatDateLabel } from '../utils/date'
 import { MetalIcon } from '../MetalIcon'
 import { useMosaicSwitch, MosaicOverlay } from '../mosaic'
@@ -174,8 +175,10 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
   const handleClaimOffer = async () => {
     if (!selectedOffer || !user?.uid) return
     setOfferSubmitting(true)
+    if (!(await waitConnected())) { setOfferSubmitting(false); showToast(NO_CONNECTION); return }
     try {
       await claimQueueOffer(user.uid, selectedOffer.slotKey, selectedOffer.offer, profile)
+      showToast(`✅ Вас записано: ${formatDateLabel(new Date(selectedOffer.offer.date + 'T12:00:00'))} о ${selectedOffer.offer.time}`)
       setSelectedOffer(null)
     } catch (e) {
       showToast('Помилка: ' + e.message)
@@ -227,6 +230,7 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
   const handleLogout = async () => {
     if (!window.confirm('Вийти з акаунту?')) return
     localStorage.setItem('redirectAfterLogin', loc.pathname)
+    await removePushToken(user?.uid)
     await signOut()
     nav('/', { replace: true })
   }
@@ -403,6 +407,8 @@ export default function Cabinet({ user, profile, onProfileUpdate }) {
                 {[
                   ['Дата', dateLabel],
                   ['Час', offer.time],
+                  ...(offer.durationHours ? [['Тривалість', `${offer.durationHours} год`]] : []),
+                  ['Ціна', 'за вашим тарифом'],
                   ['Залишилось', `${minsLeft} хв`],
                 ].map(([lbl, val], i) => (
                   <div key={lbl} style={{
