@@ -469,6 +469,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     'too-early': 'Оплата відкриється за добу до уроку',
     'deadline-passed': 'Час на оплату минув',
     'already-paid': 'Урок уже оплачено',
+    'past': 'Урок уже почався',
     'not-required': 'Для цього уроку онлайн-оплата не потрібна',
   }
   const doPay = async (b) => {
@@ -576,9 +577,12 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     if (!(await waitConnected())) { showToast(NO_CONNECTION); return }
     try {
       await cancelBooking(user.uid, booking.id)
-      showToast(booking.payment?.status === 'paid'
-        ? `Урок ${booking.date} о ${booking.time} скасовано. Щодо повернення оплати інструктор зв'яжеться з вами`
-        : `Урок ${booking.date} о ${booking.time} скасовано`)
+      // Завчасно — гроші чи години повертає сервер сам; пізно — вирішує інструктор
+      const pays = adminSettings.payments, isPkg = booking.payment?.method === 'package'
+      const autoBack = hoursUntilLesson(booking) >= (Number(pays?.refundCutoffHours) || 24) && (isPkg || pays?.autoRefundStudentCancel !== false)
+      showToast(`Урок ${booking.date} о ${booking.time} скасовано` + (booking.payment?.status !== 'paid' ? ''
+        : autoBack ? (isPkg ? '. Години повернуться в пакет' : '. Кошти повернуться на картку автоматично')
+        : ". Щодо повернення оплати інструктор зв'яжеться з вами"))
     } catch (e) {
       showToast('Помилка: ' + e.message, 'error')
     }
@@ -739,7 +743,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
         {upcomingCard && (
           <div className="booking-full">
           {/* Онлайн-оплата: стан пише сервер (bookings/{uid}/{id}/payment) */}
-          {!isPast && b.status !== 'cancelled' && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && b.createdBy !== 'admin' && b.source !== 'finddrive' && lessonTotal > 0)) && (
+          {!isPast && b.status !== 'cancelled' && b.noPayment !== true && hoursUntilLesson(b) > 0 && (b.payment?.status === 'awaiting' || (payOptional && !b.payment?.status && ((b.createdBy !== 'admin' && b.origCreatedBy !== 'admin') || adminSettings.payments?.requireForAdminBookings === true) && Number(b.createdAt) >= (Number(adminSettings.payments?.enabledAt) || 0) && b.source !== 'finddrive' && lessonTotal > 0)) && (
             <div>
               <button data-testid={`pay-${b.id}`} className="neo-btn booking-pay-btn" disabled={payingId === b.id} onClick={() => doPay(b)}>
                 💳 {payingId === b.id ? 'Відкриваю оплату…' : `Оплатити ${b.payment?.amount || lessonTotal} ₴`}
