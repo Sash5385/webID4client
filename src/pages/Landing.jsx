@@ -224,8 +224,8 @@ export default function Landing({ user, profile }) {
   }, [])
 
   // Ціна за годину для кожного напрямку — перша активна 1-годинна послуга цього типу.
-  // Спершу діюча послуга — її ціною й запишуть (як у BookTab)
-  const hourOf = type => { const all = services.filter(s => s && s.type === type && Number(s.duration) === 60); return all.find(s => s.active !== false && !s.archived) || all[0] }
+  // Лише діюча послуга — її ціною й запишуть (як у BookTab)
+  const hourOf = type => services.find(s => s && s.type === type && Number(s.duration) === 60 && s.active !== false && !s.archived)
   const schoolService = hourOf('school')
   const privateService = hourOf('private')
   // Ціна на сьогодні (з урахуванням запланованої зміни). 2 години — дві по годині: саме так рахується запис
