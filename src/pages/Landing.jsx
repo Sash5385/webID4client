@@ -275,7 +275,6 @@ export default function Landing({ user, profile }) {
           </a>
           <div className="logo" onClick={forceUpdate} style={{cursor:'pointer'}}>
             <div className="logo-icon"><img src="/icon-192.png" alt="ID4Drive"/></div>
-            ID4Drive
           </div>
           <button className="btn-login" onClick={goRegister}>
             {user ? 'Кабінет' : 'Увійти'}
