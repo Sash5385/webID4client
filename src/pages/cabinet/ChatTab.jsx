@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { MetalIcon } from '../../MetalIcon'
 import {
   subscribeStudentChat, sendStudentMessage, markDirectChatRead, subscribeDirectUnread, clearStudentChat,
-  subscribeGeneralChat, sendGeneralMessage, editStudentMessage, editGeneralMessage,
+  subscribeGeneralChat, sendGeneralMessage, editStudentMessage, editGeneralMessage, waitConnected, NO_CONNECTION,
 } from '../../firebase/db'
 import { useToast } from '../../hooks/useToast'
 import './ChatTab.css'
@@ -40,6 +40,7 @@ function DirectChat({ user, profile }) {
   const send = async () => {
     if (!text.trim() || sending) return
     setSending(true)
+    if (!(await waitConnected())) { setSending(false); showToast(NO_CONNECTION); return }
     try {
       if (editing) {
         await editStudentMessage(user.uid, editing, text.trim())
@@ -142,7 +143,9 @@ function DirectChat({ user, profile }) {
 
       <div className="chat-input-area">
         {/* швидкі відповіді (як у Juno): лише підставляють текст у поле */}
-        <div style={{display:'flex',gap:5,padding:'0 0 7px',overflowX:'auto',scrollbarWidth:'none'}}>
+        {/* гортання цього рядка — не свайп між вкладками кабінету */}
+        <div onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}
+          style={{display:'flex',gap:5,padding:'0 0 7px',overflowX:'auto',scrollbarWidth:'none'}}>
           {['Підтверджую ✅','Скасовую ❌','Запізнююсь ⏱','Дякую! 🙏','Коли наступний урок?'].map(q => (
             <button key={q} onClick={() => setText(q)} style={{
               flexShrink:0,fontSize:11,padding:'5px 11px',minHeight:32,borderRadius:RAD.lg,
@@ -206,6 +209,7 @@ function GeneralChat({ user, profile }) {
   const send = async () => {
     if (!text.trim() || sending) return
     setSending(true)
+    if (!(await waitConnected())) { setSending(false); showToast(NO_CONNECTION); return }
     try {
       const name = profile?.name || 'Учень'
       if (editing) {

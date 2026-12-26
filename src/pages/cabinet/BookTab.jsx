@@ -5,7 +5,7 @@ import { dbFail } from '../../errorReporter.js'
 import { MetalIcon } from '../../MetalIcon'
 import Hint from './Hint'
 import CalLegend from './CalLegend'
-import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, subscribeQueueOffers, getAdminSettings, getAdminServices, requestLessonPayment, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, claimReservedSlot, setViewingSlot, clearViewingSlot, subscribeMonthAvailability, waitConnected, NO_CONNECTION } from '../../firebase/db'
+import { subscribeSlotsForDate, createBooking, joinQueue, leaveQueue, subscribeQueueCounts, subscribeMyQueueEntry, subscribeQueueOffers, getAdminSettings, getAdminServices, requestLessonPayment, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, claimReservedSlot, closeOffersInRange, setViewingSlot, clearViewingSlot, subscribeMonthAvailability, waitConnected, NO_CONNECTION } from '../../firebase/db'
 import { getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, parseYMD , kyivMs } from '../../utils/date'
 import { ownDurMin, effectivePrice, lessonQuote } from '../../utils/slotPrice'
 import { stickyCheck } from '../../utils/sticky'
@@ -103,6 +103,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
     setSelectedTime2(null)
   }, [selectedDate])
   const [adminSettings, setAdminSettings] = useState({ lunchEnabled: true, lunchStart: 12, lunchEnd: 13 })
+  const autoQueue = adminSettings.queueAutoFifo !== false // черга записує сама; інакше надсилає запрошення
   const [settingsReady, setSettingsReady] = useState(false)
   const [monthAvail, setMonthAvail] = useState({})
   const timeSectionRef = useRef(null)
@@ -423,6 +424,8 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       if (isOfferedToMe) {
         await claimReservedSlot(dateStr, startTime, user.uid)
       }
+      // Запрошення на інші години всередині цього уроку теж використано — інакше банер створив би другий урок
+      await closeOffersInRange(user.uid, dateStr, startTime, durationHours).catch(() => {})
       setSelectedTime(null)
       setSelectedTime2(null)
       setStudentNote("")
@@ -467,7 +470,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
       await joinQueue(user.uid, dateStr, dialogSlot.time, effectiveType, durationHours, profile?.name || '', profile?.phone || user?.phoneNumber || '')
       setDialogSlot(null)
       const bookedService = { ...baseService, name: `${stripDurationSuffix(baseService.name)} ${formatDur(durationHours * 60)}`.trim() }
-      setSuccessData({ type: 'queue', date: formatDateYMD(selectedDate), time: dialogSlot.time, service: bookedService, durationHours, surcharge: dialogSlot.surcharge || 0 })
+      setSuccessData({ type: 'queue', date: formatDateYMD(selectedDate), time: dialogSlot.time, service: bookedService, durationHours, surcharge: dialogSlot.surcharge || 0, fixedPrice: dialogSlot.fixedPrice || undefined })
     } catch (e) {
       showToast('Помилка: ' + e.message)
     } finally {
@@ -898,7 +901,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                   в черзі
                 </div>
               </div>
-              <Hint style={{ marginTop: 8 }}>Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. Як тільки він звільниться, ви зможете записатися.</Hint>
+              <Hint style={{ marginTop: 8 }}>Якщо ваш бажаний час зайнятий — ви можете стати на нього в чергу. {autoQueue ? 'Щойно він звільниться, запишемо вас автоматично.' : 'Щойно він звільниться, надішлемо запрошення.'}</Hint>
             </>
           )}
         </>
@@ -1020,7 +1023,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
               {successData.type === 'booking' ? 'Урок заброньовано!' : 'Ти в черзі!'}
             </div>
             {successData.type === 'queue' && (
-              <div className="dialog-sub">Як тільки слот звільниться — отримаєте сповіщення.</div>
+              <div className="dialog-sub">{autoQueue ? 'Щойно місце звільниться — запишемо вас автоматично й повідомимо.' : 'Щойно місце звільниться — надішлемо запрошення: підтвердіть його, щоб записатись.'}</div>
             )}
             <div className="dialog-info-card">
               <div className="dialog-info-row">
@@ -1096,7 +1099,7 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
             <div className="dialog-sub">
               {dialogSlot.vipOnly
                 ? 'Коли адмін відкриє цей VIP слот — ти отримаєш сповіщення'
-                : 'Якщо учень скасує — отримаєте сповіщення, урок стане вашим'}
+                : (autoQueue ? 'Щойно місце звільниться — запишемо вас автоматично й повідомимо' : 'Щойно місце звільниться — надішлемо запрошення, і ви підтвердите запис')}
             </div>
             <div className="dialog-info-card">
               <div className="dialog-info-row">
@@ -1107,7 +1110,13 @@ export default function BookTab({ user, profile, bookingsData, notifParams }) {
                 <span className="lbl">Час</span>
                 <span className="val">{dialogSlot.time}</span>
               </div>
-              {dialogSlot.surcharge > 0 && (() => {
+              {dialogSlot.fixedPrice > 0 && (
+                <div className="dialog-info-row">
+                  <span className="lbl">Ціна</span>
+                  <span className="val" data-testid="queue-price">{dialogSlot.fixedPrice} ₴</span>
+                </div>
+              )}
+              {!(dialogSlot.fixedPrice > 0) && dialogSlot.surcharge > 0 && (() => {
                 const dialogDurHours = (dialogSlot.slotDurMin || dialogSlot.durMin || 60) / 60
                 const dialogBaseP = customPriceAmt != null
                   ? Math.round(customPriceAmt * dialogDurHours)

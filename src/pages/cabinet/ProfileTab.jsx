@@ -1,7 +1,7 @@
 import { RAD } from "../../radius.js";
 import { useState } from "react";
 import { MetalIcon } from "../../MetalIcon";
-import { updateUserProfile } from "../../firebase/db";
+import { updateUserProfile, waitConnected, NO_CONNECTION } from "../../firebase/db";
 import { useCalendarSync, isAppleDevice } from "../../hooks/useCalendarSync";
 import { APP_VERSION } from "../../version.js";
 import { useTheme } from "../../hooks/useTheme";
@@ -39,6 +39,7 @@ export default function ProfileTab({ onForceUpdate, onLogout, user, profile, boo
     if (name.length < 2) { showToast("Вкажіть ім'я"); return; }
     if (!phone) { showToast("Перевірте номер телефону"); return; }
     setSaving(true);
+    if (!(await waitConnected())) { setSaving(false); showToast(NO_CONNECTION); return; }
     try {
       await updateUserProfile(user.uid, { name, phone, filmingConsent: draft.filmingConsent, updatedAt: Date.now() });
       await onProfileUpdate?.();

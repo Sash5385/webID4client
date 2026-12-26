@@ -7,7 +7,7 @@ import ReviewModal from './ReviewModal'
 import { createPortal } from 'react-dom'
 import { useToast } from '../../hooks/useToast'
 import { useBackClose } from '../../hooks/useBackButton'
-import { confirmAttendance, cancelBooking, getBooking, createBooking, markSlotsUnavailable, releaseSlotRange, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, waitConnected, NO_CONNECTION, requestLessonPayment, subscribeLessonPackages, refundMyPackage, sendStudentMessage } from '../../firebase/db'
+import { confirmAttendance, cancelBooking, getBooking, createBooking, markSlotsUnavailable, releaseSlotRange, closeOffersInRange, claimSlot, unclaimSlot, saveStudentNote, rateBooking, saveRatingComment, subscribeSlotsForDate, getAdminSettings, getAdminServices, subscribeMonthAvailability, waitConnected, NO_CONNECTION, requestLessonPayment, subscribeLessonPackages, refundMyPackage, sendStudentMessage } from '../../firebase/db'
 import { parseYMD, getMonthShort, getMonthGrid, getMonthName, formatDateYMD, isPast, isSameDay, formatDateLabel , kyivMs } from '../../utils/date'
 import { fixedTotal, ownDurMin, hourlyPrice } from '../../utils/slotPrice'
 import { stickyCheck, timeToMin } from '../../utils/sticky'
@@ -287,6 +287,8 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
         if (newDate === booking.date) await markSlotsUnavailable(booking.date, booking.time, durationHours, interval).catch(() => {})
         throw createErr
       }
+      // Запрошення з черги на цей час використано — інакше банер створив би другий урок
+      await closeOffersInRange(user.uid, newDate, selectedTime, durationHours).catch(() => {})
       // 3. Скасовуємо старий запис (відновлює старі слоти)
       await cancelBooking(user.uid, booking.id, { isReschedule: true })
       // 4. Закриваємо слоти (фантомні 30-хв + повна тривалість)
@@ -311,7 +313,7 @@ function RescheduleModal({ booking, user, profile, otherBookings, onClose, onDon
         <div className="dialog-handle" />
         <div className="dialog-title" style={{ fontSize: 16, marginBottom: 4 }}><MetalIcon name="calendar" size={22}/> Перенести урок</div>
         <div style={{ fontSize: 12, color: 'var(--dim)', marginBottom: 14, textAlign: 'center' }}>
-          {booking.serviceName} · {booking.date} о {booking.time}
+          {booking.serviceName} · {formatDateLabel(parseYMD(booking.date))} о {booking.time}
         </div>
         <div data-testid="rs-step" style={{ fontSize: 12, color: 'var(--dim)', marginBottom: 10, textAlign: 'center', fontWeight: 700 }}>
           Крок {step} з 3 · {STEP_LABELS[step - 1]}
@@ -479,23 +481,24 @@ export default function BookingsTab({ user, profile, bookingsData }) {
     const t = setTimeout(() => setToast(null), 3200)
     return () => clearTimeout(t)
   }, [])
-  const PAY_ERR = {
-    'too-early': 'Оплата відкриється за добу до уроку',
+  const payErr = code => ({ // функція: adminSettings оголошено нижче
+    'too-early': `Оплата відкриється за ${adminSettings.payments?.notifyHours ?? 24} год до уроку`,
     'deadline-passed': 'Час на оплату минув',
     'already-paid': 'Урок уже оплачено',
     'past': 'Урок уже почався',
     'not-required': 'Для цього уроку онлайн-оплата не потрібна',
-  }
+  })[code]
   const doPay = async (b) => {
     if (payingId) return
     setPayingId(b.id)
     try { window.location.assign(await requestLessonPayment(b.id)) }
-    catch (e) { showToast(PAY_ERR[e.message] || 'Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setPayingId(null) }
+    catch (e) { showToast(payErr(e.message) || 'Не вдалося відкрити оплату. Спробуйте ще раз', 'error'); setPayingId(null) }
   }
 
   const doConfirm = async (b) => {
     if (confirmingId) return
     setConfirmingId(b.id)
+    if (!(await waitConnected())) { setConfirmingId(null); showToast(NO_CONNECTION, 'error'); return }
     try { await confirmAttendance(user.uid, b.id); showToast('Дякуємо! Інструктор побачить підтвердження') }
     catch { showToast('Не вдалося підтвердити', 'error') }
     finally { setConfirmingId(null) }
@@ -511,6 +514,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
   const sendLate = async (b, min) => {
     if (lateSending) return
     setLateSending(true)
+    if (!(await waitConnected())) { setLateSending(false); showToast(NO_CONNECTION, 'error'); return }
     try {
       await sendStudentMessage(user.uid, `⏱ Запізнююсь на ${min} хв на урок о ${b.time}. Вибачте!`)
       setLateSent({ id: b.id, min })
@@ -596,7 +600,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
       // Завчасно — гроші чи години повертає сервер сам; пізно — вирішує інструктор
       const pays = adminSettings.payments, isPkg = booking.payment?.method === 'package'
       const autoBack = hoursUntilLesson(booking) >= (Number(pays?.refundCutoffHours) || 24) && (isPkg || pays?.autoRefundStudentCancel !== false)
-      showToast(`Урок ${booking.date} о ${booking.time} скасовано` + (booking.payment?.status !== 'paid' ? ''
+      showToast(`Урок ${formatDateLabel(parseYMD(booking.date))} о ${booking.time} скасовано` + (booking.payment?.status !== 'paid' ? ''
         : autoBack ? (isPkg ? '. Години повернуться в пакет' : '. Кошти повернуться на картку автоматично')
         : ". Щодо повернення оплати інструктор зв'яжеться з вами"))
     } catch (e) {
@@ -869,7 +873,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             <span style={{fontSize:14,fontWeight:800,color:'var(--text)'}}>Пакет уроків</span>
             <span data-testid="packages-left" style={{fontSize:13,fontWeight:800,color:hoursLeft > 0 ? '#4caf50' : 'var(--dim)'}}>Залишок: {Math.round(hoursLeft * 100) / 100} год</span>
           </div>
-          {hoursLeft > 0 && <div style={{fontSize:11,color:'var(--dim)',marginTop:3}}>Уроки оплачуються з пакета автоматично за добу до початку</div>}
+          {hoursLeft > 0 && <div style={{fontSize:11,color:'var(--dim)',marginTop:3}}>Уроки оплачуються з пакета автоматично за {adminSettings.payments?.notifyHours ?? 24} год до початку</div>}
           {packageOffers.length > 0 && (
             // Кнопки на всю ширину й однакові: рівні колонки (4 → 2×2, 6 → 3×2), однакова висота
             <div style={{display:'grid',gridTemplateColumns:`repeat(${pkgCols}, minmax(0, 1fr))`,gap:8,marginTop:10}}>

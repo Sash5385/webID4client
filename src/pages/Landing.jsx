@@ -3,12 +3,11 @@ import { dbFail } from '../errorReporter.js'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTheme } from '../hooks/useTheme'
 import { APP_VERSION } from '../version.js'
-import { getAdminServices, getUpcomingFreeSlots, subscribeApprovedReviews } from '../firebase/db'
+import { getAdminServices, getAdminSettings, getUpcomingFreeSlots, subscribeApprovedReviews } from '../firebase/db'
 import { parseYMD, getDayName, getMonthShort, formatDateYMD } from '../utils/date'
 import PushBanner from './cabinet/PushBanner'
+import { pluralize } from '../utils/format'
 import './Landing.css'
-
-const REVIEWS_URL = 'https://europe-west1-id4drive-booking-44182.cloudfunctions.net/getGoogleReviews'
 
 // Та сама палітра, що й у виборі кольору послуги в адмінці (colorId) —
 // бабл ціни на лендингу тонується в колір, обраний для послуги там.
@@ -175,11 +174,12 @@ export default function Landing({ user, profile }) {
   const wide = useWide()
   useTheme()
   const nav = useNavigate()
-  const [reviews, setReviews] = useState([])
   const [appReviews, setAppReviews] = useState([])
   const [termsOpen, setTermsOpen] = useState(false)
   const [services, setServices] = useState([])
   const [upcomingSlots, setUpcomingSlots] = useState([])
+  const [changeHours, setChangeHours] = useState(24) // строк скасування з налаштувань інструктора
+  useEffect(() => { getAdminSettings().then(s => setChangeHours(s?.minChangeHours ?? 24)).catch(() => {}) }, [])
   const [installPrompt, setInstallPrompt] = useState(null)
   const [installed, setInstalled] = useState(false)
 
@@ -211,13 +211,6 @@ export default function Landing({ user, profile }) {
     await installPrompt.userChoice
     setInstallPrompt(null)
   }
-
-  useEffect(() => {
-    fetch(REVIEWS_URL)
-      .then(r => r.json())
-      .then(data => { if (Array.isArray(data) && data.length) setReviews(data.filter(r => r.author_name !== 'Ольга Войцещук').slice(0, 5)) })
-      .catch(() => {})
-  }, [])
 
   useEffect(() => subscribeApprovedReviews(setAppReviews), [])
 
@@ -382,7 +375,7 @@ export default function Landing({ user, profile }) {
               <div className="next-slot-big">{slotDayLabel(nearestSlot.date)}, {slotDateShort(nearestSlot.date)} · {nearestSlot.time}</div>
               <div className="next-slot-sub">
                 {upcomingSlots.length > 1
-                  ? `Ще ${upcomingSlots.length - 1} вільних варіантів цього тижня`
+                  ? `Ще ${upcomingSlots.length - 1}${upcomingSlots.length === 12 ? '+' : ''} ${pluralize(upcomingSlots.length - 1, ['вільний варіант', 'вільні варіанти', 'вільних варіантів'])}`
                   : 'Встигни записатись, поки є місце'}
               </div>
               <button className="next-slot-cta" onClick={() => goBookSlot(nearestSlot.date, nearestSlot.time)}>📅 Записатись на урок</button>
@@ -503,24 +496,6 @@ export default function Landing({ user, profile }) {
               </div>
             </div>
           ))}
-          {reviews.map((r, i) => (
-            <div className="review-card" key={`g${i}`}>
-              <div className="review-stars" style={{color: r.rating >= 4 ? '#f7c948' : '#ff5a3c'}}>
-                {starsStr(r.rating)}
-              </div>
-              <div className="review-text">"{r.text}"</div>
-              <div className="review-author">
-                {r.profile_photo_url
-                  ? <img src={r.profile_photo_url} className="review-avatar" style={{objectFit:'cover', background:'none'}} alt={r.author_name} />
-                  : <div className="review-avatar" style={{background: AVATAR_COLORS[i % AVATAR_COLORS.length]}}>{initials(r.author_name)}</div>
-                }
-                <div>
-                  <div className="review-name">{r.author_name}</div>
-                  <div className="review-date">{r.relative_time_description}</div>
-                </div>
-              </div>
-            </div>
-          ))}
         </div>
         </Reveal>
 
@@ -565,7 +540,7 @@ export default function Landing({ user, profile }) {
                 <div className="terms-num">1</div>
                 <div>
                   <div className="terms-heading">Скасування та перенесення</div>
-                  <div className="terms-text">Скасування або перенесення заняття можливі не пізніше ніж за 24 години до початку. У разі неявки учня без попередження — заняття підлягає компенсації в повному обсязі. Оплата здійснюється по завершенню заняття готівкою або переказом на картку.</div>
+                  <div className="terms-text">Скасування або перенесення заняття можливі не пізніше ніж за {changeHours} год до початку. У разі неявки учня без попередження — заняття підлягає компенсації в повному обсязі. Оплата здійснюється по завершенню заняття готівкою або переказом на картку, або онлайн у кабінеті.</div>
                 </div>
               </div>
               <div className="terms-item">

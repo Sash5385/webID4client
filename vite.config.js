@@ -157,12 +157,9 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        // Без цього новий SW чекає, поки ВСІ вкладки/сесії PWA закриються, перш
-        // ніж активуватись — а PWA на телефоні може роками не закриватись
-        // повністю (лише згортатись). skipWaiting+clientsClaim: новий SW бере
-        // контроль одразу, щойно браузер його завантажив.
-        skipWaiting: true,
-        clientsClaim: true,
+        // НЕ вмикати skipWaiting/clientsClaim: новий SW тоді перехоплює видиму сторінку одразу, вона
+        // перезавантажується, і введене (анкета, повідомлення) зникає. Новий SW чекає, поки застосунок
+        // згорнуть: тоді його активує hooks/useAppUpdate.js, а version guard вище перезавантажує сторінку.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}', 'instructor.jpg'],
         // 3D-тренажер (5 МБ) не в предзавантаженні: кешується лише при відкритті (runtimeCaching нижче).
         globIgnores: ['trainer/**', 'og-image.png'], // og-image — лише для соцмереж, у кеш застосунку не потрібен
