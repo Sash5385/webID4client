@@ -21,6 +21,14 @@ jobs:
     # e2e може бути пропущено (skip_e2e) — тоді деплой іде без нього
     if: ${{ !cancelled() && (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: read
+      checks: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +59,14 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Два пуші підряд: старіший деплой не має перезаписати новіший
+      - name: Чи це останній коміт гілки
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TIP=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$TIP" != "$GITHUB_SHA" ]; then echo "::notice::Є новіший коміт ($TIP) — його викладе свій запуск"; gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"; sleep 120; exit 1; fi
 
       - name: Deploy hosting to Firebase
         uses: FirebaseExtended/action-hosting-deploy@v0
@@ -126,3 +142,26 @@ jobs:
         with:
           name: id4drive-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  # Сповіщення в Telegram, якщо деплой не пройшов (тести, e2e або сама викладка).
+  # Секрети репозиторію: TELEGRAM_BOT_TOKEN і TELEGRAM_CHAT_ID; без них крок мовчки пропускається.
+  notify-failure:
+    needs: [e2e, deploy]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COMMIT: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then echo "Telegram-секрети не задані — пропускаю"; exit 0; fi
+          TEXT="❌ Деплой не пройшов: ${REPO#*/}
+          $(printf '%s' "$COMMIT" | head -n1)
+          $RUN_URL"
+          code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text=${TEXT}" --data "disable_web_page_preview=true")
+          echo "Telegram: HTTP $code"
