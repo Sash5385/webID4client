@@ -4,16 +4,16 @@
    тобто кольору вікна під ними; об'єм дають дві тіні:
    світла зверху-зліва й темна знизу-справа; натиснута кнопка — вдавлена.
    Подвоєний .neo-ui — щоб перебити теми fog/palettes, які теж з !important. */
-html.neo-ui { --neo-bg: transparent; --neo-hi: rgba(255,255,255,0.11); --neo-lo: rgba(0,0,0,0.78); }
+html.neo-ui { --neo-bg: transparent; --neo-hi: rgba(255,255,255,0.18); --neo-lo: rgba(0,0,0,0.85); }
 html.neo-ui body[data-theme="light"] { --neo-hi: rgba(255,255,255,1); --neo-lo: rgba(140,150,172,0.75); }
 
 /* вікна й картки */
-html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"],.flow-card,.choice-tile,.pricing-bubble,.terms-item,.contact-row,.slot-chip,.reveal-tile,.landing-topbar) {
+html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"],.flow-card,.choice-tile,.pricing-bubble,.terms-item,.contact-row,.slot-chip,.reveal-tile,.landing-topbar,.feature-card,.hero-trainer-card) {
   border-color: transparent !important;
   box-shadow: var(--neo-out) !important;
 }
 /* вкладені елементи (дата уроку, рядки інфо, пігулки тривалості) — вдавлені */
-html.neo-ui.neo-ui body[data-theme] :is(.booking-date,.dialog-info-row,.dur-pill,.feature-icon,.service-icon,.contact-ico,.terms-ico) {
+html.neo-ui.neo-ui body[data-theme] :is(.booking-date,.dialog-info-row,.dur-pill,.feature-icon,.service-icon,.contact-ico,.terms-ico,.service-price) {
   background: var(--neo-bg) !important;
   border-color: transparent !important;
   box-shadow: var(--neo-in) !important;
