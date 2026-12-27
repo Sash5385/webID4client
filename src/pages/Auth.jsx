@@ -4,6 +4,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { sendSmsCode, verifySmsCode, resetRecaptcha, clearRecaptcha, getSmsErrorMessage, getCodeErrorMessage, renderRecaptcha, isIOSDevice, isInAppBrowser, signOut } from '../firebase/auth'
 import { signInWithEmail, signUpWithEmail, sendPasswordReset, signInWithGoogle } from '../firebase/auth-email'
 import { saveUserProfile, getUserProfile, getAdminSettings } from '../firebase/db'
+import { signInAnonymously } from 'firebase/auth'
+import { auth } from '../firebase/config'
 import { useTheme } from '../hooks/useTheme'
 import { useToast } from '../hooks/useToast'
 import { normalizePhone, formatPhone } from '../utils/format'
@@ -111,10 +113,15 @@ export default function Auth({ user, profile, profileLoading, onProfileSaved }) 
   useEffect(() => { getAdminSettings().then(s => setChangeHours(s?.minChangeHours ?? 24)).catch(() => {}) }, [])
   const [savingProfile, setSavingProfile] = useState(false)
   const [surveyNameError, setSurveyNameError] = useState('')
+  // Швидкий запис: лише ім'я і телефон, без пароля (анонімний вхід, номер не перевіряється)
+  const [expressName, setExpressName] = useState('')
+  const [expressSaving, setExpressSaving] = useState(false)
+  const expressBusy = useRef(false)
 
   useEffect(() => {
     // Поки профіль вантажиться, анкету новачка не показуємо — людина може бути вже зареєстрована
-    if (user && !profile && !profileLoading) setStep('survey')
+    // Під час швидкого запису профіль зберігається одразу — анкета не потрібна
+    if (user && !profile && !profileLoading && !expressBusy.current) setStep('survey')
   }, [user, profile, profileLoading])
 
   useEffect(() => {
@@ -241,6 +248,44 @@ export default function Auth({ user, profile, profileLoading, onProfileSaved }) 
       setCodeError(getSmsErrorMessage(e.code))
     } finally {
       setSending(false)
+    }
+  }
+
+  // ─── ШВИДКИЙ ЗАПИС (ім'я + телефон) ─────────────────
+  const handleExpress = async () => {
+    const nm = expressName.trim()
+    if (nm.length < 2) { setPhoneError('Введи своє імʼя'); return }
+    if (phoneInput.length < getCountry(phoneIso).min) { setPhoneError('Введи коректний номер телефону'); return }
+    if (!termsAgreed) { setPhoneError('Прийми умови відвідування уроків'); return }
+    setPhoneError('')
+    setExpressSaving(true)
+    expressBusy.current = true
+    try {
+      const u = auth.currentUser || (await signInAnonymously(auth)).user
+      const inviteToken = sessionStorage.getItem('id4_invite_token') || ''
+      await saveUserProfile(u.uid, {
+        name: nm.slice(0, 80),
+        phone: `${getCountry(phoneIso).code}${phoneInput}`,
+        studentType: 'school',
+        termsAccepted: true,
+        guest: true, // номер не підтверджено: інструктор бачить «швидкий запис»
+        createdAt: Date.now(),
+        ...(inviteToken && { inviteToken }),
+      })
+      track('sign_up', { method: 'express' })
+      sessionStorage.removeItem('id4_invite_token')
+      if (onProfileSaved) await onProfileSaved()
+      const r = localStorage.getItem('redirectAfterLogin') || '/cabinet'
+      localStorage.removeItem('redirectAfterLogin')
+      nav(r)
+    } catch (e) {
+      console.error(e)
+      expressBusy.current = false
+      setPhoneError(e?.code === 'auth/admin-restricted-operation' || e?.code === 'auth/operation-not-allowed'
+        ? 'Швидкий запис зараз недоступний. Увійди через SMS або Google'
+        : 'Не вдалося записатись. Спробуй ще раз')
+    } finally {
+      setExpressSaving(false)
     }
   }
 
@@ -445,12 +490,13 @@ export default function Auth({ user, profile, profileLoading, onProfileSaved }) 
           </div>
 
           {/* Вкладки */}
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,marginBottom:20,background:'var(--surf-lo)',borderRadius:RAD.md,padding:4,boxShadow:'var(--shadow-in)'}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:6,marginBottom:20,background:'var(--surf-lo)',borderRadius:RAD.md,padding:4,boxShadow:'var(--shadow-in)'}}>
             {[
+              {id:'express', label:'⚡ Швидко'},
               {id:'sms', label:'📱 SMS'},
               {id:'email-login', label:'✉️ Email'},
             ].map(tab => {
-              const isActive = tab.id === 'sms' ? authMode === 'sms' : (authMode === 'email-login' || authMode === 'email-register')
+              const isActive = tab.id === 'email-login' ? (authMode === 'email-login' || authMode === 'email-register') : authMode === tab.id
               return (
                 <button key={tab.id} onClick={()=>{setAuthMode(tab.id);setPhoneError('')}} style={{
                   padding:'9px 0',borderRadius:RAD.sm,border:'none',cursor:'pointer',fontWeight:700,fontSize:12,
@@ -463,7 +509,7 @@ export default function Auth({ user, profile, profileLoading, onProfileSaved }) 
           </div>
 
           {/* Google */}
-          {!inAppBrowser && (
+          {!inAppBrowser && authMode !== 'express' && (
             <div style={{marginBottom:8}}>
               <button
                 onClick={handleGoogleSignIn}
@@ -496,7 +542,57 @@ export default function Auth({ user, profile, profileLoading, onProfileSaved }) 
             </div>
           )}
 
-          {authMode === 'sms' ? (<>
+          {authMode === 'express' ? (<>
+            <h1 className="auth-h1">Швидкий <span className="acc">запис</span></h1>
+            <p className="auth-sub">Лише імʼя і телефон, без пароля. Далі обираєш час уроку.</p>
+            <div className="field">
+              <div className="field-label">Імʼя *</div>
+              <input className="text-input" type="text" placeholder="Олександр" maxLength={80}
+                value={expressName} onChange={e=>{setExpressName(e.target.value);setPhoneError('')}} autoFocus autoComplete="name"/>
+            </div>
+            <div className="field">
+              <div className="field-label">Телефон *</div>
+              <div className="phone-card" style={{marginTop:0}}>
+                <select className="phone-code" value={phoneIso} onChange={e=>{setPhoneIso(e.target.value);setPhoneInput(v=>v.slice(0,getCountry(e.target.value).max))}} aria-label="Країна" style={{background:'transparent',border:'none',outline:'none',fontFamily:'inherit',cursor:'pointer',padding:0,maxWidth:96,flexShrink:0}}>{COUNTRIES.map(c=><option key={c.iso} value={c.iso}>{c.flag} {c.code}</option>)}</select>
+                <input
+                  className="phone-input"
+                  type="tel"
+                  placeholder="__ ___ ____"
+                  maxLength={20}
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  value={phoneInput}
+                  onChange={e=>{setPhoneInput(nationalDigits(e.target.value,phoneIso));setPhoneError('')}}
+                />
+              </div>
+            </div>
+            <button className={`terms-survey-btn${termsAgreed?' agreed':''}`} onClick={()=>termsAgreed?setTermsAgreed(false):setTermsOpen(v=>!v)}>
+              <div className="terms-survey-ico">{termsAgreed?'✓':'📋'}</div>
+              <div className="terms-survey-text">
+                <div className="lbl">{termsAgreed?'Прийнято':'Обовʼязково'}</div>
+                <div>{termsAgreed?'Умови прийнято':'Переглянути умови'}</div>
+              </div>
+            </button>
+            {termsOpen && !termsAgreed && (
+              <div style={{background:'var(--surface)',borderRadius:RAD.md,padding:'14px 16px',marginTop:-8,marginBottom:12,boxShadow:'var(--shadow)'}}>
+                <pre style={{fontSize:12,lineHeight:1.7,color:'var(--dim)',whiteSpace:'pre-wrap',fontFamily:'inherit',margin:0,maxHeight:200,overflowY:'auto'}}>{termsText(changeHours)}</pre>
+                <a href="/privacy.html" target="_blank" rel="noreferrer" style={{display:'inline-block',marginTop:8,fontSize:12,color:'var(--accent)'}}>Політика конфіденційності</a>
+                <button className="btn-primary" style={{marginTop:12}} onClick={()=>{setTermsAgreed(true);setTermsOpen(false)}}>
+                  Погоджуюсь ✓
+                </button>
+              </div>
+            )}
+            {phoneError && <div className="auth-error">{phoneError}</div>}
+            <p style={{fontSize:12,color:'var(--dim)',lineHeight:1.5,margin:'10px 0 0'}}>
+              Записи буде видно на цьому пристрої. Щоб бачити їх і на іншому, увійди через SMS або Google.
+            </p>
+            <div style={{marginTop:16}}>
+              <button className="btn-primary" data-testid="express-submit" onClick={handleExpress}
+                disabled={expressSaving || !expressName.trim() || phoneInput.length < getCountry(phoneIso).min || !termsAgreed}>
+                {expressSaving ? 'Зачекай...' : 'Обрати час уроку →'}
+              </button>
+            </div>
+          </>) : authMode === 'sms' ? (<>
             <h1 className="auth-h1">Введи свій <span className="acc">телефон</span></h1>
             <p className="auth-sub">Надішлемо SMS-код для підтвердження.</p>
             {inAppBrowser && (
