@@ -92,8 +92,8 @@ html.neo-ui.neo-ui body[data-theme] :is(.slot,.cal-day,.bubble-in,.bubble-out,.b
   border-color: transparent !important;
   box-shadow: var(--neo-out-sm) !important;
 }
-/* поля вводу — вдавлені */
-html.neo-ui.neo-ui body[data-theme] :is(.chat-textarea,.edit-input,.pf-edit-inp,input[type="text"],input[type="tel"],input[type="email"],textarea) {
+/* поля вводу — вдавлені (крім поля телефону на вході: воно вже всередині своєї картки — давало подвійну смугу) */
+html.neo-ui.neo-ui body[data-theme] :is(.chat-textarea,.edit-input,.pf-edit-inp,input[type="text"],input[type="tel"],input[type="email"],textarea):not(.phone-input) {
   background: var(--neo-bg) !important;
   border-color: transparent !important;
   box-shadow: var(--neo-in) !important;
