@@ -35,7 +35,8 @@ async function newPage(browser, errs, { withBanner = false, tz } = {}) {
   await L.mockAuth(p)
   if (!withBanner) await p.addInitScript(() => localStorage.setItem('pwa_install_offered', '1'))
   p.on('pageerror', e => { if (!noise.test(e.message)) errs.push('pageerror: ' + e.message) })
-  p.on('console', m => { if (m.type() === 'error' && !noise.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)) })
+  // /.lp?dframe — службовий кадр long-polling емулятора RTDB (не код застосунку)
+  p.on('console', m => { if (m.type() === 'error' && !noise.test(m.text()) && !(m.location()?.url || '').includes('/.lp?')) errs.push('console: ' + m.text().slice(0, 200)) })
   return p
 }
 async function login(p) {
@@ -77,20 +78,21 @@ const scenarios = {
     check(await L.readAsStudent('bookings/other-student') === 401, 'чужі записи учню недоступні')
     check(await L.readAsStudent('users') === 401, 'список усіх користувачів недоступний')
   },
-  async 'відвідування: гість, 3D-тренажер і вхід — один пристрій у «глазку»'(browser) {
+  async 'відвідування: гість, 3D-тренажер і вхід — один пристрій, шле на сервер'(browser) {
     // withBanner: службовий скрипт тесту пише localStorage і в чужому кадрі входу Firebase — там це помилка доступу
-    await L.seed(); const errs = [], p = await newPage(browser, errs, { withBanner: true })
-    const all = async () => Object.entries(await L.read('visits') || {})
+    await L.seed(); const errs = [], p = await newPage(browser, errs, { withBanner: true }), sent = []
+    await p.route('**/api/visit', (r) => { sent.push({ b: JSON.parse(r.request().postData() || '{}'), auth: !!r.request().headers().authorization }); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }) })
     await p.goto(URL + '/'); await p.waitForTimeout(2500)
-    let v = await all()
-    check(v.length === 1 && v[0][1].n === 1 && !v[0][1].uid && /iPhone/.test(v[0][1].dev), `гість записаний: ${JSON.stringify(v)}`)
+    check(sent.length === 1 && /^v[a-z0-9]{12,24}$/.test(sent[0].b.id) && sent[0].b.n === 1 && !sent[0].auth && /iPhone/.test(sent[0].b.dev) && !sent[0].b.tr, `гість: ${JSON.stringify(sent)}`)
     await p.goto(URL + '/trainer'); check(await p.waitForURL(/\/3d$/, { timeout: 8000 }).then(() => true, () => false), 'старе /trainer веде на /3d'); await p.frameLocator('iframe[title="3D-тренажер маршрутів"]').locator('body').waitFor({ timeout: 15000 })
     await p.frames().find(f => f.url().includes('/trainer/')).evaluate(() => parent.postMessage({ type: 'route-trainer-result', v: 1, route: 4, mode: 'exam', passed: true, time: 200, faults: [] }, location.origin))
-    await p.waitForTimeout(1500); v = await all()
-    check(v.length === 1 && v[0][1].tr?.n === 1 && v[0][1].tr.ok === 1 && v[0][1].tr.r === 4, `3D гостя: ${JSON.stringify(v[0]?.[1]?.tr)}`)
+    await p.waitForTimeout(1500); const t = sent.find((x) => x.b.tr)
+    check(t && t.b.id === sent[0].b.id && t.b.tr.n === 1 && t.b.tr.ok === 1 && t.b.tr.r === 4, `3D гостя: ${JSON.stringify(t)}`)
     check(!(await L.read(`users/${L.UID}/trainerRuns`)), 'спроба гостя не пишеться в чужий акаунт')
-    await login(p); await p.waitForTimeout(2000); v = await all()
-    check(v.length === 1 && v[0][1].uid === L.UID && v[0][1].n === 1, 'після входу — той самий пристрій, привʼязаний до учня')
+    check(!(await L.read('visits')), 'напряму в базу клієнт не пише')
+    const before = sent.length
+    await login(p); await p.waitForTimeout(2000); const after = sent.slice(before)
+    check(after.length >= 1 && after.every((x) => x.b.id === sent[0].b.id) && after.some((x) => x.auth), 'після входу — той самий пристрій, з токеном учня')
     await noErrors(errs, p); await p.close()
   },
   async 'запис на урок'(browser) {
