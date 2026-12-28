@@ -310,7 +310,7 @@ export default function Landing({ user, profile }) {
               </div>
               {/* 3D-тренажер — одразу під «20 років досвіду», на всю ширину */}
               {/* кнопка-картинка 3D-тренажера: фото з написом, ефект натискання */}
-              <button className="hero-trainer-card" onClick={() => nav('/trainer')} aria-label="3D-маршрути — тренажер">
+              <button className="hero-trainer-card" onClick={() => nav('/3d')} aria-label="3D-маршрути — тренажер">
                 <img
                   src="/trainer-hero.webp"
                   srcSet="/trainer-hero.webp 900w, /trainer-hero@2x.webp 1376w"
