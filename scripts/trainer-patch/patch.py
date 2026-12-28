@@ -1329,5 +1329,12 @@ rep('function eS(r,e=14){let t=[r[0]];for(let n=1;n<r.length;n++){let s=r[n-1],i
 # 113. Маршрут 7 — те саме, що 112: стрічки доріг/розмітки між вершинами по кривій Катмулла–Рома; далека розмітка мʼякша за контрастом (fwidth), без ряботіння
 rep('function C3(r,e,t,n,s){let i=e.length,','function C3(r,e,t,n,s){e=e.length>2?eS(e,1e9):e;let i=e.length,')
 rep('let y1=new J1(V.build(l1?a1:0),W1(F,l1));','let y1=new J1(V.build(l1?a1:0),W1(F,l1));F===-4&&(y1.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\\n{float fw_=length(fwidth(vViewPosition));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5),smoothstep(.06,.3,fw_)*.35);}")},y1.material.customProgramCacheKey=()=>"mk7");')
+# 114. Графіка на iPhone з екраном ×3 (Pro/Max/Plus): на «Високій» — як на ПК: карти рельєфу асфальту/бетону, анізотропія 8, тіні 2048
+# (інші телефони без змін; при просіданні спрацьовує наявна авто-якість)
+rep('TchD_=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),','TchD_=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches),TpS_=TchD_&&/iPhone/.test(navigator.userAgent)&&(window.devicePixelRatio||1)>=2.9,TwK_=TchD_&&!TpS_,')
+rep('...e==="high"&&!TchD_&&(Z!=null&&Z.normal)','...e==="high"&&!TwK_&&(Z!=null&&Z.normal)')
+rep('n0(i.concrete,Zl(),e==="high"&&!TchD_)','n0(i.concrete,Zl(),e==="high"&&!TwK_)')
+rep('V3=await Do(Math.min(TchD_?4:8,','V3=await Do(Math.min(TwK_?4:8,')
+rep('s=e&&!TchD_?2048:1024;','s=e&&!TwK_?2048:1024;')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
