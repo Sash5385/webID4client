@@ -1336,5 +1336,7 @@ rep('...e==="high"&&!TchD_&&(Z!=null&&Z.normal)','...e==="high"&&!TwK_&&(Z!=null
 rep('n0(i.concrete,Zl(),e==="high"&&!TchD_)','n0(i.concrete,Zl(),e==="high"&&!TwK_)')
 rep('V3=await Do(Math.min(TchD_?4:8,','V3=await Do(Math.min(TwK_?4:8,')
 rep('s=e&&!TchD_?2048:1024;','s=e&&!TwK_?2048:1024;')
+# 115. Світіння (bloom) фар, світлофорів, ліхтарів і сонця — і на iPhone ×3 на «Високій» (решта телефонів без змін)
+rep('if(TchD_||!B2&&w2!=="high")return;let t=iS()','if(TwK_||!B2&&w2!=="high")return;let t=iS()')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
