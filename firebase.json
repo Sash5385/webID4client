@@ -87,7 +87,7 @@
         ]
       },
       {
-        "source": "/trainer/a/**",
+        "source": "/trainer/@(a|a2)/**",
       "headers": [
         {
           "key": "Cache-Control",

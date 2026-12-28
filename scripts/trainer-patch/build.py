@@ -45,7 +45,7 @@ def sub_(m):
     open(os.path.join(adir,n),'wb').write(raw);return 'var %s="a/%s"'%(v,n)
 out,cnt=re.subn(r'var ([A-Za-z0-9_$]+)="data:([a-z0-9/+.-]+);base64,([A-Za-z0-9+/=]+)"',sub_,out)
 for a,b in [('function Zv(){let r=new $s().setDataType(je).parse(Av(Wo))','function Zv(hb){let r=new $s().setDataType(je).parse(hb)'),
-            ('ei(Qo,Fo,Bo,r)]).then(([e,t,n,s])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv()}))','ei(Qo,Fo,Bo,r),fetch(Wo).then(q=>{if(!q.ok)throw new Error("sky "+q.status);return q.arrayBuffer()})]).then(([e,t,n,s,hb])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv(hb)}))')]:
+            ('Bo,r)]).then(([e,t,n,s])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv()}))','Bo,r),fetch(Wo).then(q=>{if(!q.ok)throw new Error("sky "+q.status);return q.arrayBuffer()})]).then(([e,t,n,s,hb])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv(hb)}))')]:
     assert out.count(a)==1,a[:50];out=out.replace(a,b)
 assert 'data:application/octet-stream' not in out or out.count('Av(Wo)')==0
 open(os.path.join(repo,'public/trainer/index.html'),'w',encoding='utf8').write(out)
