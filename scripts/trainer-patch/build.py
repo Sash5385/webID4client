@@ -32,6 +32,22 @@ window.__tRep=rep;addEventListener("error",function(e){rep(e.error&&e.error.mess
 addEventListener("webglcontextlost",function(){rep("WebGL: контекст втрачено","")},!0)})()</script>'''
 assert out.count('<head><meta charset="utf-8">')==1
 out=out.replace('<head><meta charset="utf-8">','<head><meta charset="utf-8">'+RPT)
+# Великі вбудовані ресурси (моделі, текстури, небо) — окремими файлами trainer/a/<хеш>.<розш>: HTML у ~2.5 раза менший,
+# браузер вантажить їх паралельно і кешує назавжди (назва = хеш вмісту). Небо (Wo) читалось синхронно — тепер через fetch.
+import re,base64,hashlib,shutil
+adir=os.path.join(repo,'public/trainer/a');shutil.rmtree(adir,ignore_errors=True);os.makedirs(adir)
+EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'}
+def ext_(v,mime): return EXT.get(mime) or ('bin' if v=='Wo' else 'glb')
+def sub_(m):
+    v,mime,b=m.group(1),m.group(2),m.group(3)
+    if len(b)<5000: return m.group(0)
+    raw=base64.b64decode(b);e=ext_(v,mime);n=hashlib.sha1(raw).hexdigest()[:12]+'.'+e
+    open(os.path.join(adir,n),'wb').write(raw);return 'var %s="a/%s"'%(v,n)
+out,cnt=re.subn(r'var ([A-Za-z0-9_$]+)="data:([a-z0-9/+.-]+);base64,([A-Za-z0-9+/=]+)"',sub_,out)
+for a,b in [('function Zv(){let r=new $s().setDataType(je).parse(Av(Wo))','function Zv(hb){let r=new $s().setDataType(je).parse(hb)'),
+            ('ei(Qo,Fo,Bo,r)]).then(([e,t,n,s])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv()}))','ei(Qo,Fo,Bo,r),fetch(Wo).then(q=>{if(!q.ok)throw new Error("sky "+q.status);return q.arrayBuffer()})]).then(([e,t,n,s,hb])=>({asphalt:e,paving:t,grass:n,concrete:s,sky:Zv(hb)}))')]:
+    assert out.count(a)==1,a[:50];out=out.replace(a,b)
+assert 'data:application/octet-stream' not in out or out.count('Av(Wo)')==0
 open(os.path.join(repo,'public/trainer/index.html'),'w',encoding='utf8').write(out)
 for f in ('_orig.js','_new.js'):os.remove(os.path.join(here,f))
 print('built',len(out))
