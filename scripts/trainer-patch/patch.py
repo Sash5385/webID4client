@@ -1313,5 +1313,11 @@ rep('+" мс"+(PfQ_?" · авто: Низька":"")','+" мс, відеокар
 rep('(f<25||lp>.15)&&w2==="mid"&&!AqUser_()&&(PfQ_=1);','(f<25||lp>.15)&&w2==="mid"&&!AqUser_()&&(PfQ_=1);f>55&&lp<.02&&!AqUser_()&&QuUp_();')
 rep('try{localStorage.setItem("trainer.qualityAuto3",String(Date.now()))}catch{}T4("low")','try{let up=+localStorage.getItem("trainer.qualityUp3");localStorage.setItem("trainer.qualityAuto3",String(Date.now()+(up&&Date.now()-up<2592e6?1382e6:0)))}catch{}T4("low")')
 rep('function PfQU_(){','function QuUp_(){try{let L=localStorage,n=Date.now(),up=+L.getItem("trainer.qualityUp3");if(up&&n-up<2592e6)return;let a3=+L.getItem("trainer.qualityAuto3"),a2=+L.getItem("trainer.qualityAuto2");if(w2==="low"&&a3&&n-a3<12096e5)L.removeItem("trainer.qualityAuto3"),L.setItem("trainer.qualityUp3",String(n));else if(w2==="mid"&&a2&&n-a2<12096e5&&!(a3&&n-a3<12096e5))L.removeItem("trainer.qualityAuto2"),L.setItem("trainer.qualityUp3",String(n))}catch{}}function PfQU_(){')
+# 111. Чіткість на сильних телефонах: на «Високій» адаптивна роздільність може піднятись вище 1.5 (до 2.0) на екранах ×3 (iPhone Pro/Max),
+# лише якщо кадри стабільно ~60/с; у цій зоні відкат на крок при < 50 кадр/с (а не 38). Дзеркала — у розмірі на екрані × роздільність (до 2), зі згладжуванням MSAA
+rep('var Si=1/60,PS=0;','var Si=1/60,PS=0,JbX_=Math.max(J5,TchD_&&(window.devicePixelRatio||1)>=2.5?Math.min(2,Math.sqrt(42e5/Math.max(1,innerWidth*innerHeight))):J5);')
+rep('Si>1/38&&C2>.71?e=Math.max(.7,C2-.25):Si<1/56&&C2<J5&&(e=Math.min(J5,C2+.25))','let jm=w2==="high"?JbX_:J5;C2>J5&&(Si>1/50||w2!=="high")?e=Math.max(J5,C2-.25):Si>1/38&&C2>.71?e=Math.max(.7,C2-.25):Si<1/56&&C2<jm&&(e=Math.min(jm,C2+.25))')
+rep('new r2(o,l,{depthBuffer:!0})','new r2(o,l,{depthBuffer:!0,samples:4})')
+rep('setHidden(e){for(let t of this.ms)t.el.hidden=e}render(e,t,n,s,i,a){let o=this.renderer,','setHidden(e){for(let t of this.ms)t.el.hidden=e}rsz_(o){let pr_=Math.min(2,Math.max(1,o.getPixelRatio()));for(let R of this.ms){let w_=Math.max(16,Math.round(R.rect.w*pr_)),h_=Math.max(16,Math.round(R.rect.h*pr_));(R.rt.width!==w_||R.rt.height!==h_)&&R.rt.setSize(w_,h_)}return o}render(e,t,n,s,i,a){let o=this.rsz_(this.renderer),')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
