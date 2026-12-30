@@ -295,7 +295,7 @@ export default function Landing({ user, profile }) {
             </div>
             <div className="hero-body">
               <h1>Уроки водіння</h1>
-              <p>Онлайн-запис на уроки водіння в Києві.<br/>Автошкола та приватні уроки.</p>
+              <p>Онлайн-запис на уроки водіння в Києві.<br/>Автошкола та приватні уроки.<br/><b className="hero-routes">🗺️ Маршрути ТСЦ 8042</b></p>
               <button className="hero-cta" onClick={goAuth}>📅 Записатись на урок</button>
 
               <div className="hero-stats">

@@ -1249,3 +1249,9 @@
 .map-overlay .map-route-btn { display: block; width: 100%; box-sizing: border-box; margin-left: 0; padding: 14px 16px; font-size: 14px; text-align: center; }
 .footer-cta { display: block; width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; box-sizing: border-box; padding-left: 16px; padding-right: 16px; }
 .landing-push { margin-top: 24px; }
+
+/* акцентний рядок під підзаголовком головної */
+.hero-routes {
+  color: var(--acc-hi);
+  font-weight: 800;
+}
