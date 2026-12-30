@@ -741,7 +741,7 @@ export default function BookingsTab({ user, profile, bookingsData }) {
             <span>{b.time}{endTime ? ' —' : ''}</span>{endTime ? <> <span>{endTime}</span></> : null}
           </div>
           <div className="booking-type">
-            {b.serviceName} · {b.durationHours || 1} год
+            {b.serviceName} · {b.durationHours || 1}{'\u00A0'}год
             {!upcomingCard && lessonTotal > 0 && (
               <span style={{marginLeft:6, color:'var(--gold)', fontWeight:700}}>
                 {lessonTotal} ₴{surchargeNote}
