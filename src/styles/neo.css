@@ -8,7 +8,7 @@ html.neo-ui { --neo-bg: transparent; --neo-hi: rgba(255,255,255,0.18); --neo-lo:
 html.neo-ui body[data-theme="light"] { --neo-hi: rgba(255,255,255,1); --neo-lo: rgba(140,150,172,0.75); }
 
 /* вікна й картки */
-html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"],.flow-card,.choice-tile,.pricing-bubble,.terms-item,.contact-row,.slot-chip,.reveal-tile,.landing-topbar,.feature-card,.hero-trainer-card) {
+html.neo-ui.neo-ui body[data-theme] :is(.dialog,.dialog-info-card,.cal-card,.svc-tile,.user-banner,.booking-card,.profile-section,.profile-banner,.empty-state,.progress-hero,.stat-card,.chat-input-box,.history-msg-item,.phone-card,.review-card,.exam-card,.service-card,.notif-card,.next-slot-card,.instructor-card,.unlock-card,.map-card,.banner-card,[data-testid="packages-card"],.flow-card,.choice-tile,.pricing-bubble,.terms-item,.contact-row,.slot-chip,.landing-topbar,.feature-card,.hero-trainer-card) {
   border-color: transparent !important;
   box-shadow: var(--neo-out) !important;
 }
