@@ -1417,5 +1417,14 @@ rep('MapU_(),MmU_(),SbU_(),GbU_(),TtB_(),','MapU_(),MmU_(),SbU_(),GbU_(),TtB_(),
 rep('u.cam.far=Math.min(n,140)','u.cam.far=Math.min(n,w2==="high"?110:70)')
 rep('I1||(ki.render(z2,xS++,','I1||((w2==="low"&&(MrSk_=!MrSk_))||ki.render(z2,xS++,')
 rep('function P0(r,e){','var MrSk_=!1;function P0(r,e){')
+# 136. Плавність: анізотропна фільтрація до 8× для повторюваних текстур (асфальт, тротуар, трава — розмітка й бордюри вдалині без ряботіння),
+# гладкіші стовбури (12 граней) і кулі (12×8); «Середня» — адаптивна роздільність до 1,75× (знижується сама, якщо кадрів мало)
+ANH='function AnU_(){if(!ge||!L2||w2==="low")return;let k_=p2||o2;if(!k_||k_.an_)return;k_.an_=1;let A=Math.min(8,L2.capabilities.getMaxAnisotropy()||1);if(A<=1)return;ge.traverse(o=>{let m=o.material;if(!m)return;for(let q of Array.isArray(m)?m:[m])for(let t of[q.map,q.normalMap,q.roughnessMap])t&&t.isTexture&&t.anisotropy<A&&(t.wrapS===1e3||t.wrapT===1e3||t.repeat.x>1.5||t.repeat.y>1.5)&&(t.anisotropy=A,t.needsUpdate=!0)})}'
+rep('function P0(r,e){',ANH+'function P0(r,e){')
+rep('MapU_(),MmU_(),SbU_(),GbU_(),TtB_(),HzU_(),','MapU_(),MmU_(),SbU_(),GbU_(),TtB_(),HzU_(),AnU_(),')
+rep('j3=new Ye(.5,.5,1,8)','j3=new Ye(.5,.5,1,12)')
+rep('uv=new y4(.5,8,6)','uv=new y4(.5,12,8)')
+rep('let jm=w2==="high"?JbX_:J5;','let jm=w2==="high"?JbX_:w2==="mid"?Math.min(JbX_,Math.max(J5,1.75)):J5;')
+rep('C2>J5&&(Si>1/50||w2!=="high")?','C2>J5&&(Si>1/50||w2==="low")?')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
