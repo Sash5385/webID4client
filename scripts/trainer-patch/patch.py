@@ -1426,5 +1426,8 @@ rep('j3=new Ye(.5,.5,1,8)','j3=new Ye(.5,.5,1,12)')
 rep('uv=new y4(.5,8,6)','uv=new y4(.5,12,8)')
 rep('let jm=w2==="high"?JbX_:J5;','let jm=w2==="high"?JbX_:w2==="mid"?Math.min(JbX_,Math.max(J5,1.75)):J5;')
 rep('C2>J5&&(Si>1/50||w2!=="high")?','C2>J5&&(Si>1/50||w2==="low")?')
+# 137. Іспит як у ТСЦ: у вікні результату режиму «Іспит» — бланк «Екзаменаційний лист» (маршрут, дата, час, грубі/дрібні помилки з допустимих, штамп СКЛАДЕНО/НЕ СКЛАДЕНО)
+EXH='function ExL_(r){let c=document.querySelector("#result .card"),o=document.getElementById("exl_");o&&o.remove();if(!c||!r||!E1||i4!=="exam")return;let F=r.faults||[],g=F.filter(f=>f.severity==="serious").length,mn=F.length-g,mx=Math.max(0,((E1.cfg&&E1.cfg.rules&&E1.cfg.rules.maxMinorFaults)||4)-1),d=new Date,z=n=>String(n).padStart(2,"0"),rn=(()=>{let v=Yn(nt);return v>=8041?"ТСЦ 8041 · "+Math.round((v-8041)*10):String(v)})(),e=document.createElement("div");e.id="exl_",e.className="exl_"+(r.passed?" ok":" bad");let row=(a,b,w)=>`<div class="r"><span>${a}</span><b${w?\' class="w"\':""}>${b}</b></div>`;e.innerHTML=`<div class="h">Екзаменаційний лист · практичний іспит</div>`+row("Маршрут","№ "+rn)+row("Дата",z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear())+row("Тривалість",g0(r.time||0))+row("Грубі помилки",String(g),g>0)+row("Інші помилки",mn+" (допустимо ≤ "+mx+")",mn>mx)+`<div class="st">${r.passed?"СКЛАДЕНО":"НЕ СКЛАДЕНО"}</div>`;let q=document.getElementById("resReason");q&&q.after(e)}'
+rep('function gS(){let r=E1.result;',EXH+'function gS(){let r=E1.result;ExL_(r);')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
