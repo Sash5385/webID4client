@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { initErrorReporter } from './errorReporter.js'
 import { initDeadClickWatch } from './utils/actionGuard.js'
+import { initRoundHit } from './utils/roundHit.js'
 import { initAnalytics } from './utils/analytics'
 import { applyUiScale, readScale, applyPalette, readPalette } from './hooks/useTheme'
 import './styles/tokens.css'
@@ -16,6 +17,7 @@ import './styles/palettes.css'
 document.documentElement.classList.add('neo-ui')
 
 initErrorReporter()
+initRoundHit() // тап у кут поза заокругленням кнопки не спрацьовує
 initDeadClickWatch() // «натиснув — нічого не сталося» → звіт у «Помилки»
 initAnalytics()
 applyPalette(readPalette()) // палітра (Профіль → Оформлення) — до першого рендеру
