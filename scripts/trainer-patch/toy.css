@@ -29,3 +29,22 @@ html[data-ui="11"] #cfgPanel:not([hidden]) { background: #fffbea !important; bor
 html[data-ui="11"] #cfgPanel .mini { background: #fff !important; color: #222 !important; border: 2px solid #222 !important; box-shadow: 0 3px 0 #222 !important; }
 /* підказки не перекривають відкриті вікна */
 body:has(#result:not([hidden])) :is(#toast,#belt_), body:has(#picker:not([hidden])) :is(#toast,#belt_) { visibility: hidden; }
+/* 127. Стрічка маршруту і «розумні кнопки» (для всіх інтерфейсів) */
+#rb_ { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 3px 0 2px; grid-column: 1 / -1; min-width: 0; box-sizing: border-box; scroll-behavior: smooth; }
+#rb_::-webkit-scrollbar { display: none; }
+#rb_[hidden] { display: none; }
+#rb_ span { flex: 0 0 auto; max-width: 78vw; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 1; padding: 4px 7px; border-radius: 999px; background: rgba(255,255,255,.1); color: #cfd6e0; white-space: nowrap; }
+#rb_ span.d { background: rgba(62,207,110,.18); color: #8fe3a9; }
+#rb_ span.c { background: #2f7de1; color: #fff; font-weight: 700; }
+html[data-ui="11"] #rb_ span { background: #fff; color: #222; border: 2px solid #222; }
+html[data-ui="11"] #rb_ span.d { background: #7cf29a; }
+html[data-ui="11"] #rb_ span.c { background: #6ab8ff; }
+.want_ { animation: want_ .9s ease-in-out infinite; outline: 3px solid #ffd84d !important; outline-offset: 2px; }
+@keyframes want_ { 50% { outline-color: rgba(255,216,77,.15); transform: scale(1.04); } }
+#rb_ { max-width: calc(100vw - 24px); justify-self: stretch; justify-content: flex-start; }
+/* Горизонтально: у темах з HUD знизу (4, 10) він ховався під пультом — піднімаємо HUD нагору */
+@media (orientation: landscape) and (max-height: 520px) {
+  html:is([data-ui="4"],[data-ui="10"]) #hud { order: 0 !important; border-top: 0 !important; }
+  html:is([data-ui="4"],[data-ui="10"]) #stage { order: 1 !important; }
+}
+#stage > #toast { z-index: 3; }
