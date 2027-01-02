@@ -39,7 +39,7 @@ body:has(#result:not([hidden])) :is(#toast,#belt_), body:has(#picker:not([hidden
 html[data-ui="11"] #rb_ span { background: #fff; color: #222; border: 2px solid #222; }
 html[data-ui="11"] #rb_ span.d { background: #7cf29a; }
 html[data-ui="11"] #rb_ span.c { background: #6ab8ff; }
-.want_ { animation: want_ .9s ease-in-out infinite; outline: 3px solid #ffd84d !important; outline-offset: 2px; }
+.want_, .wantg_ { animation: want_ .9s ease-in-out infinite; outline: 3px solid #ffd84d !important; outline-offset: 2px; }
 @keyframes want_ { 50% { outline-color: rgba(255,216,77,.15); transform: scale(1.04); } }
 #rb_ { max-width: calc(100vw - 24px); justify-self: stretch; justify-content: flex-start; }
 /* Горизонтально: у темах з HUD знизу (4, 10) він ховався під пультом — піднімаємо HUD нагору */

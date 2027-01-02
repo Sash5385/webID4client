@@ -1396,5 +1396,11 @@ CLH='var ClS_={on:!1};function ClR_(){ClS_.on=!1,F2.clutch=!1;let b=x1("clutch")
 rep('function P0(r,e){',CLH+'function P0(r,e){')
 rep('P0("clutch","clutch");','P0("clutch","clutch");ClL_();')
 rep('_i=r=>{(I1?I1.gb:E1.gb).shift(r)}','_i=r=>{let g_=I1?I1.gb:E1.gb;g_.shift(r)&&ClS_.on&&ClR_()}')
+# 131. Механіка для новачка (режим «Навчання», механічна коробка; вимикається перемикачем «Підказки кнопок»):
+# пульсують «Зчепл.» і ▲/▼, коли час перемкнутися (оберти під відсічку — вище; замало швидкості для передачі — нижче;
+# рушання з N — 1-ша), і «Зчепл.», коли на малій швидкості без зчеплення двигун от-от заглухне або вже заглух; разові підказки тексом
+GBH='var GbS_={t:0,h:{}};function GbU_(){let S=GbS_,now=performance.now();if(now-S.t<150)return;S.t=now;for(let b of document.querySelectorAll(".wantg_"))b.classList.remove("wantg_");let m=I1||E1;if(!m||!m.gb||!m.gb.manual||m.result||i4!=="learn"||localStorage.getItem("trainer.smart")==="0")return;let g=m.gb,G=g.gear,v=Math.abs(m.v||0),C=g.clutch>=.6,gas=!!F2.gas,W=id=>{let b=x1(id);b&&b.offsetParent&&b.classList.add("wantg_")},H=(k,t)=>{S.h[k]||(S.h[k]=1,m.hint&&m.hint("gb_"+k,t))},need=0,why="";if(g.stalled){W("clutch");H("st","Двигун заглух: вижміть зчеплення, щоб завести знову.");return}if(G===0){if(gas&&v<1){need=1;why="Щоб рушити: зчеплення, потім ▲ — 1-ша передача."}}else if(G>0){let c=rg[G],r=g.rpm||0;if(G<5&&gas&&r>5200){need=1;why="Високі оберти — перемкніться вище: зчеплення і ▲."}else if(F2.brake&&!C&&v<c*.5&&v>.3){W("clutch");H("br","Гальмуєте до зупинки — вижміть зчеплення, щоб двигун не заглух.");return}else if(G>=2&&v<rg[G-1]*.5){need=-1;why="Замала швидкість для "+G+"-ї — перемкніться нижче: зчеплення і ▼."}else if(!C&&!gas&&v<c*.25&&v>.3){W("clutch");H("sl","На малій швидкості вижміть зчеплення, інакше двигун заглухне.");return}}if(!need)return;H(need>0?"up"+(G===0?"0":""):"dn",why);C?W(need>0?"gUp":"gDn"):W("clutch")}'
+rep('function P0(r,e){',GBH+'function P0(r,e){')
+rep('MapU_(),MmU_(),SbU_(),','MapU_(),MmU_(),SbU_(),GbU_(),')
 open(sys.argv[2],'w',encoding='utf8').write(s)
 print('ok6')
